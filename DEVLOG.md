@@ -34,3 +34,10 @@ Covers everything after `e442e6d`.
 A new full video now gets its own Watch cabinet and page at the next daily rebuild, with no code change. Its Shorts join it,
 even when the full video has been retitled since they were written. Page addresses are fixed the first time they are
 published, so renaming a video never breaks a link. A line like `Arcade: SMOKE` in the description chooses the sign.
+
+## 04-sign-writer
+
+Covers everything after pull request 7.
+
+A line like `Arcade: SMOKE` in a video's YouTube description now names its cabinet, on the first ten cabinets as well as new
+ones. Without that line, the site looks for a game named in the title, then in the description's opening sentence.

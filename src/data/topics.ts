@@ -10,7 +10,7 @@ export type IconId = 'flame' | 'ring' | 'map' | 'wheel' | 'dice' | 'target' | 'b
 
 export interface Topic {
   slug: string;
-  /** Cabinet sign: 10 characters at most. */
+  /** Cabinet sign: 10 characters at most. A line "Arcade: NAME" in the video's description replaces it. */
   sign: string;
   /** Page heading. */
   title: string;

@@ -36,3 +36,10 @@ test('a Short finds its full video, even by an old title, and stays out when uns
   assert.equal(parentOf(short('The full breakdown: "Something else entirely"'), [kart, other]), undefined);
   assert.equal(parentOf(short('No mention'), [kart, other]), undefined);
 });
+
+test('the description names the sign, on hand-written cabinets too', () => {
+  const smoke = vid(TOPICS[0].video.id, 'Game Water', '2026-12-17T14:00:00Z', { description: 'About water.\r\nArcade: Hot Air\r\nMore.' });
+  assert.equal(buildTopics(TOPICS, withSlugs(TOPICS, [smoke]))[0].sign, 'HOT AIR');
+  assert.equal(buildTopics(TOPICS, withSlugs(TOPICS, [{ ...smoke, description: 'We play in the arcade: all day.' }]))[0].sign, 'SMOKE');
+  assert.equal(signFor('The Enemies Are Not Random', 'Is the final boss of Ninja Gaiden really random? Yes.'), 'GAIDEN');
+});
