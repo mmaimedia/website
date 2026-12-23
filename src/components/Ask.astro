@@ -35,10 +35,11 @@ import { SUBSCRIBE_URL } from '../lib/links';
   const panel = document.getElementById('mail');
   let loaded = false;
   const add = (src: string) => Object.assign(document.head.appendChild(document.createElement('script')), { src });
-  function open() {
+  function toggle() {
     if (!button || !panel) return;
-    panel.hidden = false;
-    button.setAttribute('aria-expanded', 'true');
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+    if (panel.hidden) return;
     if (!loaded) {
       loaded = true;
       const css = document.createElement('link');
@@ -50,5 +51,5 @@ import { SUBSCRIBE_URL } from '../lib/links';
     }
     document.getElementById('EMAIL')?.focus();
   }
-  button?.addEventListener('click', open);
+  button?.addEventListener('click', toggle);
 </script>

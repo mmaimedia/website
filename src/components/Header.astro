@@ -4,7 +4,7 @@ import { SUBSCRIBE_URL, ITCH_URL } from '../lib/links';
 
 const here = Astro.url.pathname;
 const links = [
-  { href: '/arcade/', label: 'Arcade' },
+  { href: '/', label: 'Arcade' },
   { href: '/videos/', label: 'Videos' },
   { href: ITCH_URL, label: 'itch.io' },
 ];
@@ -26,7 +26,8 @@ const links = [
   nav { display: flex; gap: 4px; }
   nav a { padding: 10px; font-weight: 600; font-size: 15px; }
   nav a:hover, nav a[aria-current] { color: #ff9a4d; }
-  .sub { padding: 9px 16px; background: #d45500; color: #fff; font-weight: 700; font-size: 15px; border-radius: 6px; }
-  .sub:hover { background: #b04600; }
+  .sub { padding: 9px 16px; background: #b04600; color: #fff; font-weight: 700; font-size: 15px; border-radius: 6px; }
+  .sub:hover { background: #d45500; }
   @media (max-width: 640px) { nav { order: 5; width: 100%; margin-inline: -10px; } .sub { padding-inline: 12px; } }
+  @media (max-width: 388px) { header { column-gap: 8px; } .brand { font-size: 16px; gap: 7px; } .sub { padding-inline: 9px; font-size: 14px; } }
 </style>

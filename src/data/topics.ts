@@ -1,8 +1,8 @@
 /**
- * Every topic on the site, one entry per full video. The homepage, topic pages and arcade are all built from this list.
+ * Every topic on the site, one entry per full video. The arcade (the homepage) and topic pages are built from this list.
  *
- * To add a video: add an entry. To make it playable: give it an `experiment`. The newest experiment date takes over the
- * homepage and everything else moves to the arcade by itself. Never change a `slug`: video descriptions link to it.
+ * To add a video: add an entry. To make it playable: give it an `experiment`. The newest experiment date becomes the
+ * first cabinet, marked NEW, and the others move along by themselves. Never change a `slug`: video descriptions link to it.
  */
 export type ExperimentId = 'smoke' | 'boss-order';
 export type IconId = 'flame' | 'ring' | 'map' | 'wheel' | 'dice' | 'target' | 'bolt' | 'swap' | 'pair' | 'chip';

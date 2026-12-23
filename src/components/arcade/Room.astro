@@ -5,18 +5,17 @@ import { PLAYER, pixelPath } from './art';
 
 interface Props {
   topics: Topic[];
-  /** Section heading level: the arcade page uses h1, the homepage strip h2. */
-  heading?: 'h1' | 'h2';
 }
-const { topics, heading: H = 'h2' } = Astro.props;
+const { topics } = Astro.props;
 const playable = topics.filter((t) => t.experiment).length;
 ---
 
 <section class="room" aria-label="Arcade">
   <div class="top">
-    <H class="neon">ARCADE</H>
+    <h1 class="neon">ARCADE</h1>
     <p><slot /></p>
     <div class="nav">
+      <button type="button" class="still" data-still aria-pressed="false">Pause screens</button>
       <button type="button" data-go="-1" aria-label="Previous cabinets">◀</button>
       <button type="button" data-go="1" aria-label="More cabinets">▶</button>
     </div>
@@ -25,7 +24,7 @@ const playable = topics.filter((t) => t.experiment).length;
     <ol>
       {topics.map((t, i) => (
         <>
-          <li><Cabinet topic={t} /></li>
+          <li><Cabinet topic={t} isNew={i === 0 && Boolean(t.experiment)} /></li>
           {i === playable - 1 && (
             <li class="player" aria-hidden="true">
               <svg viewBox="0 0 11 17" shape-rendering="crispEdges">
@@ -46,6 +45,9 @@ const playable = topics.filter((t) => t.experiment).length;
   .neon { font: clamp(26px, 5vw, 44px)/1.1 'Press Start 2P', monospace; color: #fff4e2; text-shadow: 0 0 2px #ff9a4d, 0 0 10px #ff7a1a, 0 0 28px #d45500; }
   .nav { display: flex; gap: 8px; }
   .nav button { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }
+  .nav .still { width: auto; padding-inline: 14px; font-size: 14px; font-weight: 600; }
+  .nav .still[aria-pressed='true'] { background: #0b756c; color: #fff; }
+  .room.paused :global(.cta.play) { animation: none; }
   .nav button:hover { background: #0d9488; color: #fff; }
   .nav button:disabled { opacity: 0.35; cursor: default; }
   .nav button:focus-visible { outline: 3px solid #fdf6e3; }
@@ -99,6 +101,13 @@ const playable = topics.filter((t) => t.experiment).length;
       cabs[at + step].focus({ preventScroll: true });
       cabs[at + step].scrollIntoView({ inline: 'center', block: 'nearest', behavior });
     });
-    room.querySelectorAll<HTMLCanvasElement>('canvas[data-attract]').forEach((c) => startAttract(c, calm));
+    const screens = [...room.querySelectorAll<HTMLCanvasElement>('canvas[data-attract]')].map((c) => startAttract(c, calm));
+    const still = room.querySelector<HTMLButtonElement>('[data-still]')!;
+    still.hidden = calm; // nothing moves with reduced motion on
+    still.addEventListener('click', () => {
+      const paused = room.classList.toggle('paused');
+      still.setAttribute('aria-pressed', String(paused));
+      screens.forEach((s) => s?.setPaused(paused));
+    });
   });
 </script>

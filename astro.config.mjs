@@ -9,10 +9,11 @@ export default defineConfig({
   // Thumbnails are resized at build time and served from this site.
   image: { domains: ['i.ytimg.com'] },
   build: { format: 'directory' },
-  // Old placeholder pages. GitHub Pages has no server redirects, so these become small forwarding pages.
+  // Old placeholder pages, and /arcade for anyone who types it. GitHub Pages has no server redirects, so these become small forwarding pages.
   redirects: {
-    '/games': '/arcade/',
-    '/games/puzzle-quest': '/arcade/',
+    '/arcade': '/',
+    '/games': '/',
+    '/games/puzzle-quest': '/',
     '/podcasts': '/',
     '/podcasts/episode-1-ai-game-design': '/',
     '/blog': '/',

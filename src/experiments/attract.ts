@@ -68,8 +68,12 @@ export function startAttract(canvas: HTMLCanvasElement, still: boolean) {
     last = t;
     draw(++tick);
   };
-  new IntersectionObserver(([e]) => {
+  let seen = false;
+  let paused = false;
+  const sync = () => {
     cancelAnimationFrame(id);
-    if (e.isIntersecting) id = requestAnimationFrame(loop);
-  }).observe(canvas);
+    if (seen && !paused) id = requestAnimationFrame(loop);
+  };
+  new IntersectionObserver(([e]) => ((seen = e.isIntersecting), sync())).observe(canvas);
+  return { setPaused: (p: boolean) => ((paused = p), sync()) };
 }

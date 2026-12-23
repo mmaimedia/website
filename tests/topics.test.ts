@@ -1,18 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TOPICS } from '../src/data/topics.ts';
-import { cabinets, featured } from '../src/lib/topics.ts';
+import { cabinets } from '../src/lib/topics.ts';
 
-test('smoke is featured at launch and leads the arcade, then the other playable, then videos newest first', () => {
-  assert.equal(featured(TOPICS).slug, 'smoke');
+test('smoke leads the arcade at launch, then the other playable, then videos newest first', () => {
   const order = cabinets(TOPICS);
   assert.deepEqual(order.slice(0, 3).map((t) => t.slug), ['smoke', 'boss-order', 'world-map']);
   assert.equal(order.length, TOPICS.length);
 });
 
-test('an old video given a new experiment takes over the homepage', () => {
+test('an old video given a new experiment becomes the first cabinet', () => {
   const next = TOPICS.map((t) => (t.slug === 'item-odds' ? { ...t, experiment: { id: 'smoke' as const, date: '2027-01-10' } } : t));
-  assert.equal(featured(next).slug, 'item-odds');
+  assert.equal(cabinets(next)[0].slug, 'item-odds');
   assert.equal(cabinets(next)[1].slug, 'smoke');
 });
 

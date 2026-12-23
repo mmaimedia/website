@@ -8,8 +8,8 @@ YouTube uploads show up on the Videos page.
 
 | Path | What it is |
 |---|---|
-| `src/data/topics.ts` | One entry per full video. Drives the homepage, topic pages and arcade. |
-| `src/lib/topics.ts` | Picks the featured experiment and the cabinet order. |
+| `src/data/topics.ts` | One entry per full video. Drives the arcade (the homepage) and topic pages. |
+| `src/lib/topics.ts` | Decides the cabinet order. |
 | `src/algo/` | The math, copied from the video projects. `fluid.ts` is copied as is; keep it that way. |
 | `src/experiments/` | Browser code for each experiment, and the arcade attract screens. |
 | `src/components/arcade/` | The arcade room, cabinets and pixel art. |
@@ -27,6 +27,6 @@ Node 22.18 or newer. `npm ci`, `npm run dev`, `npm test`, `npm run build`.
 2. To make it playable, copy its algorithm into `src/algo/` with a test.
 3. Write a module in `src/experiments/` that follows `types.ts`, and a stage component with its controls.
 4. Register both in `Experiment.astro`, add an attract screen in `attract.ts`, and add its id to `ExperimentId`.
-5. Set `experiment: { id, date }`. The newest date takes the homepage, and the old one moves to the arcade by itself.
+5. Set `experiment: { id, date }`. The newest date becomes the first cabinet, marked NEW, and the others move along.
 6. Try it on a real phone, then publish.
 7. Put `https://mmai.media/play/<slug>/` in the video's description. Never change a slug after that.

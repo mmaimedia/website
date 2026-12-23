@@ -146,8 +146,10 @@
 }
 
 :focus-visible {
+  /* teal reads on dark, the dark edge around it reads on cream */
   outline: 3px solid #2dd4bf;
   outline-offset: 2px;
+  box-shadow: 0 0 0 7px #0f1117;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -11,20 +11,23 @@ interface Props {
 const { topic } = Astro.props;
 ---
 
-<div class="experiment" data-experiment={topic.experiment!.id}>
+<div class="experiment" data-experiment={topic.experiment!.id} tabindex="-1">
   {topic.experiment!.id === 'smoke' ? <SmokeStage topic={topic} /> : <BossStage topic={topic} />}
   <noscript><p class="wrap nojs">The experiment needs JavaScript. The videos below work without it.</p></noscript>
-  <div class="nudge" data-nudge hidden>
+  <div role="status">
+   <div class="nudge" data-nudge hidden>
     <div class="wrap">
       <p>Want to know why it does that?</p>
       <a class="btn" href={watchUrl(topic.video.id)}>Watch the full video</a>
       <a class="btn ghost" href={SUBSCRIBE_URL}>Subscribe</a>
       <button type="button" data-dismiss aria-label="Dismiss">✕</button>
     </div>
+   </div>
   </div>
 </div>
 
 <style>
+  .experiment:focus { outline: none; box-shadow: none; }
   .nojs { padding-block: 18px; font-weight: 600; }
   .nudge { background: #0b756c; color: #fff; }
   .nudge .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-block: 14px; }
@@ -51,6 +54,7 @@ const { topic } = Astro.props;
     });
     nudge.querySelector('[data-dismiss]')!.addEventListener('click', () => {
       nudge.hidden = true;
+      root.focus({ preventScroll: true });
       try { localStorage.setItem(KEY, '1'); } catch {}
     });
     let onScreen = true;

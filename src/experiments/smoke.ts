@@ -6,7 +6,8 @@ import type { Mount } from './types.ts';
 const STEP_MS = 1000 / 60;
 /** Grid heights, best first. Slow devices step down until the smoke is smooth. */
 const HEIGHTS = [96, 76, 60, 46];
-const PLAY_MS = 20_000;
+/** Time spent actually playing before the page suggests the video. */
+const PLAY_MS = 10_000;
 
 export const mountSmoke: Mount = (root, onPlayed) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-smoke="${name}"]`)!;
@@ -95,9 +96,17 @@ export const mountSmoke: Mount = (root, onPlayed) => {
     });
   }
 
-  // "Played" means 20 seconds since they first touched something, not 20 seconds of being on the page.
-  let timer = 0;
-  const touched = () => (timer ||= window.setTimeout(onPlayed, PLAY_MS));
+  // Only time spent interacting counts: gaps longer than a second are the visitor doing something else.
+  let played = 0;
+  let lastTouch = 0;
+  function touched(bonus = 0) {
+    if (played >= PLAY_MS) return;
+    const now = performance.now();
+    if (now - lastTouch < 1000) played += now - lastTouch;
+    played += bonus;
+    lastTouch = now;
+    if (played >= PLAY_MS) onPlayed();
+  }
 
   let at: { c: Element; x: number; y: number } | null = null;
   tank.addEventListener('pointermove', (e) => {
@@ -117,7 +126,7 @@ export const mountSmoke: Mount = (root, onPlayed) => {
     twinBtn.setAttribute('aria-pressed', String(twin));
     canvases[1].hidden = split.hidden = !twin;
     reset(twin ? 0 : 160);
-    touched();
+    touched(3000);
   }, on);
   pauseBtn.addEventListener('click', () => {
     running = !running;
@@ -125,9 +134,16 @@ export const mountSmoke: Mount = (root, onPlayed) => {
   }, on);
   againBtn.addEventListener('click', () => {
     reset(0);
-    touched();
+    touched(1000);
   }, on);
-  for (const s of [visc, swirl]) s.addEventListener('input', touched, on);
+  // The same stir without a pointer: a gust from a random side.
+  $('stir').addEventListener('click', () => {
+    const side = Math.random() < 0.5 ? -1 : 1;
+    for (let i = 0; i < 5; i++) for (const r of runs) stir(r, 0.5 - side * (0.24 - i * 0.1), 0.62 - i * 0.05, side * 5, -1.5);
+    if (!running) (step(), draw());
+    touched(1500);
+  }, on);
+  for (const s of [visc, swirl]) s.addEventListener('input', () => touched(), on);
 
   // Rotating a phone or resizing the window changes the tank's shape. Height-only changes (the phone's address bar) don't count.
   let width = tank.clientWidth;
@@ -143,6 +159,6 @@ export const mountSmoke: Mount = (root, onPlayed) => {
   return {
     pause: () => ((active = false), sync()),
     resume: () => ((active = true), sync()),
-    destroy: () => (stop.abort(), ro.disconnect(), clearTimeout(timer), cancelAnimationFrame(raf)),
+    destroy: () => (stop.abort(), ro.disconnect(), cancelAnimationFrame(raf)),
   };
 };

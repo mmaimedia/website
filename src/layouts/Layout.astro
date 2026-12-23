@@ -8,8 +8,6 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
-  /** Path of the page search engines should prefer, when this one repeats another's content. */
-  canonical?: string;
   /** Absolute or root-relative picture for link previews. */
   image?: string;
 }
@@ -17,7 +15,6 @@ interface Props {
 const {
   title,
   description = 'Play with the math behind classic games: live experiments, a retro arcade, and the videos that explain them.',
-  canonical = Astro.url.pathname,
   image = '/images/share.png',
 } = Astro.props;
 const fullTitle = title ? `${title} | MMAI Media` : 'MMAI Media';
@@ -31,7 +28,7 @@ const abs = (path: string) => new URL(path, Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={abs(canonical)} />
+    <link rel="canonical" href={abs(Astro.url.pathname)} />
     <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="theme-color" content="#0f1117" />
@@ -39,7 +36,7 @@ const abs = (path: string) => new URL(path, Astro.site).href;
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title ?? 'MMAI Media'} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={abs(canonical)} />
+    <meta property="og:url" content={abs(Astro.url.pathname)} />
     <meta property="og:image" content={abs(image)} />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>

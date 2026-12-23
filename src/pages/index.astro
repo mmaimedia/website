@@ -1,23 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Experiment from '../components/Experiment.astro';
-import TopicVideos from '../components/TopicVideos.astro';
 import Ask from '../components/Ask.astro';
 import Room from '../components/arcade/Room.astro';
 import { TOPICS } from '../data/topics';
-import { cabinets, featured } from '../lib/topics';
-
-const topic = featured(TOPICS);
-const rest = cabinets(TOPICS).filter((t) => t !== topic).slice(0, 5);
+import { cabinets } from '../lib/topics';
 ---
 
 <Layout>
-  <Experiment topic={topic} />
-  <TopicVideos topic={topic} heading="Now see why it works" />
+  <Room topics={cabinets(TOPICS)}>Play with the math behind classic games. Pick a cabinet: some you can play, the rest you can watch for now.</Room>
   <Ask />
-  <Room topics={rest}>Earlier experiments and videos live here. <a class="enter" href="/arcade/">See all {TOPICS.length} cabinets</a></Room>
 </Layout>
-
-<style>
-  .enter { color: #ff9a4d; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-</style>

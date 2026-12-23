@@ -23,7 +23,7 @@ const next = all[(all.indexOf(topic) + 1) % all.length];
   <TopicVideos topic={topic} heading={topic.experiment ? 'Now see why it works' : undefined} eager={!topic.experiment} />
   <nav class="wrap on" aria-label="More from the arcade">
     {topic.itchUrl && <a href={topic.itchUrl}>Play the game on itch.io</a>}
-    <a href="/arcade/">Back to the arcade</a>
+    <a href="/">Back to the arcade</a>
     <a href={`/play/${next.slug}/`}>Next cabinet: {next.title}</a>
   </nav>
   <Ask />

@@ -6,16 +6,19 @@ import { ICONS, pixelPath } from './art';
 
 interface Props {
   topic: Topic;
+  /** Marks the newest experiment. */
+  isNew?: boolean;
 }
-const { topic } = Astro.props;
+const { topic, isNew = false } = Astro.props;
 const { body, trim } = topic.colors;
 const play = Boolean(topic.experiment);
 const thumb = await getImage({ src: await wideThumb(topic.video.id), width: 384, height: 216, format: 'webp', quality: 70 });
 const sign = topic.sign;
 ---
 
-<a class="cab" href={`/play/${topic.slug}/`} aria-label={`${play ? 'Play' : 'Watch'}: ${topic.title}`} data-cab>
+<a class="cab" href={`/play/${topic.slug}/`} aria-label={`${isNew ? 'New. ' : ''}${play ? 'Play' : 'Watch'}: ${topic.title}`} data-cab>
   <span class="machine">
+    {isNew && <span class="new">NEW</span>}
     <svg viewBox="0 0 88 156" shape-rendering="crispEdges" aria-hidden="true">
       <!-- side panels, stepped like a real upright cabinet -->
       <path fill={body} d="M4 0h80v26h-2v52h4v18h-2v56H4V96H2V78h4V26H4z" />
@@ -62,7 +65,8 @@ const sign = topic.sign;
   .screen canvas, .screen img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; }
   .screen::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(rgb(0 0 0 / 0.34) 0 1px, transparent 1px 3px); pointer-events: none; }
   .cta { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); padding: 5px 7px 4px; background: #0f1117; color: #fdf6e3; font: 10px/1 'Press Start 2P', monospace; z-index: 1; }
-  .cta.play { background: #d45500; color: #fff; animation: blink 1.4s steps(1) infinite; }
+  .cta.play { background: #b04600; color: #fff; animation: blink 1.4s steps(1) infinite; }
+  .new { position: absolute; z-index: 2; top: -16px; right: -6px; padding: 7px 8px 6px; background: #5eead4; color: #0f1117; font: 11px/1 'Press Start 2P', monospace; }
   .plaque { margin-top: 14px; max-width: 30ch; width: 100%; height: 76px; display: grid; align-content: center; padding: 8px 10px; background: #0f1117; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; }
   .cab:hover .machine, .cab:focus-visible .machine { transform: translateY(-6px); }
   .cab:focus-visible .plaque { outline: 3px solid #2dd4bf; }

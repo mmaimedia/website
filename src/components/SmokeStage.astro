@@ -20,6 +20,7 @@ const { topic } = Astro.props;
     <label>Stickiness<input data-smoke="visc" type="range" min="0" max="1" step="0.01" value="0" /><small>High: a smooth candle thread</small></label>
     <label>Swirl boost<input data-smoke="swirl" type="range" min="0" max="0.6" step="0.01" value="0.25" /><small>The trick games use to keep curls alive</small></label>
     <div class="row">
+      <button type="button" data-smoke="stir">Stir</button>
       <button type="button" data-smoke="twin" aria-pressed="false">Run a twin</button>
       <button type="button" data-smoke="pause">Pause</button>
       <button type="button" data-smoke="again">Restart</button>
