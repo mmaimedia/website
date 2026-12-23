@@ -1,69 +1,23 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import BrevoForm from '../components/BrevoForm.astro';
-import { getChannelVideos } from '../lib/youtube';
+import Experiment from '../components/Experiment.astro';
+import TopicVideos from '../components/TopicVideos.astro';
+import Ask from '../components/Ask.astro';
+import Room from '../components/arcade/Room.astro';
+import { TOPICS } from '../data/topics';
+import { cabinets, featured } from '../lib/topics';
 
-const videos = await getChannelVideos();
-const latest = videos.find((v) => !v.isShort) ?? videos[0];
-
-const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const topic = featured(TOPICS);
+const rest = cabinets(TOPICS).filter((t) => t !== topic).slice(0, 5);
 ---
 
-<Layout title="MMAI Media">
-  <!-- Coming Soon Hero -->
-  <section class="py-16 md:py-24 text-center">
-    <div class="mx-auto px-4 max-w-4xl">
-      <img src={`${base}/images/logo.svg`} alt="MMAI Media Logo" class="h-24 w-auto mx-auto mb-6" />
-      <h1 class="text-4xl md:text-5xl font-bold mb-4 text-primary">MMAI Media</h1>
-      <p class="text-2xl font-semibold text-light-800 dark:text-dark-900 max-w-2xl mx-auto mb-2">
-        Applied Math. Next-Gen AI. Retro Roots.
-      </p>
-      <p class="text-lg text-light-500 dark:text-dark-400 max-w-2xl mx-auto mb-10">
-        Teaching the mechanics, broadcasting the stories, and building games through unorthodox techniques.
-      </p>
-      <div class="max-w-xl mx-auto">
-        <h2 class="text-xl font-semibold mb-4 text-light-800 dark:text-dark-900">Sign up for news and updates</h2>
-        <BrevoForm />
-      </div>
-    </div>
-  </section>
-
-  <!-- Latest Video (pulled from YouTube on every build) -->
-  {latest && (
-    <section class="py-16 md:py-20 border-t border-light-200 dark:border-dark-300 bg-light-100 dark:bg-dark-100">
-      <div class="mx-auto px-4 max-w-4xl text-center">
-        <p class="text-sm font-semibold uppercase tracking-widest text-primary mb-3">Latest Video</p>
-        <h2 class="text-3xl md:text-4xl font-bold mb-10 text-light-800 dark:text-dark-900">{latest.title}</h2>
-
-        <div class={`relative mx-auto rounded-lg overflow-hidden border border-light-200 dark:border-dark-300 shadow-lg bg-black ${latest.isShort ? 'aspect-[9/16] max-w-sm' : 'aspect-video w-full'}`}>
-          <iframe
-            class="absolute inset-0 w-full h-full"
-            src={`https://www.youtube-nocookie.com/embed/${latest.id}`}
-            title={latest.title}
-            loading="lazy"
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen
-          ></iframe>
-        </div>
-
-        <div class="mt-8 flex flex-wrap justify-center gap-4">
-          <a
-            href={latest.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-block bg-primary text-white px-8 py-4 text-lg font-semibold rounded-sm hover:bg-primaryHover transition-colors shadow-md"
-          >
-            Watch on YouTube
-          </a>
-          <a
-            href="/videos/"
-            class="inline-block border border-primary text-primary px-8 py-4 text-lg font-semibold rounded-sm hover:bg-primary hover:text-white transition-colors"
-          >
-            See all videos
-          </a>
-        </div>
-      </div>
-    </section>
-  )}
+<Layout>
+  <Experiment topic={topic} />
+  <TopicVideos topic={topic} heading="Now see why it works" />
+  <Ask />
+  <Room topics={rest}>Earlier experiments and videos live here. <a class="enter" href="/arcade/">See all {TOPICS.length} cabinets</a></Room>
 </Layout>
+
+<style>
+  .enter { color: #ff9a4d; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+</style>

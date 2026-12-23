@@ -1,0 +1,104 @@
+---
+import type { Topic } from '../../data/topics';
+import Cabinet from './Cabinet.astro';
+import { PLAYER, pixelPath } from './art';
+
+interface Props {
+  topics: Topic[];
+  /** Section heading level: the arcade page uses h1, the homepage strip h2. */
+  heading?: 'h1' | 'h2';
+}
+const { topics, heading: H = 'h2' } = Astro.props;
+const playable = topics.filter((t) => t.experiment).length;
+---
+
+<section class="room" aria-label="Arcade">
+  <div class="top">
+    <H class="neon">ARCADE</H>
+    <p><slot /></p>
+    <div class="nav">
+      <button type="button" data-go="-1" aria-label="Previous cabinets">◀</button>
+      <button type="button" data-go="1" aria-label="More cabinets">▶</button>
+    </div>
+  </div>
+  <div class="scroller" data-scroller>
+    <ol>
+      {topics.map((t, i) => (
+        <>
+          <li><Cabinet topic={t} /></li>
+          {i === playable - 1 && (
+            <li class="player" aria-hidden="true">
+              <svg viewBox="0 0 11 17" shape-rendering="crispEdges">
+                {Object.entries(PLAYER.colors).map(([c, fill]) => <path fill={fill} d={pixelPath(PLAYER.rows, c)} />)}
+              </svg>
+            </li>
+          )}
+        </>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .room { --cab: clamp(196px, 23vw, 272px); position: relative; background: #12131b; color: #fdf6e3; overflow: hidden; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 26px max(16px, 4vw, calc((100% - 1240px) / 2 + 4vw)) 18px; }
+  .top p { flex: 1 1 260px; color: #eadfca; }
+  .neon { font: clamp(26px, 5vw, 44px)/1.1 'Press Start 2P', monospace; color: #fff4e2; text-shadow: 0 0 2px #ff9a4d, 0 0 10px #ff7a1a, 0 0 28px #d45500; }
+  .nav { display: flex; gap: 8px; }
+  .nav button { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }
+  .nav button:hover { background: #0d9488; color: #fff; }
+  .nav button:disabled { opacity: 0.35; cursor: default; }
+  .nav button:focus-visible { outline: 3px solid #fdf6e3; }
+  .scroller { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: max(16px, 4vw, calc((100vw - 1240px) / 2 + 4vw)); scrollbar-color: #d45500 #0f1117; }
+  ol {
+    list-style: none; margin: 0; display: flex; align-items: flex-end; gap: clamp(18px, 2.4vw, 34px); width: max-content; min-width: 100%;
+    padding: 34px max(16px, 4vw, calc((100vw - 1240px) / 2 + 4vw)) 26px; isolation: isolate;
+    /* back to front: neon tube, skirting board, wall, then the carpet */
+    background:
+      linear-gradient(#5eead4, #5eead4) 0 0 / 100% 4px no-repeat,
+      linear-gradient(rgb(13 148 136 / 0.5), transparent) 0 4px / 100% 90px no-repeat,
+      linear-gradient(#784421, #784421) 0 calc(100% - 168px) / 100% 10px no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' shape-rendering='crispEdges'%3E%3Crect width='120' height='120' fill='%231b1626'/%3E%3Cpath d='M10 16h6v-6h6v6h6v6h6v6h-6v-6h-6v-6h-6v6h-6z' fill='%230d9488'/%3E%3Cpath d='M74 14h20v4H74zM76 18h16v4H76zM80 22h8v4h-8zM82 26h4v4h-4z' fill='%23d45500'/%3E%3Cpath d='M24 74h16v4H24zM20 78h4v12h-4zM40 78h4v12h-4zM24 90h16v4H24z' fill='%23fdf6e3' opacity='.65'/%3E%3Cpath d='M78 66h6v6h6v6h6v-6h6v6h-6v6h-6v-6h-6v-6h-6z' fill='%23ff9a4d'/%3E%3Cpath d='M56 44h4v4h-4zM8 50h4v4H8zM104 44h4v4h-4zM60 104h4v4h-4zM106 100h4v4h-4zM8 108h4v4H8zM84 104h4v4h-4z' fill='%235eead4'/%3E%3C/svg%3E") 0 100% / 120px 120px repeat-x,
+      linear-gradient(#1b1626, #1b1626) 0 100% / 100% 160px no-repeat,
+      repeating-linear-gradient(90deg, #1a1c27 0 58px, #151722 58px 60px);
+  }
+  li { flex: none; scroll-snap-align: start; }
+  .player { width: calc(var(--cab) * 0.36); align-self: flex-end; margin-bottom: 92px; scroll-snap-align: none; }
+  .player svg { display: block; width: 100%; }
+  @media (max-width: 600px) { .top { padding-block: 20px 14px; } .player { width: 78px; } }
+</style>
+
+<script>
+  import { startAttract } from '../../experiments/attract.ts';
+
+  document.querySelectorAll<HTMLElement>('.room').forEach((room) => {
+    const scroller = room.querySelector<HTMLElement>('[data-scroller]')!;
+    const cabs = [...room.querySelectorAll<HTMLAnchorElement>('[data-cab]')];
+    const buttons = [...room.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const behavior: ScrollBehavior = calm ? 'auto' : 'smooth';
+
+    const update = () => {
+      const max = scroller.scrollWidth - scroller.clientWidth - 2;
+      buttons[0].disabled = scroller.scrollLeft <= 2;
+      buttons[1].disabled = scroller.scrollLeft >= max;
+    };
+    buttons.forEach((b) =>
+      b.addEventListener('click', () =>
+        scroller.scrollBy({ left: Number(b.dataset.go) * Math.max(cabs[0].offsetWidth, scroller.clientWidth * 0.7), behavior }),
+      ),
+    );
+    scroller.addEventListener('scroll', update, { passive: true });
+    new ResizeObserver(update).observe(scroller);
+
+    room.addEventListener('keydown', (e) => {
+      const at = cabs.indexOf(document.activeElement as HTMLAnchorElement);
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (at < 0 || !step || !cabs[at + step]) return;
+      e.preventDefault();
+      cabs[at + step].focus({ preventScroll: true });
+      cabs[at + step].scrollIntoView({ inline: 'center', block: 'nearest', behavior });
+    });
+    room.querySelectorAll<HTMLCanvasElement>('canvas[data-attract]').forEach((c) => startAttract(c, calm));
+  });
+</script>

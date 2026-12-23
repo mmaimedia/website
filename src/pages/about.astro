@@ -1,8 +1,19 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import ComingSoon from '../components/ComingSoon.astro';
+import Ask from '../components/Ask.astro';
 ---
 
-<Layout title="About | MMAI Media" description="Learn about MMAI Media and our mission to explore game theory, AI, and gaming.">
-  <ComingSoon />
+<Layout title="About" description="MMAI Media is a small, independent channel taking classic games apart, to bring their heart and soul into new ones.">
+  <div class="wrap band about">
+    <h1>We take classic games apart</h1>
+    <p>MMAI Media is a small, independent channel taking classic games apart, to bring their heart and soul into new ones, with players, developers and anyone curious about games.</p>
+    <p>Behind each video is real work: simulations, probability, game theory and measurements we run ourselves. This site is where you get to try some of it with your own hands. Start with <a href="/arcade/">the arcade</a>.</p>
+    <p>Our own games will be on <a href="https://mmaimedia.itch.io/">itch.io</a> as they are ready.</p>
+  </div>
+  <Ask />
 </Layout>
+
+<style>
+  .about p { max-width: 62ch; margin-top: 18px; font-size: 18px; }
+  .about a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+</style>

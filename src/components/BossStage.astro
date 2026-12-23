@@ -1,0 +1,67 @@
+---
+import type { Topic } from '../data/topics';
+import { BOSSES } from '../algo/megaman6';
+import { tally } from '../algo/bossOrder';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const counts = tally(BOSSES);
+const top = Math.max(...counts);
+const weapon = (boss: string) => BOSSES.find((b) => b.name === boss)!.gives;
+---
+
+<div class="stage">
+  <div class="wrap">
+    <h1>{topic.title}</h1>
+    <p class="lead">{topic.invite} Each boss gives you a weapon, and each is weak to somebody else’s. The first fight is always the hard way. Win the other seven with the right weapon in hand.</p>
+    <div class="grid">
+      <div>
+        <div class="picks">
+          {BOSSES.map((b) => (
+            <button type="button" data-pick={b.name}><b>{b.name}</b><span>Weak to {weapon(b.weakTo)}</span><i>Gives {b.gives}</i></button>
+          ))}
+        </div>
+        <div class="row">
+          <button type="button" data-boss="undo">Undo</button>
+          <button type="button" data-boss="clear">Start over</button>
+          <button type="button" data-boss="show">Show a perfect run</button>
+        </div>
+      </div>
+      <div>
+        <p class="result" data-boss="result" aria-live="polite">Pick your first boss</p>
+        <p class="cap">Weakness fights, across all 40,320 orders</p>
+        <div data-boss="bars" data-counts={JSON.stringify(counts)}>
+          {counts.map((n, k) => k > 0 && (
+            <div class="bar" data-bar={k}><span>{k}</span><span><em style={`width:${(n / top) * 100}%`}></em></span><span>{n.toLocaleString('en-US')}</span></div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage { background: #12131b; color: #fdf6e3; padding-block: clamp(28px, 5vw, 60px); }
+  h1 { color: #fdf6e3; max-width: 15em; }
+  .lead { max-width: 64ch; margin-top: 12px; color: #dcd2c0; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 26px; }
+  .picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .picks button { text-align: left; padding: 10px 14px; line-height: 1.35; border-radius: 6px; background: #20222d; border: 1px solid #454857; }
+  .picks button:hover { border-color: #ff9a4d; }
+  .picks b, .picks span, .picks i { display: block; font-style: normal; }
+  .picks b { font-size: 17px; }
+  .picks span, .picks i { font-size: 14px; color: #cfc7b8; }
+  .picks .hit, .picks .hard { cursor: default; border-color: transparent; }
+  .picks .hit { background: #0b756c; }
+  .picks .hard { background: #b04600; }
+  .picks .hit span, .picks .hit i, .picks .hard span, .picks .hard i { color: #fff; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .row button { min-height: 44px; padding: 8px 16px; border-radius: 6px; font-weight: 600; border: 1px solid #454857; }
+  .row button:hover { border-color: #ff9a4d; }
+  .result { font-size: clamp(24px, 3vw, 32px); font-weight: 800; line-height: 1.15; min-height: 2.3em; }
+  .cap { margin: 14px 0 8px; color: #cfc7b8; }
+  .bar { display: grid; grid-template-columns: 1.4em minmax(0, 1fr) 4em; gap: 10px; align-items: center; margin-top: 6px; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .bar em { display: block; height: 20px; min-width: 2px; background: #555968; border-radius: 0 4px 4px 0; }
+  .bar.me { font-weight: 800; }
+  .bar.me em { background: #ff7a1a; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>

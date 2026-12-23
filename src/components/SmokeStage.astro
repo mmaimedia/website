@@ -1,0 +1,50 @@
+---
+import type { Topic } from '../data/topics';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+---
+
+<div class="stage">
+  <div class="tank" data-smoke="tank">
+    <canvas role="img" aria-label="Live smoke rising from a flame. Drag across it to stir."></canvas>
+    <canvas role="img" aria-label="The twin: the same smoke with a tiny nudge" hidden></canvas>
+  </div>
+  <div class="wrap words">
+    <h1>{topic.title}</h1>
+    <p>{topic.invite}</p>
+  </div>
+  <p class="split" data-smoke="split" hidden><b data-smoke="pct">0.0%</b> different so far, from a nudge of 0.001</p>
+</div>
+<div class="desk">
+  <div class="wrap">
+    <label>Stickiness<input data-smoke="visc" type="range" min="0" max="1" step="0.01" value="0" /><small>High: a smooth candle thread</small></label>
+    <label>Swirl boost<input data-smoke="swirl" type="range" min="0" max="0.6" step="0.01" value="0.25" /><small>The trick games use to keep curls alive</small></label>
+    <div class="row">
+      <button type="button" data-smoke="twin" aria-pressed="false">Run a twin</button>
+      <button type="button" data-smoke="pause">Pause</button>
+      <button type="button" data-smoke="again">Restart</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .stage { position: relative; height: min(74svh, 720px); min-height: 440px; background: #0f1117; color: #fdf6e3; overflow: hidden; }
+  .tank { position: absolute; inset: 0; display: flex; gap: 2px; touch-action: pan-y; cursor: grab; }
+  .tank:active { cursor: grabbing; }
+  canvas { flex: 1 1 0; width: 0; min-width: 0; height: 100%; display: block; }
+  canvas[hidden] { display: none; }
+  .words { position: relative; pointer-events: none; padding-top: clamp(20px, 5vh, 52px); }
+  h1 { max-width: 11em; color: #fdf6e3; text-shadow: 0 2px 24px #0f1117; }
+  .words p { max-width: 30em; margin-top: 12px; color: #eadfca; text-shadow: 0 1px 10px #0f1117; }
+  .split { position: absolute; bottom: 16px; left: 16px; right: 16px; text-align: center; pointer-events: none; font-weight: 600; text-shadow: 0 1px 8px #0f1117; }
+  .split b { display: block; font-size: 30px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .desk { background: #784421; color: #fff; }
+  .desk .wrap { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; padding-block: 16px; }
+  label { flex: 1 1 210px; font-weight: 600; font-size: 15px; }
+  small { display: block; font-size: 14px; font-weight: 400; color: #fbe6d0; }
+  input { display: block; width: 100%; height: 32px; accent-color: #ff9a4d; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { min-height: 44px; padding: 8px 16px; border-radius: 6px; font-weight: 600; background: #5b3015; border: 1px solid #a5693f; color: #fff; }
+  button:hover { border-color: #fff; }
+  button[aria-pressed='true'] { background: #0b756c; border-color: #2dd4bf; }
+</style>

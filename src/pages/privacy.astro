@@ -7,7 +7,7 @@ const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
 <LegalLayout
   title="Privacy Policy"
   description="How MMAI Media LLC collects, uses, and protects your information, including your GDPR and CCPA rights and how to unsubscribe from our newsletter."
-  updated="October 27, 2026"
+  updated="December 22, 2026"
 >
   <p>
     MMAI Media LLC ("<strong>MMAI Media</strong>," "<strong>we</strong>," "<strong>us</strong>," or "<strong>our</strong>"),
@@ -33,7 +33,7 @@ const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
         <strong>You can unsubscribe at any time</strong>, for free, using the link in every email we send, or by emailing us.
       </li>
       <li>
-        Our email provider is Brevo, YouTube hosts the videos we embed, and Google reCAPTCHA helps keep bots out of the signup
+        Our email provider is Brevo, YouTube hosts our videos, and Google reCAPTCHA helps keep bots out of the signup
         form. We do not run our own analytics or advertising trackers on the Site.
       </li>
       <li>
@@ -101,10 +101,10 @@ const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
         page, and your browser, operating system, and device type.
       </li>
       <li>
-        <strong>Data sent to third-party services the Site loads.</strong> To display the Site, the signup form, and embedded
-        videos, your browser connects to Google (to load the Inter font from Google Fonts, and to run Google reCAPTCHA on the
-        signup form), to YouTube, which Google operates (on pages that embed a YouTube video, to load the video player), and
-        to Brevo (to load the signup form's styles and scripts). These providers receive your IP address and standard browser
+        <strong>Data sent to third-party services the Site loads.</strong> When you open the email signup form, your browser
+        connects to Brevo (to load the form's styles and scripts) and to Google (to run reCAPTCHA). On the Videos page, it
+        connects to YouTube, which Google operates, to load video thumbnails. Until then, the Site's pages load only from our
+        own hosting. These providers receive your IP address and standard browser
         information. See <a href="#sharing">Who We Share Information With</a>.
       </li>
       <li>
@@ -225,17 +225,17 @@ const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
         <a href="https://www.brevo.com/en/legal/privacypolicy/" target="_blank" rel="noopener noreferrer">Brevo's Privacy Policy</a>.
       </li>
       <li>
-        <strong>Google</strong>, which provides <strong>reCAPTCHA</strong> (spam and abuse protection on the signup form) and
-        <strong>Google Fonts</strong> (the Inter typeface). reCAPTCHA collects information such as your IP address, browser and
+        <strong>Google</strong>, which provides <strong>reCAPTCHA</strong> (spam and abuse protection on the signup form,
+        loaded only when you open that form). reCAPTCHA collects information such as your IP address, browser and
         device characteristics, and how you interact with the page, to tell humans from bots. This form is protected by
         reCAPTCHA, and the Google
         <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and
         <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> apply.
       </li>
       <li>
-        <strong>YouTube</strong> (operated by Google), which hosts the videos we embed on the Site. When a page with an
-        embedded video loads, or when you play the video, YouTube receives your IP address and browser information and may
-        set cookies or similar identifiers and collect information about your viewing. This is governed by the
+        <strong>YouTube</strong> (operated by Google), which hosts our videos. Video links on the Site open YouTube
+        itself, where YouTube may set cookies and collect information about your viewing. The Videos page also loads
+        thumbnails from YouTube, which then receives your IP address and browser information. This is governed by the
         <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a> and
         the Google Privacy Policy linked above.
       </li>
@@ -265,17 +265,17 @@ const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
       <li>
         <strong>Our own storage.</strong> The Site does not set cookies of its own. When you use the light/dark theme switch,
         the Site saves your choice (a value named "theme") in your browser's local storage so it can remember it on your next
-        visit. This stays on your device and is not sent to us. You can clear it at any time in your browser settings.
+        visit. If you dismiss the message shown after you play with an experiment, the Site saves that too (a value named
+        "ask-dismissed"). What you do in the experiments is not recorded. This stays on your device and is not sent to us. You can clear it at any time in your browser settings.
       </li>
       <li>
-        <strong>Third-party services.</strong> Google reCAPTCHA, the Brevo signup form, and embedded YouTube videos may set or
-        read cookies, local storage, or similar identifiers in your browser to work, to detect abuse, and (for YouTube) to
-        record viewing. These are controlled by those providers under their own policies (linked above), and you can block
+        <strong>Third-party services.</strong> Google reCAPTCHA and the Brevo signup form, once you open it, may set or
+        read cookies, local storage, or similar identifiers in your browser to work and to detect abuse. These are controlled by those providers under their own policies (linked above), and you can block
         them in your browser settings.
       </li>
       <li>
         <strong>No analytics or advertising trackers of our own.</strong> We do not ourselves use analytics, advertising, or
-        social-media tracking cookies or pixels on the Site. (Embedded third-party content such as YouTube videos operates
+        social-media tracking cookies or pixels on the Site. (Third-party content such as the signup form operates
         under its provider's policies, and our emails may contain a tracking pixel, as described under
         <a href="#information-we-collect">Information We Collect</a>.)
       </li>
@@ -405,7 +405,7 @@ const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
               location inferred from IP address
             </td>
             <td>Automatically, from your browser, device, or email client</td>
-            <td>Brevo; hosting providers; Google (reCAPTCHA, Google Fonts, YouTube)</td>
+            <td>Brevo; hosting providers; Google (reCAPTCHA, YouTube thumbnails)</td>
           </tr>
         </tbody>
       </table>

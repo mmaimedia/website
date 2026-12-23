@@ -57,7 +57,7 @@ module.exports = {
         },
       },
       fontFamily: {
-        sans: ['"Inter"', '"system-ui"', "sans-serif"],
+        sans: ['"Inter Variable"', '"system-ui"', "sans-serif"],
         mono: ['"JetBrains Mono"', '"Courier New"', "monospace"],
       },
       boxShadow: {
