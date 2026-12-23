@@ -41,3 +41,10 @@ Covers everything after pull request 7.
 
 A line like `Arcade: SMOKE` in a video's YouTube description now names its cabinet, on the first ten cabinets as well as new
 ones. Without that line, the site looks for a game named in the title, then in the description's opening sentence.
+
+## 05-sign-list
+
+Covers everything after pull request 8.
+
+The site now publishes its cabinet signs, in order, at `/signs.json`. The video pipeline reads it before naming a new video's
+cabinet, so the same sign never appears on two machines fewer than 5 apart. The site does the counting.

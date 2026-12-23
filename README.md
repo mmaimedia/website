@@ -27,6 +27,9 @@ A new full video gets a "Watch" cabinet and page by itself at the next daily reb
 description chooses the sign (10 characters). Its Shorts join when their description has `Full video: "Title"` or "The full
 breakdown ... "Title"". The page address is fixed the first time and kept in `/videos.json`.
 
+`/signs.json` lists every cabinet in order, plus the signs a new video must not use (`doNotUse`: fewer than 5 machines away).
+The video pipeline reads it.
+
 To make one playable:
 
 1. Add an entry to `src/data/topics.ts`, with the slug the video already has in `/videos.json`.
