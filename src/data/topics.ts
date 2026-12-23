@@ -1,11 +1,12 @@
 /**
- * Every topic on the site, one entry per full video. The arcade (the homepage) and topic pages are built from this list.
+ * Hand-written topics. A full video without an entry here gets a Watch cabinet by itself (see src/lib/arcade.ts); add one
+ * to polish it or make it playable, using the slug it already has in /videos.json. The arcade (the homepage) and topic pages are built from this list.
  *
- * To add a video: add an entry. To make it playable: give it an `experiment`. The newest experiment date becomes the
+ * To make a video playable: give it an `experiment`. The newest experiment date becomes the
  * first cabinet, marked NEW, and the others move along by themselves. Never change a `slug`: video descriptions link to it.
  */
 export type ExperimentId = 'smoke' | 'boss-order';
-export type IconId = 'flame' | 'ring' | 'map' | 'wheel' | 'dice' | 'target' | 'bolt' | 'swap' | 'pair' | 'chip';
+export type IconId = 'flame' | 'ring' | 'map' | 'wheel' | 'dice' | 'target' | 'bolt' | 'swap' | 'pair' | 'chip' | 'stick' | 'star' | 'heart';
 
 export interface Topic {
   slug: string;

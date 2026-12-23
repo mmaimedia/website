@@ -21,10 +21,16 @@ YouTube uploads show up on the Videos page.
 
 Node 22.18 or newer. `npm ci`, `npm run dev`, `npm test`, `npm run build`.
 
-## Adding a new video
+## New videos
 
-1. Add an entry to `src/data/topics.ts`. It becomes a "Watch" cabinet.
-2. To make it playable, copy its algorithm into `src/algo/` with a test.
+A new full video gets a "Watch" cabinet and page by itself at the next daily rebuild. A line `Arcade: SMOKE` in its
+description chooses the sign (10 characters). Its Shorts join when their description has `Full video: "Title"` or "The full
+breakdown ... "Title"". The page address is fixed the first time and kept in `/videos.json`.
+
+To make one playable:
+
+1. Add an entry to `src/data/topics.ts`, with the slug the video already has in `/videos.json`.
+2. Copy its algorithm into `src/algo/` with a test.
 3. Write a module in `src/experiments/` that follows `types.ts`, and a stage component with its controls.
 4. Register both in `Experiment.astro`, add an attract screen in `attract.ts`, and add its id to `ExperimentId`.
 5. Set `experiment: { id, date }`. The newest date becomes the first cabinet, marked NEW, and the others move along.

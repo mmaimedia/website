@@ -3,15 +3,15 @@ import Layout from '../../layouts/Layout.astro';
 import Experiment from '../../components/Experiment.astro';
 import TopicVideos from '../../components/TopicVideos.astro';
 import Ask from '../../components/Ask.astro';
-import { TOPICS, type Topic } from '../../data/topics';
-import { cabinets } from '../../lib/topics';
+import type { Topic } from '../../data/topics';
+import { getTopics } from '../../lib/allTopics';
 
-export function getStaticPaths() {
-  return TOPICS.map((topic) => ({ params: { slug: topic.slug }, props: { topic } }));
+export async function getStaticPaths() {
+  return (await getTopics()).map((topic) => ({ params: { slug: topic.slug }, props: { topic } }));
 }
 const { topic } = Astro.props as { topic: Topic };
-const all = cabinets(TOPICS);
-const next = all[(all.indexOf(topic) + 1) % all.length];
+const all = await getTopics();
+const next = all[(all.findIndex((t) => t.slug === topic.slug) + 1) % all.length];
 ---
 
 <Layout title={topic.title} description={topic.invite} image={`https://i.ytimg.com/vi/${topic.video.id}/maxresdefault.jpg`}>

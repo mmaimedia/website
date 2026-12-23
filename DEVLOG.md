@@ -26,3 +26,11 @@ Covers everything after `2f0b960`.
 
 On phones the company's character now stands first in the arcade row, so visitors see him next to the newest cabinet as soon
 as the page opens. Before, he was off screen until they swiped. His eyes are now black.
+
+## 03-cabinets-that-build-themselves
+
+Covers everything after `e442e6d`.
+
+A new full video now gets its own Watch cabinet and page at the next daily rebuild, with no code change. Its Shorts join it,
+even when the full video has been retitled since they were written. Page addresses are fixed the first time they are
+published, so renaming a video never breaks a link. A line like `Arcade: SMOKE` in the description chooses the sign.
