@@ -38,35 +38,45 @@ const plain = (text: string) =>
 /** The title without its trailing hashtags. */
 export const cleanTitle = (title: string) => title.replace(/(\s*#[^\s#]+)+\s*$/, '').trim() || title.trim();
 
-/** Words for the cabinet sign, 10 characters at most. A line "Arcade: SMOKE" in the description chooses it by hand. */
+const signWords = (text: string) =>
+  plain(text).toUpperCase().replace(/'S\b/g, '').replace(/'/g, '').split(/[^A-Z0-9]+/).filter(Boolean);
+
+/** As many whole words as fit on a sign. */
+function fitSign(words: string[]): string {
+  let out = '';
+  for (const w of words) {
+    const next = out ? `${out} ${w}` : w;
+    if (next.length <= SIGN_MAX) out = next;
+    else if (out) break;
+  }
+  return out || (words[0] ?? '').slice(0, SIGN_MAX);
+}
+
+/** The sign chosen in a video's description with a line like "Arcade: SMOKE", or '' if there is none. */
+export const chosenSign = (description: string) => fitSign(signWords(description.match(/^[ \t]*Arcade:[ \t]*(\S.*)$/im)?.[1] ?? ''));
+
+/** First sentence of the first line. */
+function opening(description: string): string {
+  const line = description.split('\n').find((l) => l.trim() && !/^\s*arcade:/i.test(l))?.trim() ?? '';
+  return line.match(/^.*?(?<!\b(?:Bros|vs|Dr|Mr|Ms|St|No))[.?!](?=\s|$)/)?.[0] ?? line;
+}
+
+/** Words for the cabinet sign: chosen in the description, else a game named in the title or opening sentence, else the title. */
 export function signFor(title: string, description = ''): string {
-  const fit = (words: string[]) => {
-    let out = '';
-    for (const w of words) {
-      const next = out ? `${out} ${w}` : w;
-      if (next.length > SIGN_MAX) {
-        if (out) break;
-        continue;
-      }
-      out = next;
-    }
-    return out || (words[0] ?? '').slice(0, SIGN_MAX);
-  };
-  const words = (text: string) => plain(text).toUpperCase().replace(/'S\b/g, '').replace(/'/g, '').split(/[^A-Z0-9]+/).filter(Boolean);
-  const chosen = description.match(/^[ \t]*Arcade:[ \t]*(\S.*)$/im)?.[1];
-  const byHand = chosen ? fit(words(chosen)) : '';
-  if (byHand) return byHand;
-  const game = GAMES.find(([name]) => name.test(title));
-  if (game) return game[1];
-  const all = words(cleanTitle(title));
+  const chosen = chosenSign(description);
+  if (chosen) return chosen;
+  for (const text of [title, opening(description)]) {
+    const game = GAMES.find(([name]) => name.test(text));
+    if (game) return game[1];
+  }
+  const all = signWords(cleanTitle(title));
   const telling = all.filter((w) => !FILLER.has(w.toLowerCase()) && !/^\d$/.test(w));
-  return fit(telling) || fit(all) || 'WATCH THIS';
+  return fitSign(telling) || fitSign(all) || 'WATCH THIS';
 }
 
 /** First sentence of the description, unless it is a legal note. */
 export function inviteFor(description: string): string {
-  const line = description.split('\n').find((l) => l.trim())?.trim() ?? '';
-  const sentence = line.match(/^.*?(?<!\b(?:Bros|vs|Dr|Mr|Ms|St|No))[.?!](?=\s|$)/)?.[0] ?? line;
+  const sentence = opening(description);
   const usable = sentence && sentence.length <= 180 && !/https?:|#\w|recording|affiliated|sponsored|endorsed|©|^arcade:/i.test(sentence);
   return usable ? sentence : 'Watch how it works, then pick your next cabinet.';
 }
@@ -135,6 +145,7 @@ export function buildTopics(curated: Topic[], videos: Video[]): Topic[] {
   const known = new Set(curated.map((t) => t.video.id));
   const placed = new Set(curated.flatMap((t) => t.shorts.map((s) => s.id)));
   const full = videos.filter((v) => !v.isShort);
+  const chosen = new Map(full.map((v) => [v.id, chosenSign(v.description)]));
   const joining = new Map<string, Topic['shorts']>();
   for (const s of videos) {
     if (!s.isShort || placed.has(s.id)) continue;
@@ -157,5 +168,6 @@ export function buildTopics(curated: Topic[], videos: Video[]): Topic[] {
         colors: LOOKS[(h >>> 4) % LOOKS.length],
       };
     });
-  return [...curated, ...extra].map((t) => (joining.has(t.video.id) ? { ...t, shorts: [...t.shorts, ...joining.get(t.video.id)!] } : t));
+  const named = curated.map((t) => ({ ...t, sign: chosen.get(t.video.id) || t.sign }));
+  return [...named, ...extra].map((t) => (joining.has(t.video.id) ? { ...t, shorts: [...t.shorts, ...joining.get(t.video.id)!] } : t));
 }
