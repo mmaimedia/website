@@ -16,8 +16,8 @@ export const ICONS: Record<IconId, string[]> = {
 
 /** The company's own character, from the video thumbnails. */
 export const PLAYER = {
-  rows: ['....aaba...', '...aabaaa..', '..aabaabbbb', '.aababbaaa.', '.accccccca.', '..cicccic..', '..ccccccc..', '...cdddc...', '....ccc....', '.eeeeeeeee.', 'eefffffffee', 'eeeeeeeeeee', 'eefffffffee', 'ceeeeeeeeec', '.hhhhhhhhh.', '.hhhh.hhhh.', '.iiii.iiii.'],
-  colors: { a: '#3a3648', b: '#9a97a2', c: '#c6895a', d: '#7a3a2d', e: '#1f5a3a', f: '#ef8f1c', h: '#6b4425', i: '#f4f1ea' } as Record<string, string>,
+  rows: ['....aaba...', '...aabaaa..', '..aabaabbbb', '.aababbaaa.', '.accccccca.', '..ckccckc..', '..ccccccc..', '...cdddc...', '....ccc....', '.eeeeeeeee.', 'eefffffffee', 'eeeeeeeeeee', 'eefffffffee', 'ceeeeeeeeec', '.hhhhhhhhh.', '.hhhh.hhhh.', '.iiii.iiii.'],
+  colors: { a: '#3a3648', b: '#9a97a2', c: '#c6895a', d: '#7a3a2d', e: '#1f5a3a', f: '#ef8f1c', h: '#6b4425', i: '#f4f1ea', k: '#000000' } as Record<string, string>,
 };
 
 /** Merge runs of the same pixel into SVG path data, so an 11 x 11 icon is one small path. */
