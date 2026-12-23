@@ -67,7 +67,8 @@ const playable = topics.filter((t) => t.experiment).length;
   li { flex: none; scroll-snap-align: start; }
   .player { width: calc(var(--cab) * 0.36); align-self: flex-end; margin-bottom: 92px; scroll-snap-align: none; }
   .player svg { display: block; width: 100%; }
-  @media (max-width: 600px) { .top { padding-block: 20px 14px; } .player { width: 78px; } }
+  @media (max-width: 600px) { .top { padding-block: 20px 14px; } /* first in the row on phones, so he is on screen right away */
+    .player { width: 78px; order: -1; scroll-snap-align: start; } }
 </style>
 
 <script>

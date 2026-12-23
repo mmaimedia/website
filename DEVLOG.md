@@ -19,3 +19,10 @@ open on YouTube, since people can only like and comment there. The signup form's
 opened, and fonts now come from this site, so most pages contact nobody else.
 
 The "under construction" pages and the sample podcast, game and blog post are gone. The site rebuilds once a day.
+
+## 02-front-of-the-line
+
+Covers everything after `2f0b960`.
+
+On phones the company's character now stands first in the arcade row, so visitors see him next to the newest cabinet as soon
+as the page opens. Before, he was off screen until they swiped. His eyes are now black.
