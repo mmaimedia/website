@@ -29,7 +29,7 @@ const shorts = await Promise.all(topic.shorts.map(async (s) => ({ ...s, src: awa
         </div>
       </div>
       {shorts.length > 0 && (
-        <ul style={`--n:${Math.max(2, shorts.length)}`}>
+        <ul style={`--n:${Math.min(3, Math.max(2, shorts.length))}`}>
           {shorts.map((s) => (
             <li><a href={shortUrl(s.id)}><Image src={s.src} width={270} height={480} format="webp" quality={72} alt="" loading="lazy" /><span>{s.title}</span></a></li>
           ))}

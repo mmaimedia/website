@@ -2,11 +2,12 @@
 import Layout from '../layouts/Layout.astro';
 import Ask from '../components/Ask.astro';
 import Room from '../components/arcade/Room.astro';
-import { TOPICS } from '../data/topics';
-import { cabinets } from '../lib/topics';
+import { getTopics } from '../lib/allTopics';
+
+const topics = await getTopics();
 ---
 
 <Layout>
-  <Room topics={cabinets(TOPICS)}>Play with the math behind classic games. Pick a cabinet: some you can play, the rest you can watch for now.</Room>
+  <Room topics={topics}>Play with the math behind classic games. Pick a cabinet: some you can play, the rest you can watch for now.</Room>
   <Ask />
 </Layout>

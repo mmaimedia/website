@@ -26,6 +26,8 @@ export interface YouTubeVideo {
   isShort: boolean;
   url: string;
   thumbnail: string;
+  /** Page address under /play/, for full videos. Decided once, then carried over from the published list. */
+  slug?: string;
 }
 
 function decodeEntities(text: string): string {
@@ -109,7 +111,10 @@ async function loadVideos(): Promise<YouTubeVideo[]> {
   if (fromFeed.length === 0) throw new Error('YouTube feed returned no videos');
 
   const feedIds = new Set(fromFeed.map((v) => v.id));
-  const older = (await fetchPublishedList()).filter((v) => v?.id && !feedIds.has(v.id));
+  const published = await fetchPublishedList();
+  const slugs = new Map(published.map((v) => [v?.id, v?.slug]));
+  for (const v of fromFeed) if (slugs.get(v.id)) v.slug = slugs.get(v.id);
+  const older = published.filter((v) => v?.id && !feedIds.has(v.id));
   const checks = await Promise.all(older.map((v) => stillPublic(v.id)));
   const keptOlder = older.filter((_, i) => checks[i]);
 
