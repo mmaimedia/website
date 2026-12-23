@@ -36,7 +36,7 @@ const { title, description, updated } = Astro.props;
 
   .legal-prose h2::before {
     content: counter(legal-section) '. ';
-    @apply text-primary;
+    color: var(--link);
   }
 
   .legal-prose h3 {
@@ -61,7 +61,7 @@ const { title, description, updated } = Astro.props;
   }
 
   .legal-prose li::marker {
-    color: #d45500;
+    color: var(--link);
   }
 
   .legal-prose li > ul,
@@ -74,7 +74,8 @@ const { title, description, updated } = Astro.props;
   }
 
   .legal-prose a {
-    @apply text-primary hover:text-primaryHover underline underline-offset-2 break-words;
+    color: var(--link);
+    @apply underline underline-offset-2 break-words;
   }
 
   /* Conspicuous (all-caps) disclaimers */

@@ -1,0 +1,76 @@
+---
+import { getImage } from 'astro:assets';
+import type { Topic } from '../../data/topics';
+import { wideThumb } from '../../lib/thumbs';
+import { ICONS, pixelPath } from './art';
+
+interface Props {
+  topic: Topic;
+  /** Marks the newest experiment. */
+  isNew?: boolean;
+}
+const { topic, isNew = false } = Astro.props;
+const { body, trim } = topic.colors;
+const play = Boolean(topic.experiment);
+const thumb = await getImage({ src: await wideThumb(topic.video.id), width: 384, height: 216, format: 'webp', quality: 70 });
+const sign = topic.sign;
+---
+
+<a class="cab" href={`/play/${topic.slug}/`} aria-label={`${isNew ? 'New. ' : ''}${play ? 'Play' : 'Watch'}: ${topic.title}`} data-cab>
+  <span class="machine">
+    {isNew && <span class="new">NEW</span>}
+    <svg viewBox="0 0 88 156" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- side panels, stepped like a real upright cabinet -->
+      <path fill={body} d="M4 0h80v26h-2v52h4v18h-2v56H4V96H2V78h4V26H4z" />
+      <path fill="#000" opacity=".32" d="M78 0h6v26h-2v52h4v18h-2v56h-6z" />
+      <path fill="#fff" opacity=".22" d="M4 0h2v26h2v52H6v18h0v56H4V96H2V78h4V26H4z" />
+      <!-- marquee -->
+      <path fill="#0f1117" d="M7 3h74v18H7z" />
+      <path class="lit" fill={trim} d="M8 4h72v16H8z" />
+      <path fill="#0f1117" d="M10 6h68v12H10z" />
+      <text x="44" y="15" text-anchor="middle" fill={trim} font-size="6.4" font-family="'Press Start 2P', monospace">{sign}</text>
+      <!-- speaker -->
+      <path fill="#0f1117" d="M9 23h70v6H9z" />
+      <path fill="#4a4d59" d="M26 25h2v2h-2zM31 25h2v2h-2zM36 25h2v2h-2zM41 25h2v2h-2zM46 25h2v2h-2zM51 25h2v2h-2zM56 25h2v2h-2zM61 25h2v2h-2z" />
+      <!-- bezel, screen sits on top -->
+      <path fill="#1d1f28" d="M9 29h70v49H9z" />
+      <path fill="#000" d="M13 32h62v42H13z" />
+      <!-- control panel -->
+      <path fill="#2a2c37" d="M4 78h80v14H4z" /><path fill="#4a4d59" d="M4 78h80v2H4z" /><path fill="#0f1117" d="M4 92h80v3H4z" />
+      <path fill="#9a97a2" d="M23 83h2v5h-2z" /><path fill="#d45500" d="M21 80h6v4h-6z" /><path fill="#0f1117" d="M19 88h10v2H19z" />
+      <path fill="#2dd4bf" d="M47 83h5v4h-5z" /><path fill="#ff9a4d" d="M55 81h5v4h-5z" /><path fill="#fdf6e3" d="M63 83h5v4h-5z" />
+      <!-- lower body: stripes, icon, coin door -->
+      <path fill={trim} opacity=".85" d="M9 98h70v2H9zM9 102h70v1H9z" />
+      <path fill={trim} d={pixelPath(ICONS[topic.icon], '#', 0, 0)} transform="translate(13 109) scale(2)" />
+      <path fill="#1d1f28" d="M44 107h31v31H44z" /><path fill="#4a4d59" d="M45 108h29v1H45zM45 108h1v29h-1z" />
+      <path fill="#0f1117" d="M49 113h8v10h-8zM62 113h8v10h-8z" /><path class="coin" fill="#ff9a4d" d="M52 115h2v5h-2zM65 115h2v5h-2z" />
+      <path fill="#0f1117" d="M53 128h13v6H53z" />
+      <path fill="#0f1117" d="M4 146h80v6H4z" /><path fill="#000" d="M8 152h10v4H8zM70 152h10v4H70z" />
+    </svg>
+    <span class="screen">
+      {play ? <canvas data-attract={topic.experiment!.id} width="62" height="42" /> : <img src={thumb.src} alt="" width="384" height="216" loading="lazy" decoding="async" />}
+      <span class:list={['cta', { play }]}>{play ? 'PLAY' : 'WATCH'}</span>
+    </span>
+  </span>
+  <span class="plaque">{topic.title}</span>
+</a>
+
+<style>
+  .cab { display: grid; justify-items: center; width: var(--cab); color: #fdf6e3; text-decoration: none; outline: none; }
+  .machine { position: relative; display: block; width: 100%; transition: transform 0.18s steps(3); }
+  /* light spilling onto the carpet */
+  .machine::after { content: ''; position: absolute; left: -12%; right: -12%; bottom: -7%; height: 13%; background: radial-gradient(closest-side, rgb(255 154 77 / 0.42), transparent); z-index: -1; }
+  svg { display: block; width: 100%; height: auto; }
+  .screen { position: absolute; left: 14.77%; top: 20.5%; width: 70.46%; height: 26.95%; overflow: hidden; background: #000; display: block; }
+  .screen canvas, .screen img { width: 100%; height: 100%; object-fit: cover; display: block; image-rendering: pixelated; }
+  .screen::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(rgb(0 0 0 / 0.34) 0 1px, transparent 1px 3px); pointer-events: none; }
+  .cta { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); padding: 5px 7px 4px; background: #0f1117; color: #fdf6e3; font: 10px/1 'Press Start 2P', monospace; z-index: 1; }
+  .cta.play { background: #b04600; color: #fff; animation: blink 1.4s steps(1) infinite; }
+  .new { position: absolute; z-index: 2; top: -16px; right: -6px; padding: 7px 8px 6px; background: #5eead4; color: #0f1117; font: 11px/1 'Press Start 2P', monospace; }
+  .plaque { margin-top: 14px; max-width: 30ch; width: 100%; height: 76px; display: grid; align-content: center; padding: 8px 10px; background: #0f1117; font-size: 14px; font-weight: 600; line-height: 1.35; text-align: center; text-wrap: balance; }
+  .cab:hover .machine, .cab:focus-visible .machine { transform: translateY(-6px); }
+  .cab:focus-visible .plaque { outline: 3px solid #2dd4bf; }
+  .cab:hover .plaque { color: #ff9a4d; }
+  @keyframes blink { 60% { background: #0f1117; } }
+  @media (prefers-reduced-motion: reduce) { .cta.play { animation: none; } .machine { transition: none; } }
+</style>

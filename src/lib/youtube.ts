@@ -12,7 +12,7 @@
  */
 
 export const CHANNEL_ID = 'UCkg8lISDlk-P2Tf3_JZHkaQ';
-export const CHANNEL_URL = 'https://www.youtube.com/@MMAIMEDIA';
+export { CHANNEL_URL } from './links';
 
 const FEED_URL = `https://www.youtube.com/feeds/videos.xml?channel_id=${CHANNEL_ID}`;
 // Override for local testing; defaults to the live site.

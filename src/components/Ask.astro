@@ -1,0 +1,55 @@
+---
+import BrevoForm from './BrevoForm.astro';
+import { SUBSCRIBE_URL } from '../lib/links';
+---
+
+<section class="ask" id="join">
+  <div class="wrap">
+    <div>
+      <h2>Be there for the next experiment</h2>
+      <p>A new one goes with our big videos. Subscribing is free, and YouTube will ask you to confirm.</p>
+      <div class="row">
+        <a class="btn light" href={SUBSCRIBE_URL}>Subscribe on YouTube</a>
+        <button type="button" class="btn line" data-mail aria-expanded="false" aria-controls="mail">Get it by email</button>
+      </div>
+      <noscript><p>Email signup needs JavaScript. Subscribing on YouTube works without it.</p></noscript>
+    </div>
+    <div id="mail" hidden><BrevoForm /></div>
+  </div>
+</section>
+
+<style>
+  .ask { background: #b04600; color: #fff; padding-block: clamp(36px, 5vw, 64px); }
+  .wrap { display: grid; gap: 28px; }
+  h2 { color: #fff; }
+  p { max-width: 56ch; margin-top: 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .light { background: #fff; color: #7c3000; }
+  .line { background: transparent; box-shadow: inset 0 0 0 2px #fff; color: #fff; }
+  #mail { max-width: 560px; }
+</style>
+
+<script>
+  // The form's outside scripts (Brevo and Google reCAPTCHA) load only when someone asks for the form.
+  const button = document.querySelector<HTMLButtonElement>('[data-mail]');
+  const panel = document.getElementById('mail');
+  let loaded = false;
+  const add = (src: string) => Object.assign(document.head.appendChild(document.createElement('script')), { src });
+  function toggle() {
+    if (!button || !panel) return;
+    panel.hidden = !panel.hidden;
+    button.setAttribute('aria-expanded', String(!panel.hidden));
+    if (panel.hidden) return;
+    if (!loaded) {
+      loaded = true;
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://sibforms.com/forms/end-form/build/sib-styles.css';
+      document.head.prepend(css);
+      add('https://www.google.com/recaptcha/api.js?hl=en');
+      add('https://sibforms.com/forms/end-form/build/main.js');
+    }
+    document.getElementById('EMAIL')?.focus();
+  }
+  button?.addEventListener('click', toggle);
+</script>
