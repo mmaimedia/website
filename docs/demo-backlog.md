@@ -19,3 +19,11 @@ Video code: /mnt/Main/gitea/hermes-external/mmai-explainer-video/videos/<project
 Video text (title, description, sources): https://mmai.media/videos.json
 Rules: our own characters, art, levels and sound (no franchise art or character names in new demos); static only, no server;
 works with touch and keyboard at phone width; no video production files in the repo; no mention of AI tools used to build the site.
+
+## Short-play pass (owner, 2026-12-26)
+
+Every demo is understood and finished in 20-30 seconds. Rules stay true to the video; anything invented is labelled as ours.
+
+- [ ] P1. Game first on phones: at 360x780 the first control is on screen without scrolling; explanations move to the end screen (shared frame).
+- [ ] P2. Actions matter: item-odds (start place), smoke (stirring; maxed sliders must not win in 2 s), z-targeting (sloppy first lap must not win). Check: z-targeting arrows before the floor is clicked; smoke challenge stuck at 0% when dragging.
+- [ ] P3. Cut to 20-30 s: enemy-patterns, player-two, boss-order, world-map, retaliation.
