@@ -16,19 +16,19 @@ const TAGS = { win: 'YOU WIN', draw: 'DRAW', lose: 'GAME OVER', shown: 'DEMO RUN
 const SHARE = 'Copy my result & comment on YouTube';
 
 /**
- * The end screen in DemoFrame.astro. Returns the function that shows it in place of the controls.
- * "Try again" (or Enter) hides it, brings the controls back and calls `again`.
+ * The end screen in DemoFrame.astro. Returns the function that shows it in place of the game.
+ * "Try again" (or Enter) hides it, brings the game back and calls `again`.
  */
 export function ending(root: HTMLElement, again: () => void, signal: AbortSignal) {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-end="${name}"]`)!;
-  const [panel, controls, byHand] = [$('panel'), $('controls'), $('byhand')];
+  const [panel, game, byHand] = [$('panel'), $('game'), $('byhand')];
   const share = $<HTMLButtonElement>('share');
   const on = { signal };
   let text = '';
 
   function restart() {
     panel.hidden = true;
-    controls.hidden = false;
+    game.hidden = false;
     again();
   }
   $('again').addEventListener('click', restart, on);
@@ -76,7 +76,7 @@ export function ending(root: HTMLElement, again: () => void, signal: AbortSignal
     } else drawGuy(ctx, 44, 94, 5, end.outcome === 'win' ? 'parry' : 'stand');
     ctx.restore();
 
-    controls.hidden = true;
+    game.hidden = true;
     panel.hidden = false;
     panel.focus({ preventScroll: true });
     panel.scrollIntoView({ block: 'nearest' });

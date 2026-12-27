@@ -1,7 +1,7 @@
 ---
 /**
- * The one layout every demo uses, and its win/loss end screen. A demo's Stage.astro fills the slots:
- *   screen    the game's picture          status  score and result lines (stay visible at the end)
+ * The one layout every demo uses, and its win/loss end screen, which takes the game's place. A demo's Stage.astro fills the slots:
+ *   screen    the game's picture          status  score and result lines
  *   controls  what the player presses     info    tables and notes, beside the game (below it on phones)
  * The page's one video link is the card here: top of the side column, or on phones a slim banner fixed to the top.
  * play.ts shows the end screen with `ending()` from src/experiments/end.ts. Colours, buttons, tables, .score, .result,
@@ -36,9 +36,11 @@ const thumb = await wideThumb(topic.video.id);
         <span><b>{topic.video.title}</b><span>Watch<i> the video</i></span></span>
       </a>
       <div class="demo-play">
-        <div class="demo-screen"><slot name="screen" /></div>
-        <slot name="status" />
-        <div data-end="controls"><slot name="controls" /></div>
+        <div data-end="game">
+          <div class="demo-screen"><slot name="screen" /></div>
+          <slot name="status" />
+          <slot name="controls" />
+        </div>
         <div class="demo-end" data-end="panel" role="group" aria-labelledby="demo-headline" tabindex="-1" hidden>
           <div class="demo-top">
             <canvas data-end="guy" width="96" height="96" aria-hidden="true"></canvas>
@@ -105,7 +107,7 @@ const thumb = await wideThumb(topic.video.id);
   .demo :where(th, td) { border: 1px solid var(--p-line); padding: 8px; text-align: center; font-size: 15px; }
   .demo th[scope='row'] { text-align: left; }
 
-  .demo-end { margin-top: 14px; padding: clamp(14px, 2vw, 22px); background: var(--p-night); border: 3px solid var(--p-orange-hover); border-radius: 8px; }
+  .demo-end { padding: clamp(14px, 2vw, 22px); background: var(--p-night); border: 3px solid var(--p-orange-hover); border-radius: 8px; }
   .demo-end[data-outcome='win'] { border-color: var(--p-teal-400); }
   .demo-top { display: flex; align-items: center; gap: 16px; }
   .demo-top canvas { width: 96px; height: 96px; flex: none; image-rendering: pixelated; }

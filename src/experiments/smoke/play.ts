@@ -172,7 +172,7 @@ export const mount: Mount = (root) => {
   // Rotating a phone or resizing the window changes the tank's shape. Height-only changes (the phone's address bar) don't count.
   let width = tank.clientWidth;
   const ro = new ResizeObserver(() => {
-    if (Math.abs(tank.clientWidth - width) < 2) return;
+    if (!tank.clientWidth || Math.abs(tank.clientWidth - width) < 2) return; // 0: hidden behind the end screen
     width = tank.clientWidth;
     if (!over) reset(twin ? 0 : 160);
   });
