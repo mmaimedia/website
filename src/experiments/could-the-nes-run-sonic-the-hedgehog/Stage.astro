@@ -57,19 +57,19 @@ const scale = (m: typeof NES) => `${(ticksPerFrame(m) / ticksPerFrame(GENESIS)) 
 <style>
   .meter { margin-top: 8px; font-variant-numeric: tabular-nums; }
   .meter p { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
-  .meter .over { color: #ff7a7e; }
+  .meter .over { color: var(--p-orange-light); }
   /* the box is one frame; what does not fit sticks out of it */
-  .track { display: flex; height: 18px; margin-top: 3px; outline: 2px solid #f4e9d4; background: #10101a; }
+  .track { display: flex; height: 18px; margin-top: 3px; outline: 2px solid var(--p-cream); background: var(--p-ink); }
   .track i { flex: none; height: 100%; }
   .key { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 8px; font-size: 14px; }
   .key span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--c); }
-  .key .across { --c: #2dd4bf; }
-  .key .up { --c: #ffe066; }
-  .game { --c: #6f63b5; }
-  .runners { --c: #19b5a0; }
-  .slopes { --c: #ef8f1c; }
+  .key .across { --c: var(--p-teal-400); }
+  .key .up { --c: var(--p-amber); }
+  .game { --c: var(--p-grey); }
+  .runners { --c: var(--p-teal-500); }
+  .slopes { --c: var(--p-orange-hover); }
   .track i { background: var(--c); }
   .slide { display: block; margin-top: 6px; }
-  .slide input { display: block; width: 100%; min-height: 44px; accent-color: #ef8f1c; }
-  [aria-pressed='true'] { border-color: #2dd4bf; }
+  .slide input { display: block; width: 100%; min-height: 44px; accent-color: var(--p-orange-hover); }
+  [aria-pressed='true'] { border-color: var(--p-teal-400); }
 </style>

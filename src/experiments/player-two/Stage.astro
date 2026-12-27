@@ -45,14 +45,14 @@ const { topic } = Astro.props;
   .jobs { display: grid; gap: 8px; margin-top: 12px; }
   .jobs button { justify-content: flex-start; flex-wrap: wrap; text-align: left; }
   .words { flex: 1 1 12em; }
-  .marks { color: #2dd4bf; font-variant-numeric: tabular-nums; }
+  .marks { color: var(--p-teal-400); font-variant-numeric: tabular-nums; }
   button[aria-disabled='true'] { cursor: default; }
-  .jobs button[data-mine] { border-color: #ef8f1c; }
-  .jobs button[data-theirs] { background: #164a48; }
+  .jobs button[data-mine] { border-color: var(--p-orange-hover); }
+  .jobs button[data-theirs] { background: var(--p-teal-800); }
   .cut { display: block; margin-top: 16px; font-weight: 700; }
-  .cut input { display: block; width: 100%; min-height: 44px; accent-color: #19b5a0; }
+  .cut input { display: block; width: 100%; min-height: 44px; accent-color: var(--p-teal-500); }
   .cap { min-height: 1.6em; }
-  details { padding: 10px 12px; margin-bottom: 14px; border: 1px solid #4a4080; border-radius: 6px; background: #1a1433; }
+  details { padding: 10px 12px; margin-bottom: 14px; border: 1px solid var(--p-line); border-radius: 6px; background: var(--p-night); }
   summary { cursor: pointer; font-weight: 700; }
   details p { margin-top: 8px; font-size: 15px; }
 </style>

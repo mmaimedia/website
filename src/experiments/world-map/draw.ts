@@ -1,3 +1,4 @@
+import { P } from '../palette.ts';
 import { bit, IDS, isOpen, PATHS, SPOTS, type SpotId, type State } from '../../algo/worldMap.ts';
 import { drawGuy, type Pose } from '../guy.ts';
 
@@ -42,9 +43,9 @@ export function paint(ctx: CanvasRenderingContext2D, v: View) {
   /** A block with its corners cut. */
   const slab = (colour: string, x: number, y: number, w: number, h: number, cut: number) => (box(colour, x + cut, y, w - 2 * cut, h), box(colour, x, y + cut, w, h - 2 * cut));
   const kite = (x: number, y: number) => {
-    for (let i = 0; i < 5; i++) (box('#ef8f1c', x - i, y + i, 2 * i + 1, 1), box('#ffd65c', x - 4 + i, y + 4 + i, 9 - 2 * i, 1));
-    box('#fdf6e3', x, y + 9, 1, 2);
-    box('#fdf6e3', x + 1, y + 11, 1, 2);
+    for (let i = 0; i < 5; i++) (box(P.orangeHover, x - i, y + i, 2 * i + 1, 1), box(P.amber, x - 4 + i, y + 4 + i, 9 - 2 * i, 1));
+    box(P.cream, x, y + 9, 1, 2);
+    box(P.cream, x + 1, y + 11, 1, 2);
   };
   const number = (text: string, x: number, y: number, colour: string) => {
     const left = x - (text.length * 8 - 2) / 2;
@@ -52,14 +53,14 @@ export function paint(ctx: CanvasRenderingContext2D, v: View) {
   };
 
   // sea and islands
-  box('#123a4d', 0, 0, W, H);
-  for (const [c, r] of WAVES) (box('#1f5a6e', px(c) - 6, py(r), 5, 2), box('#1f5a6e', px(c) - 1, py(r) + 2, 5, 2), box('#1f5a6e', px(c) + 4, py(r), 5, 2));
-  for (const [colour, grow, dy] of [['#0c2937', 16, 5], ['#d9b26a', 16, 0], ['#2f7a4a', 13, -1]] as const)
+  box(P.teal900, 0, 0, W, H);
+  for (const [c, r] of WAVES) (box(P.teal800, px(c) - 6, py(r), 5, 2), box(P.teal800, px(c) - 1, py(r) + 2, 5, 2), box(P.teal800, px(c) + 4, py(r), 5, 2));
+  for (const [colour, grow, dy] of [[P.ink, 16, 5], [P.creamDim, 16, 0], [P.tealDeep, 13, -1]] as const)
     for (const [c0, r0, c1, r1] of LAND) slab(colour, px(c0) - grow, py(r0) - grow + dy, px(c1) - px(c0) + 2 * grow, py(r1) - py(r0) + 2 * grow, 4);
   for (const [c, r] of TREES) {
-    box('#4a2e19', px(c) - 1, py(r) + 3, 3, 5);
-    slab('#1f5a3a', px(c) - 6, py(r) - 7, 13, 11, 3);
-    box('#4c9a62', px(c) - 3, py(r) - 5, 4, 2);
+    box(P.brownDark, px(c) - 1, py(r) + 3, 3, 5);
+    slab(P.teal800, px(c) - 6, py(r) - 7, 13, 11, 3);
+    box(P.teal500, px(c) - 3, py(r) - 5, 4, 2);
   }
 
   // paths, then the bridges over the gaps
@@ -68,23 +69,23 @@ export function paint(ctx: CanvasRenderingContext2D, v: View) {
     const [bx, by] = place(p.b);
     if (p.bridge === undefined) {
       const [x, y] = [Math.min(ax, bx), Math.min(ay, by)];
-      box('#f0d9a0', x - 3, y - 3, Math.abs(bx - ax) + 6, Math.abs(by - ay) + 6);
+      box(P.sand, x - 3, y - 3, Math.abs(bx - ax) + 6, Math.abs(by - ay) + 6);
       continue;
     }
     // each half swings on its own bank
     const [left, right] = [ax + 15, bx - 15];
-    box('#f0d9a0', ax, ay - 3, 15, 6);
-    box('#f0d9a0', right, ay - 3, 15, 6);
+    box(P.sand, ax, ay - 3, 15, 6);
+    box(P.sand, right, ay - 3, 15, 6);
     const half = (right - left) / 2;
     const angle = (1 - v.bridges[p.bridge]) * (Math.PI / 2) * 0.9;
     for (let d = 0; d <= half; d += 1) {
       const lift = Math.sin(angle) * d;
       const run = Math.cos(angle) * d;
-      const wood = Math.floor(d / 4) % 2 ? '#c6895a' : '#8a5a33';
+      const wood = Math.floor(d / 4) % 2 ? P.brownLight : P.brown;
       box(wood, left + run - 1, ay - 5 - lift, 3, 10);
       box(wood, right - run - 2, ay - 5 - lift, 3, 10);
     }
-    for (const x of [left - 3, right - 1]) (box('#4a2e19', x, ay - 8, 4, 15), box('#ffd65c', x, ay - 10, 4, 2));
+    for (const x of [left - 3, right - 1]) (box(P.brownDark, x, ay - 8, 4, 15), box(P.amber, x, ay - 10, 4, 2));
   }
 
   for (const id of IDS) {
@@ -92,51 +93,51 @@ export function paint(ctx: CanvasRenderingContext2D, v: View) {
     const open = isOpen(s, id);
     switch (SPOTS[id].kind) {
       case 'stage':
-        slab('#1c1b23', x - 11, y - 10, 22, 21, 2);
-        slab(open ? '#ef8f1c' : '#19b5a0', x - 9, y - 8, 18, 17, 1);
-        if (open) number(id.slice(1), x, y, '#1a1433');
+        slab(P.ink, x - 11, y - 10, 22, 21, 2);
+        slab(open ? P.orangeHover : P.teal500, x - 9, y - 8, 18, 17, 1);
+        if (open) number(id.slice(1), x, y, P.night);
         else if (s.flown === id) kite(x, y - 6);
-        else for (let i = 0; i < 9; i++) box('#f4e9d4', x - 6 + i * 1.4, i < 3 ? y + i * 1.4 : y + 5 - (i - 2) * 1.5, 3, 3);
+        else for (let i = 0; i < 9; i++) box(P.cream, x - 6 + i * 1.4, i < 3 ? y + i * 1.4 : y + 5 - (i - 2) * 1.5, 3, 3);
         break;
       case 'fork':
-        slab('#f0d9a0', x - 6, y - 6, 12, 12, 2);
+        slab(P.sand, x - 6, y - 6, 12, 12, 2);
         break;
       case 'camp':
-        for (let i = 0; i < 13; i++) box(i % 4 < 2 ? '#fdf6e3' : '#c0392b', x - i, y - 9 + i, 2 * i + 1, 1);
-        box('#1c1b23', x - 2, y - 2, 5, 6);
+        for (let i = 0; i < 13; i++) box(i % 4 < 2 ? P.cream : P.orangeDeep, x - i, y - 9 + i, 2 * i + 1, 1);
+        box(P.ink, x - 2, y - 2, 5, 6);
         break;
       case 'hut':
-        box('#8a5a33', x - 9, y - 4, 18, 12);
-        for (let i = 0; i < 8; i++) box('#6b4bb0', x - 4 - i, y - 12 + i, 9 + 2 * i, 1);
-        box('#1c1b23', x - 3, y, 6, 8);
+        box(P.brown, x - 9, y - 4, 18, 12);
+        for (let i = 0; i < 8; i++) box(P.brownLight, x - 4 - i, y - 12 + i, 9 + 2 * i, 1);
+        box(P.ink, x - 3, y, 6, 8);
         if (!s.kite && !s.flown) kite(x, y - 13);
         break;
       case 'robot':
-        slab('#f0d9a0', x - 10, y - 8, 20, 18, 3);
+        slab(P.sand, x - 10, y - 8, 20, 18, 3);
         if (!open) {
           // what is left of it
-          box('#7a7f94', x - 8, y + 3, 9, 5);
-          box('#a6abbd', x + 2, y + 5, 6, 3);
+          box(P.grey, x - 8, y + 3, 9, 5);
+          box(P.mist, x + 2, y + 5, 6, 3);
           break;
         }
-        box('#2c2b38', x - 5, y + 5, 4, 4);
-        box('#2c2b38', x + 2, y + 5, 4, 4);
-        box('#7a7f94', x - 7, y - 5, 14, 11);
-        box('#19b5a0', x - 3, y - 1, 6, 3);
-        box('#7a7f94', x - 5, y - 13, 10, 7);
-        box('#ffd65c', x - 3, y - 11, 2, 2);
-        box('#ffd65c', x + 1, y - 11, 2, 2);
-        box('#ef8f1c', x - 11, y - 3, 4, 6);
+        box(P.raised, x - 5, y + 5, 4, 4);
+        box(P.raised, x + 2, y + 5, 4, 4);
+        box(P.grey, x - 7, y - 5, 14, 11);
+        box(P.teal500, x - 3, y - 1, 6, 3);
+        box(P.grey, x - 5, y - 13, 10, 7);
+        box(P.amber, x - 3, y - 11, 2, 2);
+        box(P.amber, x + 1, y - 11, 2, 2);
+        box(P.orangeHover, x - 11, y - 3, 4, 6);
         break;
       case 'castle':
-        box('#5b5f73', x - 13, y - 8, 26, 18);
-        for (const dx of [-13, -5, 3, 9]) box('#5b5f73', x + dx, y - 12, 4, 4);
-        box('#7a7f94', x - 13, y - 6, 26, 2);
-        box('#1c1b23', x - 4, y, 8, 10);
-        box('#fdf6e3', x, y - 23, 1, 15);
-        box('#ef8f1c', x + 1, y - 23, 8, 5);
+        box(P.steel, x - 13, y - 8, 26, 18);
+        for (const dx of [-13, -5, 3, 9]) box(P.steel, x + dx, y - 12, 4, 4);
+        box(P.grey, x - 13, y - 6, 26, 2);
+        box(P.ink, x - 4, y, 8, 10);
+        box(P.cream, x, y - 23, 1, 15);
+        box(P.orangeHover, x + 1, y - 23, 8, 5);
     }
   }
-  slab('rgba(12, 20, 30, 0.45)', v.x - 7, v.y + 6, 14, 5, 1);
+  slab(P.shade, v.x - 7, v.y + 6, 14, 5, 1);
   drawGuy(ctx, v.x, v.y + 9, 1, v.pose);
 }

@@ -1,3 +1,4 @@
+import { P } from '../palette.ts';
 import { GENESIS, load, NES, SONIC, split } from '../../algo/frameBudget.ts';
 import { drawGuy, type Pose } from '../guy.ts';
 import { fps, MAX, type Choice } from './rules.ts';
@@ -29,16 +30,16 @@ function hills(ctx: CanvasRenderingContext2D, table: boolean) {
   line(ground);
   ctx.lineTo(W, VIEW);
   ctx.lineTo(0, VIEW);
-  ctx.fillStyle = '#784421';
+  ctx.fillStyle = P.brown;
   ctx.fill();
   if (!table) {
     ctx.beginPath();
     ctx.arc(LOOP.x, FLOOR - LOOP.r, LOOP.r + 3, 0, 2 * Math.PI);
-    ctx.strokeStyle = '#784421';
+    ctx.strokeStyle = P.brown;
     ctx.lineWidth = 6;
     ctx.stroke();
   }
-  ctx.strokeStyle = '#ef8f1c';
+  ctx.strokeStyle = P.orangeHover;
   ctx.lineWidth = 2;
   ctx.beginPath();
   line(ground);
@@ -70,13 +71,13 @@ function strip(ctx: CanvasRenderingContext2D, name: string, wait: number, choice
   const track = choice.table ? ramps : curved;
   ctx.save();
   ctx.translate(0, top);
-  ctx.fillStyle = '#12131b';
+  ctx.fillStyle = P.night;
   ctx.fillRect(0, 0, W, HEAD);
   ctx.translate(0, HEAD);
   ctx.beginPath();
   ctx.rect(0, 0, W, VIEW);
   ctx.clip();
-  ctx.fillStyle = '#1d2440';
+  ctx.fillStyle = P.teal900;
   ctx.fillRect(0, 0, W, VIEW);
   hills(ctx, choice.table);
   let first: Spot = track[0];
@@ -93,14 +94,14 @@ function strip(ctx: CanvasRenderingContext2D, name: string, wait: number, choice
   const { across, up } = split(SONIC, first.angle);
   const lean = (first.angle / 256) * 2 * Math.PI;
   const [x, y] = [first.x - 9 * Math.sin(lean), FLOOR - first.y - 9 * Math.cos(lean)];
-  arrow(ctx, x, y, across * 5, 0, '#2dd4bf');
-  arrow(ctx, x, y, 0, -up * 5, '#ffe066');
+  arrow(ctx, x, y, across * 5, 0, P.teal400);
+  arrow(ctx, x, y, 0, -up * 5, P.amber);
   ctx.restore();
   ctx.font = '8px "Press Start 2P", monospace';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#f4e9d4';
+  ctx.fillStyle = P.cream;
   ctx.fillText(name.toUpperCase(), 4, top + 11);
-  ctx.fillStyle = wait > 1 ? '#ff7a7e' : '#f4e9d4';
+  ctx.fillStyle = wait > 1 ? P.orangeLight : P.cream;
   ctx.textAlign = 'right';
   ctx.fillText(`${fps(wait)} FRAMES A SECOND`, W - 4, top + 11);
   ctx.textAlign = 'left';

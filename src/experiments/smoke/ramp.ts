@@ -1,7 +1,10 @@
 /** Smoke color ramps in the site palette, as 256 packed ABGR pixels for direct use in ImageData. */
-type RGB = [number, number, number];
+import { P } from '../palette.ts';
 
-function ramp(stops: RGB[]): Uint32Array {
+const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+function ramp(colours: string[]): Uint32Array {
+  const stops = colours.map(rgb);
   return Uint32Array.from({ length: 256 }, (_, i) => {
     const t = (i / 255) * (stops.length - 1);
     const k = Math.min(stops.length - 2, Math.floor(t));
@@ -11,6 +14,6 @@ function ramp(stops: RGB[]): Uint32Array {
 }
 
 export const RAMPS = {
-  ember: ramp([[15, 17, 23], [92, 42, 16], [212, 85, 0], [255, 154, 77], [253, 246, 227]]),
-  teal: ramp([[15, 17, 23], [17, 66, 68], [13, 148, 136], [94, 234, 212], [240, 253, 250]]),
+  ember: ramp([P.ink, P.brownDark, P.orange, P.orangeLight, P.cream]),
+  teal: ramp([P.ink, P.teal900, P.teal, P.teal300, P.white]),
 };

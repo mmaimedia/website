@@ -9,6 +9,7 @@ Pattern, taken from the live Smoke and Boss Order demos and the video repo's bro
 - The end screen sets your result beside a number or method from the video, then points to the video.
 - Rules apart from drawing, with a test that shows it can be finished (and, where it matters, that guessing is not enough).
 - Our own art. The player character is the company's guy.
+- mmai.media colours only, from `src/experiments/palette.ts` (a test fails on any other colour literal).
 
 Rules for every demo:
 - It reproduces the video's number with the same model and assumptions, and a test prints it (PASS/FAIL). If it cannot,

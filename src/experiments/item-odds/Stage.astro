@@ -49,7 +49,7 @@ const does = (i: (typeof ITEMS)[number]) => {
   fieldset { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
   legend { font-weight: 700; margin-bottom: 4px; }
   fieldset button { padding-inline: 0; }
-  fieldset button[aria-pressed='true'] { border-color: #ef8f1c; background: #ef8f1c; color: #1a1433; }
+  fieldset button[aria-pressed='true'] { border-color: var(--p-orange-hover); background: var(--p-orange-hover); color: var(--p-night); }
   fieldset button:disabled { opacity: 0.45; }
   fieldset button[aria-pressed='true']:disabled { opacity: 1; }
   .cap { min-height: 3.1em; }

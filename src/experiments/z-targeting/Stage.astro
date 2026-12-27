@@ -37,12 +37,12 @@ const pad = [
 
 <style>
   .floor { max-width: 560px; margin-inline: auto; }
-  .mode { margin-top: 10px; font-weight: 800; color: #2dd4bf; }
+  .mode { margin-top: 10px; font-weight: 800; color: var(--p-teal-400); }
   .pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-areas: '. up .' 'left down right'; gap: 8px; justify-content: center; margin-top: 8px; }
   .pad button { height: 56px; font-size: 24px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
   .up { grid-area: up; }
   .left { grid-area: left; }
   .down { grid-area: down; }
   .right { grid-area: right; }
-  .pad button.held { background: #4a4080; }
+  .pad button.held { background: var(--p-line); }
 </style>

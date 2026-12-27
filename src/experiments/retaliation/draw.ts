@@ -1,3 +1,4 @@
+import { P } from '../palette.ts';
 import { drawGuy } from '../guy.ts';
 import { GRAB } from '../../algo/retaliation.ts';
 import type { Round } from './rules.ts';
@@ -9,26 +10,26 @@ const YOU = 52;
 const THEM = 268;
 const MID = W / 2;
 /** One hood colour per match, so a new teammate looks new without giving away who it is. */
-const HOODS = ['#19b5a0', '#9b6fd4', '#c9546a'];
+const HOODS = [P.teal500, P.orangeLight, P.creamDim];
 
 type Box = (colour: string, x: number, y: number, w: number, h: number) => void;
 
 /** The teammate: our own hooded looter with a sack. `reach` is its arm out for the loot. */
 function mate(box: Box, x: number, hood: string, reach: boolean) {
-  box('#2c2b38', x - 9, FLOOR - 9, 6, 9);
-  box('#2c2b38', x + 3, FLOOR - 9, 6, 9);
+  box(P.raised, x - 9, FLOOR - 9, 6, 9);
+  box(P.raised, x + 3, FLOOR - 9, 6, 9);
   box(hood, x - 11, FLOOR - 30, 22, 22);
   box(hood, x - 9, FLOOR - 46, 18, 17);
-  box('#1c1b23', x - 7, FLOOR - 42, 12, 10);
-  box('#ffd65c', x - 5, FLOOR - 39, 3, 3);
-  box('#ffd65c', x + 1, FLOOR - 39, 3, 3);
-  box('#784421', x + 9, FLOOR - 24, 10, 14);
+  box(P.ink, x - 7, FLOOR - 42, 12, 10);
+  box(P.amber, x - 5, FLOOR - 39, 3, 3);
+  box(P.amber, x + 1, FLOOR - 39, 3, 3);
+  box(P.brown, x + 9, FLOOR - 24, 10, 14);
   if (reach) box(hood, x - 27, FLOOR - 24, 17, 6);
 }
 
 function coin(box: Box, x: number, y: number) {
-  box('#d48a00', x - 4, y - 3, 8, 6);
-  box('#ffd65c', x - 3, y - 2, 6, 3);
+  box(P.orangeHover, x - 4, y - 3, 8, 6);
+  box(P.amber, x - 3, y - 2, 6, 3);
 }
 
 /** A pile of `n` coins, five to a column, growing from x in the direction `step`. */
@@ -43,16 +44,16 @@ export function paint(ctx: CanvasRenderingContext2D, round: Round | undefined, t
     ctx.fillStyle = colour;
     ctx.fillRect(Math.round(x), Math.round(y), w, h);
   };
-  box('#12131b', 0, 0, W, H);
-  for (let x = 14; x < W; x += 48) box('#1b1d28', x, 18 + ((x / 48) % 2) * 10, 28, FLOOR - 18);
-  box('#3a2b20', 0, FLOOR, W, H - FLOOR);
+  box(P.night, 0, 0, W, H);
+  for (let x = 14; x < W; x += 48) box(P.panel, x, 18 + ((x / 48) % 2) * 10, 28, FLOOR - 18);
+  box(P.brownDark, 0, FLOOR, W, H - FLOOR);
 
-  box('#784421', MID - 20, FLOOR - 20, 40, 20);
-  box('#d48a00', MID - 3, FLOOR - 16, 6, 8);
+  box(P.brown, MID - 20, FLOOR - 20, 40, 20);
+  box(P.orangeHover, MID - 3, FLOOR - 16, 6, 8);
   if (round) {
-    box('#1c1b23', MID - 18, FLOOR - 24, 36, 5);
-    box('#784421', MID - 20, FLOOR - 38, 40, 8);
-  } else box('#9a5a2d', MID - 20, FLOOR - 28, 40, 8);
+    box(P.ink, MID - 18, FLOOR - 24, 36, 5);
+    box(P.brown, MID - 20, FLOOR - 38, 40, 8);
+  } else box(P.brownLight, MID - 20, FLOOR - 28, 40, 8);
 
   const taking = !!round && t < 0.9;
   mate(box, THEM, HOODS[match % HOODS.length], taking && round!.them === GRAB);

@@ -50,7 +50,8 @@ Everything is one new folder. No list to edit; a test checks the folder is compl
      video's wording or look on the cabinet and page. The newest date is the first cabinet.
    - `Stage.astro`: gets the `topic` prop and puts everything inside `<DemoFrame topic={topic} how="...">`, which draws the
      heading, colours, buttons and end screen. Fill its slots `screen`, `status`, `controls` and `info`; style only what is
-     special about this demo. Never write your own heading, page colours or end screen (a test checks).
+     special about this demo, in the colours of `src/experiments/palette.ts`. Never write your own heading, page colours or end
+     screen (a test checks).
    - `play.ts`: `export const mount: Mount`. When the game is over, call the function `ending(root, again, signal)` returns,
      with win, draw or lose, a headline, your number beside the video's, and the comment to copy. It replaces the controls
      and handles Try again, Subscribe, Watch and Copy. No natural win or loss? Pick a goal with a finish, as Smoke's twin
