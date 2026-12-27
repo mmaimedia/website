@@ -48,3 +48,13 @@ Covers everything after pull request 8.
 
 The site now publishes its cabinet signs, in order, at `/signs.json`. The video pipeline reads it before naming a new video's
 cabinet, so the same sign never appears on two machines fewer than 5 apart. The site does the counting.
+
+## 06-play-the-math
+
+Covers everything after `d8ae01c`.
+
+The arcade row is now playable: ten short demos, one per video, each about the math behind it and each done in 20 to 30
+seconds. They share one look and one end screen, and their words are short and plain enough for a child. PLAY is ordered
+newest video first, like WATCH.
+
+![The PLAY row of the arcade](devlog/06-play-the-math.png)
