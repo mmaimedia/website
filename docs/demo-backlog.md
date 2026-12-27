@@ -10,7 +10,7 @@ How to add one: README, "Add a demo" (one new folder, nothing else to register).
 - [x] 4. enemy-patterns: guess the next enemy move, then see the rule (code: rng)
 - [x] 5. z-targeting: move among enemies with and without lock-on (code: z-targeting)
 - [x] A. Do before 6 (owner): one format, look and feel for every cabinet, with one shared win/loss end screen like fframes `demos/kit/` (share.js, kit.js, style.css). Move all existing demos onto it, Smoke and Boss Order included, and make new ones use it.
-- [ ] 6. item-odds: race from any position and roll for items (code: mario-kart-64; check odds against the video)
+- [x] 6. item-odds: race from any position and roll for items (code: mario-kart-64; check odds against the video)
 - [ ] 7. world-map: explore our own map with the same hidden rules
 - [ ] 8. player-two: small co-op scene with an AI teammate, recorded answers, labelled as recorded (code: ai-player-two)
 - [ ] 9. local-ai: pick an input, watch a small model choose, recorded answers, labelled (code: so01-system-one-models)
