@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BIG, bigChance, chance, CHART, ITEMS, PLACES, rollItem } from '../src/algo/itemOdds.ts';
-import { BOXES, ordinal, outcome, play, summary, type Turn } from '../src/experiments/item-odds/rules.ts';
+import { BOXES, ordinal, outcome, play, summary, winChance, type Turn } from '../src/experiments/item-odds/rules.ts';
 
 /** A repeatable random number source. */
 const seeded = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -47,4 +47,15 @@ test('the comment says where you started and finished', () => {
   const turns = race(8, seeded(5));
   assert.equal(turns.length, BOXES);
   assert.ok(summary(8, turns).startsWith(`I started 8th and finished ${ordinal(turns.at(-1)!.to)}`));
+});
+
+test('the start place shows its difference: exact win chances match the race as played', () => {
+  console.log(`win chance by start, 1st to 8th: ${places.map((p) => `${Math.round(winChance(p) * 100)}%`).join(' ')}`);
+  for (const start of [1, 8]) {
+    const random = seeded(start * 7);
+    let wins = 0;
+    for (let n = 0; n < 20000; n++) if (race(start, random).at(-1)!.to === 1) wins++;
+    assert.ok(Math.abs(wins / 20000 - winChance(start)) < 0.02, `from ${start}`);
+  }
+  assert.ok(bigChance(8) - bigChance(1) > 0.5);
 });

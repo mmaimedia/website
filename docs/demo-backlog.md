@@ -25,5 +25,5 @@ works with touch and keyboard at phone width; no video production files in the r
 Every demo is understood and finished in 20-30 seconds. Rules stay true to the video; anything invented is labelled as ours.
 
 - [x] P1. Game first on phones: at 360x780 the first control is on screen without scrolling; explanations move to the end screen (shared frame).
-- [ ] P2. Actions matter: item-odds (start place), smoke (stirring; maxed sliders must not win in 2 s), z-targeting (sloppy first lap must not win). Check: z-targeting arrows before the floor is clicked; smoke challenge stuck at 0% when dragging.
+- [x] P2. Actions matter: item-odds (start place), smoke (stirring; maxed sliders must not win in 2 s), z-targeting (sloppy first lap must not win). Check: z-targeting arrows before the floor is clicked; smoke challenge stuck at 0% when dragging.
 - [ ] P3. Cut to 20-30 s: enemy-patterns, player-two, boss-order, world-map, retaliation.

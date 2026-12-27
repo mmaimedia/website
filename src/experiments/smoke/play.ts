@@ -1,7 +1,8 @@
 import { gap, NUDGE, plume, stir, tune } from '../../algo/plume.ts';
 import type { FluidRun } from '../../algo/fluid.ts';
 import { RAMPS } from './ramp.ts';
-import { APART, CALM, FREE, outcome, SECONDS, STEPS_PER_SECOND } from './challenge.ts';
+import { APART, CALM, ease, FREE, outcome, SECONDS, STEPS_PER_SECOND, type Setting } from './challenge.ts';
+import { CAP_MS, cap } from '../cap.ts';
 import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 
@@ -26,12 +27,15 @@ export const mount: Mount = (root) => {
   let twin = false;
   let steps = 0;
   let over = false;
+  /** What the challenge tank is at, on its way to the sliders. */
+  let now: Setting = { ...CALM };
   let running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
   let active = true;
 
   function reset(warm: number) {
     steps = 0;
     over = false;
+    now = { ...CALM };
     const h = HEIGHTS[level];
     const shown = canvases.slice(0, twin ? 2 : 1);
     runs = shown.map((c, k) => {
@@ -46,8 +50,10 @@ export const mount: Mount = (root) => {
   }
 
   function step() {
+    const want = { stickiness: Number(visc.value), swirl: Number(swirl.value) };
+    now = twin ? ease(now, want) : want;
     for (const r of runs) {
-      tune(r, Number(visc.value), Number(swirl.value));
+      tune(r, now.stickiness, now.swirl);
       r.step();
     }
   }
@@ -147,13 +153,41 @@ export const mount: Mount = (root) => {
     visc.value = String(set.stickiness);
     swirl.value = String(set.swirl);
     twinBtn.textContent = start ? 'Back to one smoke' : 'Twin challenge';
-    result.textContent = start ? 'Both start calm. Make them come apart.' : 'Drag through the smoke.';
+    result.textContent = start ? 'Both start calm. Move the sliders: the tank follows slowly. Stirring alone keeps twins alike.' : 'Drag through the smoke.';
+    tank.classList.toggle('twin', start);
+    free.reset();
     canvases[1].hidden = split.hidden = !start;
     reset(start ? 0 : 160);
     if (start) running = true;
     sync();
   }
-  const end = ending(root, () => (challenge(true), visc.focus({ preventScroll: true })), stop.signal);
+  function again() {
+    if (capped) running = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    challenge(!capped);
+    capped = false;
+    (twin ? visc : twinBtn).focus({ preventScroll: true });
+  }
+  const end = ending(root, again, stop.signal);
+  /** Free play has no win or lose, so it ends by itself. The challenge has its own clock. */
+  let capped = false;
+  const free = cap(() => {
+    capped = true;
+    running = false;
+    sync();
+    end({
+      outcome: 'shown',
+      headline: 'That was the smoke.',
+      you: [`${CAP_MS / 1000} s`, 'of live smoke, with your stirring and your sliders.'],
+      video: ['1 millionth', 'off in one box’s speed, and the smoke still parted ways.'],
+      note: 'Try again, then press Twin challenge to race two copies apart.',
+    });
+  });
+  const played = () => {
+    if (!twin && !capped) free.start();
+  };
+  for (const el of [visc, swirl]) el.addEventListener('input', played, on);
+  for (const el of [pauseBtn, againBtn, $('stir')]) el.addEventListener('click', played, on);
+  tank.addEventListener('pointerdown', played, on);
   twinBtn.addEventListener('click', () => challenge(!twin), on);
   pauseBtn.addEventListener('click', () => {
     running = !running;
@@ -181,8 +215,8 @@ export const mount: Mount = (root) => {
   reset(160);
   sync();
   return {
-    pause: () => ((active = false), sync()),
-    resume: () => ((active = true), sync()),
-    destroy: () => (stop.abort(), ro.disconnect(), cancelAnimationFrame(raf)),
+    pause: () => ((active = false), free.pause(), sync()),
+    resume: () => ((active = true), free.resume(), sync()),
+    destroy: () => (free.reset(), stop.abort(), ro.disconnect(), cancelAnimationFrame(raf)),
   };
 };

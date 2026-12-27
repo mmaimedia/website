@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { choose, len, lockedStep, RADIUS, sub } from '../src/algo/lockon.ts';
-import { distance, done, drift, move, newLap, summary, TARGET, type Lap } from '../src/experiments/z-targeting/rules.ts';
+import { distance, done, drift, move, newLap, outcome, summary, TARGET, TIDY, type Lap } from '../src/experiments/z-targeting/rules.ts';
 
 const walk = (lap: Lap, stick: (lap: Lap) => [number, number], max = 2000) => {
   for (let i = 0; i < max && !done(lap); i++) move(lap, ...stick(lap));
@@ -50,4 +50,19 @@ test('by hand a lap can be finished, less exactly; one held direction never does
 
 test('walking straight at the target never breaks the position', () => {
   for (const locked of [true, false]) assert.ok(walk(newLap(locked), () => (locked ? [0, 1] : [0.6, 0.8]), 100).pos.every(Number.isFinite));
+});
+
+test('a sloppy first lap does not win, however good the locked lap', () => {
+  const locked = walk(newLap(true), () => [1, 0]);
+  assert.equal(outcome(walk(newLap(false), byHand), locked), 'win');
+  // round a square: to its corners, well off the circle
+  const corners = [[6, -6], [6, 6], [-6, 6], [-6, -6], [6, -6]];
+  let next = 0;
+  const sloppy = walk(newLap(false), (lap) => {
+    const [dx, dz] = [TARGET[0] + corners[next][0] - lap.pos[0], TARGET[2] + corners[next][1] - lap.pos[2]];
+    if (Math.hypot(dx, dz) < 1 && next < corners.length - 1) next++;
+    return [Math.sign(Math.round(dx)), Math.sign(Math.round(dz))];
+  });
+  assert.ok(sloppy.off > TIDY, `${sloppy.off}`);
+  assert.equal(outcome(sloppy, locked), 'lose');
 });

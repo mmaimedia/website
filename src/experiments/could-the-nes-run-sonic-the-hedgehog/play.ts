@@ -1,5 +1,6 @@
 import { GENESIS, load, multiplyRace, NES } from '../../algo/frameBudget.ts';
 import { ending } from '../end.ts';
+import { cap } from '../cap.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
 import { fits, fps, GOAL, most, outcome, percent, START, summary, verdict, type Choice } from './rules.ts';
@@ -38,14 +39,16 @@ export const mount: Mount = (root) => {
     paint(ctx, choice, nes, genesis);
   }
 
-  function finish() {
+  /** `timed`: the demo's time ran out, so what stands is shown with no win or loss. */
+  function finish(timed = false) {
     if (ended) return;
     ended = true;
+    clock.reset();
     const result = outcome(choice);
     const used = load(NES, choice.runners, choice.table);
     end({
-      outcome: result,
-      headline: HEADLINES[result],
+      outcome: timed ? 'shown' : result,
+      headline: timed ? 'That was the frame budget.' : HEADLINES[result],
       you: [`${choice.runners} ${choice.runners === 1 ? 'runner' : 'runners'}`, `at ${fps(used.wait)} frames a second on the NES, ${choice.table ? 'on ramps with no loop.' : 'on real curves.'}`],
       video: [`${Math.round(multiplyRace())} to 1`, 'Roughly: multiplications the Genesis finishes while the NES does one.'],
       note: fits(choice)
@@ -55,8 +58,11 @@ export const mount: Mount = (root) => {
     });
   }
 
+  const clock = cap(() => finish(true));
+
   function again() {
     ended = false;
+    clock.reset();
     Object.assign(choice, { runners: START, table: false });
     show();
     slider.focus({ preventScroll: true });
@@ -73,17 +79,18 @@ export const mount: Mount = (root) => {
   function resume() {
     cancelAnimationFrame(frame);
     last = undefined;
+    clock.resume();
     if (!still.matches) frame = requestAnimationFrame(tick);
   }
 
-  slider.addEventListener('input', () => ((choice.runners = Number(slider.value)), show()), on);
+  slider.addEventListener('input', () => ((choice.runners = Number(slider.value)), clock.start(), show()), on);
   slider.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.repeat) return;
     e.preventDefault();
     finish();
   }, on);
-  table.addEventListener('click', () => ((choice.table = !choice.table), show()), on);
-  go.addEventListener('click', finish, on);
+  table.addEventListener('click', () => ((choice.table = !choice.table), clock.start(), show()), on);
+  go.addEventListener('click', () => finish(), on);
   still.addEventListener('change', resume, on);
   const end = ending(root, again, stop.signal);
   go.disabled = false;
@@ -91,5 +98,5 @@ export const mount: Mount = (root) => {
   resume();
   // The canvas labels use the pixel font, which may still be loading.
   document.fonts.load('8px "Press Start 2P"').then(() => !stop.signal.aborted && show());
-  return { pause: () => cancelAnimationFrame(frame), resume, destroy: () => (cancelAnimationFrame(frame), stop.abort()) };
+  return { pause: () => (cancelAnimationFrame(frame), clock.pause()), resume, destroy: () => (cancelAnimationFrame(frame), clock.reset(), stop.abort()) };
 };

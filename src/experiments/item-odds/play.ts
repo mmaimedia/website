@@ -2,7 +2,7 @@ import { bigChance, ITEMS, NAMES, type Item } from '../../algo/itemOdds.ts';
 import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
-import { bigRolls, BOXES, ordinal, outcome, play, summary, told, type Turn } from './rules.ts';
+import { bigRolls, BOXES, ordinal, outcome, percent, play, summary, told, winChance, type Turn } from './rules.ts';
 
 const SPIN_MS = 500;
 const MOVE_MS = 400;
@@ -46,7 +46,7 @@ export const mount: Mount = (root) => {
     const now = place();
     $('box').textContent = String(turns.length);
     $('place').textContent = ordinal(now);
-    $('result').textContent = last ? told(last) : `On the grid in ${ordinal(start)}. Open your first box.`;
+    $('result').textContent = last ? told(last) : `From ${ordinal(start)}: ${percent(bigChance(start))} a powerful first item, ${percent(winChance(start))} chance to win.`;
     $('rolls').textContent = turns.length ? `So far: ${turns.map((t) => NAMES[t.item]).join(', ')}.` : 'Choose any starting place.';
     $('from').textContent = ordinal(now);
     for (const row of root.querySelectorAll<HTMLElement>('[data-item]')) {
@@ -64,7 +64,7 @@ export const mount: Mount = (root) => {
       headline: result === 'win' ? `You won from ${ordinal(start)}.` : result === 'draw' ? `On the podium in ${ordinal(now)}.` : `You finished ${ordinal(now)}.`,
       you: [ordinal(now), `from ${ordinal(start)}. ${bigRolls(turns)} of your ${BOXES} boxes held a powerful item.`],
       video: ['8th', 'has the best odds of a powerful item. The further back, the better; it gives no numbers.'],
-      note: `By our weights, a box holds a powerful item ${Math.round(bigChance(1) * 100)}% of the time in 1st and ${Math.round(bigChance(8) * 100)}% in 8th.`,
+      note: `By our weights a box holds a powerful item ${percent(bigChance(1))} of the time in 1st and ${percent(bigChance(8))} in 8th. So our race is won ${percent(winChance(1))} of the time from 1st and ${percent(winChance(8))} from 8th: the better items make up much of the gap, not all of it.`,
       share: summary(start, turns),
     });
   }

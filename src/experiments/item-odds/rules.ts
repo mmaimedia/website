@@ -1,5 +1,5 @@
 /** Our own race around the item box. The video models none of this: what each item does here is made up to be played. */
-import { BIG, NAMES, PLACES, rollItem, type Item } from '../../algo/itemOdds.ts';
+import { BIG, chance, ITEMS, NAMES, PLACES, rollItem, type Item } from '../../algo/itemOdds.ts';
 
 export const BOXES = 6;
 /** After each box, unless your item guards you, two rivals each try to get past. */
@@ -40,6 +40,34 @@ export function play(place: number, random: () => number = Math.random): Turn {
     }
   return { from: place, item, passed, to };
 }
+
+/** The exact chance that our race is won from `place` with `boxes` boxes to open. */
+export function winChance(place: number, boxes = BOXES): number {
+  const seen = new Map<number, number>();
+  const from = (at: number, left: number): number => {
+    if (!left) return at === 1 ? 1 : 0;
+    const key = at * 100 + left;
+    let p = seen.get(key);
+    if (p === undefined) {
+      p = 0;
+      for (const item of ITEMS) {
+        const { gain, guard } = EFFECT[item];
+        p += chance(item, at) * past(Math.max(1, at - gain), guard ? 0 : RIVALS, left - 1);
+      }
+      seen.set(key, p);
+    }
+    return p;
+  };
+  /** The rivals still to try, one at a time, as in `play`. */
+  const past = (at: number, rivals: number, left: number): number => {
+    if (!rivals || at === PLACES) return from(at, left);
+    const pass = at <= 3 ? PASS_FRONT : PASS_BACK;
+    return pass * past(at + 1, rivals - 1, left) + (1 - pass) * past(at, rivals - 1, left);
+  };
+  return from(place, boxes);
+}
+
+export const percent = (share: number) => `${Math.round(share * 100)}%`;
 
 export const ordinal = (n: number) => `${n}${['st', 'nd', 'rd'][n - 1] ?? 'th'}`;
 export const bigRolls = (turns: readonly Turn[]) => turns.filter((t) => BIG.includes(t.item)).length;

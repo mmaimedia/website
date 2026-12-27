@@ -1,7 +1,7 @@
 ---
 import type { Topic } from '../../data/topics';
 import DemoFrame from '../../components/DemoFrame.astro';
-import { APART, FREE, SECONDS } from './challenge';
+import { APART, FREE, RAMP_SECONDS, SECONDS } from './challenge';
 interface Props { topic: Topic }
 const { topic } = Astro.props;
 ---
@@ -29,13 +29,14 @@ const { topic } = Astro.props;
   </Fragment>
   <Fragment slot="info">
     <p class="note">The video’s example: start the same smoke again with one box’s speed off by a millionth. At first nothing shows. Then the two part ways.</p>
-    <p class="note">The solver is the video’s, on a grid small enough to run live in your browser, so its smoke is coarser. The nudge here is 0.001, so you do not have to wait as long. The challenge and its time limit are ours.</p>
+    <p class="note">The solver is the video’s, on a grid small enough to run live in your browser, so its smoke is coarser. The nudge here is 0.001, so you do not have to wait as long. The challenge and its time limit are ours. So is this: in the challenge the tank follows the sliders slowly, up to {RAMP_SECONDS} seconds from calm to wild.</p>
     <p class="note">“Different” is the share of the smoke that is not in the same place in both pictures.</p>
   </Fragment>
 </DemoFrame>
 
 <style>
   .tank { display: flex; gap: 2px; height: clamp(260px, 50svh, 460px); border: 2px solid var(--p-teal-500); border-radius: 6px; overflow: hidden; background: var(--p-ink); touch-action: pan-y; cursor: grab; }
+  .tank.twin { touch-action: none; }
   .tank:active { cursor: grabbing; }
   .tank canvas { flex: 1 1 0; width: 0; min-width: 0; height: 100%; border: 0; border-radius: 0; image-rendering: auto; }
   .sliders { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 12px; }

@@ -1,8 +1,8 @@
 ---
 import type { Topic } from '../../data/topics';
-import { CHART, chance, ITEMS, NAMES, PLACES, WEIGHT } from '../../algo/itemOdds';
+import { bigChance, CHART, chance, ITEMS, NAMES, PLACES, WEIGHT } from '../../algo/itemOdds';
 import DemoFrame from '../../components/DemoFrame.astro';
-import { BOXES, EFFECT, ordinal, PASS_BACK, PASS_FRONT } from './rules';
+import { BOXES, EFFECT, ordinal, PASS_BACK, PASS_FRONT, percent } from './rules';
 import { H, W } from './draw';
 interface Props { topic: Topic }
 const { topic } = Astro.props;
@@ -22,8 +22,8 @@ const does = (i: (typeof ITEMS)[number]) => {
   </Fragment>
   <Fragment slot="controls">
     <fieldset>
-      <legend>Start in</legend>
-      {places.map((p) => <button type="button" data-start={p} aria-pressed="false">{ordinal(p)}</button>)}
+      <legend>Start in <small>(% = chance of a powerful first item)</small></legend>
+      {places.map((p) => <button type="button" data-start={p} aria-pressed="false">{ordinal(p)}<small>{percent(bigChance(p))}</small></button>)}
     </fieldset>
     <div class="row">
       <button type="button" class="main" data-odds="roll">Open a box <kbd>Space</kbd></button>
@@ -52,6 +52,8 @@ const does = (i: (typeof ITEMS)[number]) => {
   fieldset button[aria-pressed='true'] { border-color: var(--p-orange-hover); background: var(--p-orange-hover); color: var(--p-night); }
   fieldset button:disabled { opacity: 0.45; }
   fieldset button[aria-pressed='true']:disabled { opacity: 1; }
+  fieldset button small { display: block; font-size: 13px; font-weight: 400; }
+  legend small { font-weight: 400; color: var(--p-mist); }
   .cap { min-height: 3.1em; }
   @media (max-width: 500px) { fieldset { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>

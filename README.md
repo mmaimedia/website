@@ -56,8 +56,8 @@ Everything is one new folder. No list to edit; a test checks the folder is compl
      screen (a test checks).
    - `play.ts`: `export const mount: Mount`. When the game is over, call the function `ending(root, again, signal)` returns,
      with win, draw or lose, a headline, your number beside the video's, and the comment to copy. It replaces the controls
-     and handles Try again, Subscribe, Watch and Copy. No natural win or loss? Pick a goal with a finish, as Smoke's twin
-     challenge does.
+     and handles Try again, Subscribe, Watch and Copy. No natural win or loss? Stop it with `cap()` (`cap.ts`, about 25 seconds from
+     the first input) and show the `shown` ending.
    - `attract.ts`: `export const scene: Scene`, a loop for the cabinet's 62 x 42 pixel screen (the PLAY chip covers the
      bottom middle).
 3. Put the algorithm in `src/algo/` with its own test file, `tests/<slug>.test.ts`.

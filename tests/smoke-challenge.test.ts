@@ -1,15 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gap, NUDGE, plume, stir, tune } from '../src/algo/plume.ts';
-import { CALM, outcome, SECONDS, STEPS_PER_SECOND } from '../src/experiments/smoke/challenge.ts';
+import { CALM, ease, MAX_SWIRL, outcome, RAMP_SECONDS, SECONDS, STEPS_PER_SECOND } from '../src/experiments/smoke/challenge.ts';
 
-/** Leaves the twins calm for 3 seconds, then turns the swirl up to `swirl` (stickiness to 0) or sends a gust a second. */
-function run(swirl: number, gusts = false) {
-  const [a, b] = [plume(36, 46), plume(36, 46, NUDGE)];
+/** Sets the sliders after `wait` seconds (the tank follows slowly), or only sends a gust a second. */
+function run(swirl: number, { wait = 0, gusts = false, w = 36, h = 46 } = {}) {
+  const [a, b] = [plume(w, h), plume(w, h, NUDGE)];
+  let tank = { ...CALM } as { stickiness: number; swirl: number };
   for (let steps = 1; ; steps++) {
-    const calm = steps <= 3 * STEPS_PER_SECOND;
+    tank = ease(tank, gusts || steps <= wait * STEPS_PER_SECOND ? CALM : { stickiness: 0, swirl });
     for (const r of [a, b]) {
-      tune(r, calm || gusts ? CALM.stickiness : 0, calm ? CALM.swirl : swirl);
+      tune(r, tank.stickiness, tank.swirl);
       if (gusts && !(steps % STEPS_PER_SECOND)) stir(r, 0.5, 0.5, 5, -1.5);
       r.step();
     }
@@ -18,8 +19,15 @@ function run(swirl: number, gusts = false) {
   }
 }
 
-test('smoke challenge: turning the swirl up in time wins', () => assert.equal(run(0.6).end, 'win'));
+test('smoke challenge: maxed sliders win, but not at once, on a small and a phone grid', () => {
+  for (const size of [{}, { w: 60, h: 76 }]) {
+    const { end, seconds } = run(MAX_SWIRL, size);
+    assert.equal(end, 'win');
+    assert.ok(seconds > RAMP_SECONDS, `${seconds}`);
+  }
+});
+test('smoke challenge: a few seconds of looking first still leaves time', () => assert.equal(run(MAX_SWIRL, { wait: 5 }).end, 'win'));
 test('smoke challenge: waiting, or only gusts, loses', () => {
-  assert.deepEqual(run(0), { end: 'lose', seconds: SECONDS });
-  assert.deepEqual(run(0, true), { end: 'lose', seconds: SECONDS });
+  assert.deepEqual(run(0, { wait: SECONDS }), { end: 'lose', seconds: SECONDS });
+  assert.deepEqual(run(0, { gusts: true }), { end: 'lose', seconds: SECONDS });
 });

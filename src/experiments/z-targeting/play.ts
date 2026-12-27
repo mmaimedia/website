@@ -1,7 +1,7 @@
 import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
-import { distance, done, drift, meters, move, newLap, progress, summary, type Lap } from './rules.ts';
+import { distance, done, drift, meters, move, newLap, outcome, progress, summary, TIDY, type Lap } from './rules.ts';
 
 const FRAME_MS = 50;
 const DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] } as const;
@@ -38,16 +38,16 @@ export const mount: Mount = (root) => {
     $('pad').hidden = over;
     $('next').hidden = !(over && !lap.locked);
     if (!over) $('result').textContent = lap.locked ? 'Locked on to the marked bot. Hold left or right.' : 'Start walking, either way round.';
-    else if (!lap.locked) $('result').textContent = `Lap done. You strayed up to ${meters(lap.off)} from the 5 m line.`;
+    else if (!lap.locked) $('result').textContent = `Lap done. You strayed up to ${meters(lap.off)}: ${lap.off <= TIDY ? 'tidy.' : `too sloppy to win (over ${meters(TIDY)}).`}`;
     else {
       $('result').textContent = `Locked on, you strayed ${meters(lap.off)}.`;
-      const won = lap.off < hand!.off;
+      const result = outcome(hand!, lap);
       end({
-        outcome: won ? 'win' : 'lose',
-        headline: won ? 'Locked on, you held the circle.' : 'Your hands beat the lock.',
+        outcome: result,
+        headline: result === 'win' ? 'Two tidy laps.' : hand!.off > TIDY ? 'Your first lap was too sloppy.' : 'You left the circle while locked on.',
         you: [meters(lap.off), `off the line locked on, and ${meters(hand!.off)} by hand.`],
         video: ['Almost 5.8\u00a0m', 'away after one lap of straight steps from 5 m, with no correction.'],
-        note: `The dashed path is that lap: it ends ${meters(straight.end)} away.`,
+        note: `To win, both laps had to stay within ${meters(TIDY)} of the line (our rule). The dashed path is the video’s lap: it ends ${meters(straight.end)} away.`,
         share: summary(hand!, lap),
       });
     }
@@ -130,8 +130,8 @@ export const mount: Mount = (root) => {
     const key = e.key.toLowerCase();
     if (key === 'l') return lockOn();
     const dir = KEYS[key];
-    // Arrows scroll the page, so they only play while the focus is on the demo.
-    if (!dir || (key.startsWith('arrow') && !root.contains(from)) || done(lap)) return;
+    // Arrows scroll the page, so they only play while the focus is on the demo or nowhere yet, and until the lap ends.
+    if (!dir || (key.startsWith('arrow') && from !== document.body && !root.contains(from)) || done(lap)) return;
     e.preventDefault();
     press(`key ${key}`, dir);
   }, on);

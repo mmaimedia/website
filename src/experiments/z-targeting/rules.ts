@@ -5,6 +5,9 @@ export const TARGET = choose().pos;
 /** The player may not leave this box (meters), so they stay on screen. */
 export const BOUNDS = { x: [-5.5, 11.5], z: [-3.5, 12] } as const;
 
+/** A lap counts as tidy if it never strays farther than this from the circle, meters. Our own line. */
+export const TIDY = 0.6;
+
 export interface Lap {
   locked: boolean;
   pos: V3;
@@ -59,6 +62,9 @@ export function drift(): { points: V3[]; end: number } {
   }
   return { points, end: len(sub(p, TARGET)) };
 }
+
+/** Both laps must be tidy: the lock cannot rescue a sloppy first lap. */
+export const outcome = (hand: Lap, locked: Lap) => (hand.off <= TIDY && locked.off <= TIDY ? 'win' : 'lose');
 
 export const meters = (n: number) => `${n.toFixed(2)} m`;
 
