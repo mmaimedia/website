@@ -6,7 +6,7 @@ How to add one: README, "Add a demo" (one new folder, nothing else to register).
 - [x] 0. Two lanes on the homepage: PLAY (arcade cabinets, playable only) and WATCH (every full video as a thumbnail in an old tube TV). Make adding a demo cheap.
 - [ ] 1. could-the-nes-run-sonic-the-hedgehog: frame-budget slider, how fast before the screen cannot keep up
 - [x] 2. mind-games: fireball or jump against an opponent that learns you (code: street-fighter-2 algo)
-- [ ] 3. retaliation: share or grab the loot against tit-for-tat and others (code: vg09-tit-for-tat)
+- [x] 3. retaliation: share or grab the loot against tit-for-tat and others (code: vg09-tit-for-tat)
 - [ ] 4. enemy-patterns: guess the next enemy move, then see the rule (code: rng)
 - [ ] 5. z-targeting: move among enemies with and without lock-on (code: z-targeting)
 - [ ] 6. item-odds: race from any position and roll for items (code: mario-kart-64; check odds against the video)
