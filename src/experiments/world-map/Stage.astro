@@ -1,0 +1,56 @@
+---
+import type { Topic } from '../../data/topics';
+import { VIDEO } from '../../algo/worldMap';
+import DemoFrame from '../../components/DemoFrame.astro';
+import { DIRS, LIMIT } from './rules';
+import { H, W } from './draw';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const arrows = { left: '←', up: '↑', down: '↓', right: '→' };
+---
+
+<DemoFrame topic={topic} how="You choose where to walk and what to do at each stage. The map and its rule are fixed, and nothing is random. Watch the two bridges.">
+  <canvas slot="screen" data-map="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="score"><span>Turns <b data-map="turns">0</b> of {LIMIT}</span> <span>Stages beaten <b data-map="stages">0</b></span></p>
+    <p class="result" data-map="result" aria-live="polite"></p>
+    <p class="cap" data-map="around"></p>
+  </Fragment>
+  <Fragment slot="controls">
+    <div class="pad" role="group" aria-label="Walk">
+      {DIRS.map((d) => <button type="button" data-dir={d} aria-label={`Walk ${d}`}>{arrows[d]}</button>)}
+    </div>
+    <div class="row">
+      <button type="button" class="main" data-map="beat"><span data-map="beat-word">Beat the stage</span> <kbd>B</kbd></button>
+      <button type="button" data-map="lose">Lose a life <kbd>L</kbd></button>
+      <button type="button" data-map="fly"><span data-map="fly-word">No kite yet</span> <kbd>K</kbd></button>
+    </div>
+  </Fragment>
+  <Fragment slot="info">
+    <table>
+      <caption>What costs a turn</caption>
+      <tr><th scope="row">Beat a stage</th><td>1 turn</td></tr>
+      <tr><th scope="row">Beat the robot</th><td>1 turn</td></tr>
+      <tr><th scope="row">Lose a life</th><td>1 turn</td></tr>
+      <tr><th scope="row">Walk, or fly over a stage</th><td>free</td></tr>
+    </table>
+    <details>
+      <summary>Show the hidden rule</summary>
+      <p>One bit starts at zero and flips every turn. On zero the bridge to the hut is down. On one it is up, and the bridge to the castle side is down instead. No clock is involved.</p>
+    </details>
+    <p class="note">The rule is the video’s. On the map it solves, the best is {VIDEO.plain.stages} stages and {VIDEO.plain.turns} turns without items, or {VIDEO.skip.stages} and {VIDEO.skip.turns} with one item that skips a stage.</p>
+    <p class="note">The map is ours, not the one in the video. We drew it so that the same rule and the same kind of search, cheapest first, give those same numbers.</p>
+    <p class="note">Also ours: the {LIMIT}-turn limit, the kite, a robot that stands still, staying where you are when you lose a life, and stages you beat with one press.</p>
+  </Fragment>
+</DemoFrame>
+
+<style>
+  .pad { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .pad button { font: 700 22px/1 system-ui, sans-serif; }
+  button[aria-disabled='true'] { opacity: 0.45; cursor: default; }
+  canvas { cursor: pointer; }
+  .cap { min-height: 3.1em; }
+  details { margin-top: 14px; padding: 10px 12px; border: 1px solid var(--p-line); border-radius: 6px; background: var(--p-night); }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { margin-top: 8px; font-size: 15px; }
+</style>

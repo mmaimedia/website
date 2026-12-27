@@ -5,7 +5,8 @@ export const MIN_APART = 5;
 
 /**
  * The arcade's signs in order, for the video pipeline to read before it names a new cabinet. `topics` are in cabinet order.
- * A new video's Watch cabinet goes right after the playable ones and moves the rest one place along.
+ * A new video goes right after the playable ones and moves the rest one place along. Videos without a demo have no cabinet yet,
+ * but they keep their place in this list, so a sign is already clear of its neighbours when a demo is added.
  */
 export function signList(topics: Topic[]) {
   const spoken = (sign: string) => sign.replace(/-/g, ' ');

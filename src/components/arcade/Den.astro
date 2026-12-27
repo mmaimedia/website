@@ -1,0 +1,20 @@
+---
+import type { Topic } from '../../data/topics';
+import Lane from './Lane.astro';
+import Tv from './Tv.astro';
+
+interface Props {
+  /** Every full video, newest first. */
+  topics: Topic[];
+}
+const { topics } = Astro.props;
+---
+
+<Lane id="watch" name="WATCH" level={2} items="videos">
+  <slot slot="lead" />
+  {topics.map((t, i) => <li><Tv topic={t} channel={topics.length - i} /></li>)}
+</Lane>
+
+<style>
+  li { --tv: clamp(272px, 27vw, 336px); }
+</style>

@@ -1,0 +1,36 @@
+---
+import type { Topic } from '../../data/topics';
+import { EQ, POINTS } from '../../algo/fireball';
+import DemoFrame from '../../components/DemoFrame.astro';
+import { ROUNDS, signed } from './rules';
+import { H, W } from './draw';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const table = ['It throws a fireball', 'It waits'].map((name, i) => ({ name, cells: POINTS[i].map((p) => signed(-p)) }));
+---
+
+<DemoFrame topic={topic} how="You pick: jump or stay down. It picks: throw a fireball, or wait to swat you out of the air. Both commit blind.">
+  <canvas slot="screen" data-mind="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="score"><span>Round <b data-mind="round">0</b> of {ROUNDS}</span> <span>Your score <b data-mind="score">0</b></span></p>
+    <p class="result" data-mind="result" aria-live="polite">Pick your first move.</p>
+    <p class="cap" data-mind="guess">It has not seen you move yet.</p>
+  </Fragment>
+  <div class="row" slot="controls">
+    <button type="button" data-move="jump">Jump <kbd>J</kbd></button>
+    <button type="button" data-move="stay">Stay down <kbd>S</kbd></button>
+  </div>
+  <Fragment slot="info">
+    <table>
+      <caption>Your points each round</caption>
+      <tr><td></td><th scope="col">You jump</th><th scope="col">You stay</th></tr>
+      {table.map((r) => <tr><th scope="row">{r.name}</th>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
+    </table>
+    <p class="note">The points are the video’s simple model, not damage from a real game. In it, the mix nobody can exploit is to jump {EQ.jump * 100}% of the time at random while the other side throws {EQ.fireball * 100}% of the time, and both average {EQ.value}.</p>
+    <p class="note">The rival is ours, not the video’s: it starts near that mix, watches what you do after your last three moves, and picks the best answer to what it expects.</p>
+  </Fragment>
+</DemoFrame>
+
+<style>
+  .cap { min-height: 3.1em; }
+</style>

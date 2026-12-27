@@ -8,11 +8,12 @@ YouTube uploads show up on the Videos page.
 
 | Path | What it is |
 |---|---|
-| `src/data/topics.ts` | One entry per full video. Drives the arcade (the homepage) and topic pages. |
-| `src/lib/topics.ts` | Decides the cabinet order. |
+| `src/data/topics.ts` | One entry per hand-written full video: words, icon, colours, Shorts. |
+| `src/experiments/<slug>/` | One playable demo per folder, named after its topic. Registers itself (see "Add a demo"). |
+| `src/components/DemoFrame.astro`, `src/experiments/end.ts` | The one layout and the one win/loss end screen every demo uses. |
+| `src/lib/topics.ts` | The two lanes and their order. |
 | `src/algo/` | The math, copied from the video projects. `fluid.ts` is copied as is; keep it that way. |
-| `src/experiments/` | Browser code for each experiment, and the arcade attract screens. |
-| `src/components/arcade/` | The arcade room, cabinets and pixel art. |
+| `src/components/arcade/` | The homepage lanes: `Room` and `Cabinet` (PLAY), `Den` and `Tv` (WATCH), `Lane` (what both share), pixel art. |
 | `src/components/Ask.astro` | Subscribe and email signup. Brevo and reCAPTCHA load only when the form is opened. |
 | `src/lib/youtube.ts` | Channel feed for the Videos page. |
 | `tests/` | Run by `npm test`, and on every pull request and push. |
@@ -21,21 +22,42 @@ YouTube uploads show up on the Videos page.
 
 Node 22.18 or newer. `npm ci`, `npm run dev`, `npm test`, `npm run build`.
 
+- `npm run build:local` builds from the live site's own video list, for when YouTube's feed is down. Never deploy it.
+- `npm run shot -- /play/<slug>/ <folder> ["js to run first"]` after a build: headless, silent screenshots at desktop and
+  phone size. Fails on page errors or sideways scrolling.
+
+## The homepage
+
+- **PLAY**: the arcade. Only videos with a demo, newest demo first and marked NEW.
+- **WATCH**: every full video on an old TV, newest first. Each TV opens YouTube.
+
 ## New videos
 
-A new full video gets a "Watch" cabinet and page by itself at the next daily rebuild. A line `Arcade: SMOKE` in its
-description chooses the sign (10 characters). Its Shorts join when their description has `Full video: "Title"` or "The full
+A new full video gets a TV and a page by itself at the next daily rebuild. A line `Arcade: SMOKE` in its description chooses
+the sign (10 characters) its cabinet has once there is a demo. Its Shorts join when their description has `Full video: "Title"` or "The full
 breakdown ... "Title"". The page address is fixed the first time and kept in `/videos.json`.
 
-`/signs.json` lists every cabinet in order, plus the signs a new video must not use (`doNotUse`: fewer than 5 machines away).
+`/signs.json` lists every sign in order (playable ones first, then videos still without a demo), plus the signs a new video must not use (`doNotUse`: fewer than 5 machines away).
 The video pipeline reads it.
 
-To make one playable:
+## Add a demo
 
-1. Add an entry to `src/data/topics.ts`, with the slug the video already has in `/videos.json`.
-2. Copy its algorithm into `src/algo/` with a test.
-3. Write a module in `src/experiments/` that follows `types.ts`, and a stage component with its controls.
-4. Register both in `Experiment.astro`, add an attract screen in `attract.ts`, and add its id to `ExperimentId`.
-5. Set `experiment: { id, date }`. The newest date becomes the first cabinet, marked NEW, and the others move along.
-6. Try it on a real phone, then publish.
-7. Put `https://mmai.media/play/<slug>/` in the video's description. Never change a slug after that.
+Everything is one new folder. No list to edit; a test checks the folder is complete.
+
+1. Make `src/experiments/<slug>/`, named exactly like the video's `slug` in `/videos.json`. No entry in `topics.ts` is needed.
+2. Put these four files in it (`src/experiments/boss-order/` is a small example, types are in `src/experiments/types.ts`):
+   - `demo.ts`: `export const demo: Demo = { date: 'YYYY-MM-DD' }`. Add `title`, `invite`, `icon` or `colors` to replace the
+     video's wording or look on the cabinet and page. The newest date is the first cabinet.
+   - `Stage.astro`: gets the `topic` prop and puts everything inside `<DemoFrame topic={topic} how="...">`, which draws the
+     heading, colours, buttons and end screen. Fill its slots `screen`, `status`, `controls` and `info`; style only what is
+     special about this demo, in the colours of `src/experiments/palette.ts`. Never write your own heading, page colours or end
+     screen (a test checks).
+   - `play.ts`: `export const mount: Mount`. When the game is over, call the function `ending(root, again, signal)` returns,
+     with win, draw or lose, a headline, your number beside the video's, and the comment to copy. It replaces the controls
+     and handles Try again, Subscribe, Watch and Copy. No natural win or loss? Pick a goal with a finish, as Smoke's twin
+     challenge does.
+   - `attract.ts`: `export const scene: Scene`, a loop for the cabinet's 62 x 42 pixel screen (the PLAY chip covers the
+     bottom middle).
+3. Put the algorithm in `src/algo/` with its own test file, `tests/<slug>.test.ts`.
+4. `npm test`, `npm run build`, then `npm run shot` on `/` and `/play/<slug>/`. Try it on a real phone before publishing.
+5. Put `https://mmai.media/play/<slug>/` in the video's description. Never change a slug after that.

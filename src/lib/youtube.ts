@@ -103,6 +103,9 @@ async function stillPublic(id: string): Promise<boolean> {
 }
 
 async function loadVideos(): Promise<YouTubeVideo[]> {
+  // Local checks only (npm run build:local), for when YouTube's feed is down. The deploy always reads the feed.
+  if (process.env.YOUTUBE_SKIP_FEED) return fetchPublishedList();
+
   // A failure here fails the build on purpose: the live site keeps its last
   // good list instead of deploying an empty or truncated one.
   const feedRes = await fetchWithRetry(FEED_URL);

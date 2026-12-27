@@ -1,0 +1,58 @@
+---
+import type { Topic } from '../../data/topics';
+import { CUTOFF, MOMENTS, QUESTION, RECORDED } from '../../algo/playerTwo';
+import DemoFrame from '../../components/DemoFrame.astro';
+import { H, W } from './draw';
+import { HEARTS } from './rules';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+---
+
+<DemoFrame topic={topic} how="You are Player 1. At each of six moments, pick your job, then Player 2 shows theirs. Take different jobs. Player 2's answers are recorded, not made live.">
+  <canvas slot="screen" data-two="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="score"><span>Moment <b data-two="step">1</b> of {MOMENTS.length}</span> <span>Your hearts <b data-two="you">{HEARTS}</b></span> <span>Player 2’s hearts <b data-two="mate">{HEARTS}</b></span></p>
+    <p class="result" data-two="result" aria-live="polite"></p>
+    <p class="cap" data-two="verdict" aria-live="polite"></p>
+  </Fragment>
+  <Fragment slot="controls">
+    <div class="jobs" role="group" aria-label="Pick your job">
+      {[0, 1, 2, 3].map((i) => <button type="button" data-job={i}><kbd>{i + 1}</kbd><span class="words"></span><span class="marks"></span></button>)}
+    </div>
+    <div class="row"><button type="button" class="main" data-two="next" hidden>Next moment</button></div>
+    <label class="cut">Confidence cut-off <b data-two="cut-value">{CUTOFF.toFixed(2)}</b>
+      <input type="range" data-two="cut" min="0" max="1" step="0.01" value={CUTOFF} />
+    </label>
+    <p class="cap">Player 2 uses the recorded answer when its confidence is at least this. Below it, plain rules decide: a neighbour first, then monsters, then items.</p>
+  </Fragment>
+  <Fragment slot="info">
+    <details>
+      <summary>The question Player 2 was asked</summary>
+      <p>{QUESTION}</p>
+    </details>
+    <table>
+      <caption>The yard’s rules</caption>
+      <tr><th scope="row">Both take the same job</th><td>you lose a heart</td></tr>
+      <tr><th scope="row">A monster nobody stops</th><td>costs a heart</td></tr>
+      <tr><th scope="row">A neighbour nobody fetches</th><td>stays out</td></tr>
+    </table>
+    <p class="note">The answers are recordings: Kev-4B, a small model on a home machine, gave them on {RECORDED} while the video was made. One scene was placed by hand; five are read off the screen of the recorded play session, where the cut-off was set lower than {CUTOFF}. Two of those five came back too late to be used in that session.</p>
+    <p class="note">Kept from the recording: the question, the choice between those jobs, the distances, the probabilities and the confidence. Ours: the yard, the drawings, the wording of the jobs, hearts, what a missed job costs, and setting each moment up afresh. Nothing you do changes the recorded answers.</p>
+  </Fragment>
+</DemoFrame>
+
+<style>
+  .jobs { display: grid; gap: 8px; margin-top: 12px; }
+  .jobs button { justify-content: flex-start; flex-wrap: wrap; text-align: left; }
+  .words { flex: 1 1 12em; }
+  .marks { color: var(--p-teal-400); font-variant-numeric: tabular-nums; }
+  button[aria-disabled='true'] { cursor: default; }
+  .jobs button[data-mine] { border-color: var(--p-orange-hover); }
+  .jobs button[data-theirs] { background: var(--p-teal-800); }
+  .cut { display: block; margin-top: 16px; font-weight: 700; }
+  .cut input { display: block; width: 100%; min-height: 44px; accent-color: var(--p-teal-500); }
+  .cap { min-height: 1.6em; }
+  details { padding: 10px 12px; margin-bottom: 14px; border: 1px solid var(--p-line); border-radius: 6px; background: var(--p-night); }
+  summary { cursor: pointer; font-weight: 700; }
+  details p { margin-top: 8px; font-size: 15px; }
+</style>

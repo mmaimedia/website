@@ -1,0 +1,48 @@
+---
+import type { Topic } from '../../data/topics';
+import DemoFrame from '../../components/DemoFrame.astro';
+import { H, W } from './draw';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const pad = [
+  { dir: 'up', label: 'Up', arrow: '\u2191' },
+  { dir: 'left', label: 'Left', arrow: '\u2190' },
+  { dir: 'down', label: 'Down', arrow: '\u2193' },
+  { dir: 'right', label: 'Right', arrow: '\u2192' },
+];
+---
+
+<DemoFrame topic={topic} how="You control where your guy steps. The bots stand still.">
+  <canvas slot="screen" class="floor" data-lock="screen" width={W} height={H} tabindex="0" aria-label="The floor seen from above. Arrow keys or W A S D move."></canvas>
+  <Fragment slot="status">
+    <p class="mode" data-lock="mode">Lap 1: by hand</p>
+    <p class="score"><span>Distance <b data-lock="distance">5.00 m</b></span> <span>Lap <b data-lock="progress">0%</b></span></p>
+    <p class="result" data-lock="result" aria-live="polite">Start walking, either way round.</p>
+    <p class="cap" data-lock="help">Arrows move you on the map. Hold two to go diagonally.</p>
+  </Fragment>
+  <Fragment slot="controls">
+    <div class="pad" data-lock="pad">
+      {pad.map((b) => <button type="button" class={b.dir} data-dir={b.dir} aria-label={b.label}>{b.arrow}</button>)}
+    </div>
+    <div class="row">
+      <button type="button" class="main" data-lock="next" hidden>Lap 2: lock on <kbd>L</kbd></button>
+      <button type="button" data-lock="restart">Start over</button>
+    </div>
+  </Fragment>
+  <Fragment slot="info">
+    <p class="note">The video’s number: circle at 5 meters in straight quarter-meter steps and after one lap you have drifted out to almost 5.8. Its lock-on turns your stick into “around” and “toward” the target and pulls each sideways step back onto the circle. To pick a target it ignores anything outside a cone in front of you, then takes the closest, so the nearer bot off to your side is left alone.</p>
+    <p class="note">This is the video’s simple model of a lock-on, not the code of any game.</p>
+  </Fragment>
+</DemoFrame>
+
+<style>
+  .floor { max-width: 560px; margin-inline: auto; }
+  .mode { margin-top: 10px; font-weight: 800; color: var(--p-teal-400); }
+  .pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-areas: '. up .' 'left down right'; gap: 8px; justify-content: center; margin-top: 8px; }
+  .pad button { height: 56px; font-size: 24px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .up { grid-area: up; }
+  .left { grid-area: left; }
+  .down { grid-area: down; }
+  .right { grid-area: right; }
+  .pad button.held { background: var(--p-line); }
+</style>

@@ -1,0 +1,75 @@
+---
+import type { Topic } from '../../data/topics';
+import { ANGLES, GAME, GENESIS, LOOKUP, MARIO, NES, RUNNER, SONIC, ticksPerFrame } from '../../algo/frameBudget';
+import DemoFrame from '../../components/DemoFrame.astro';
+import { GOAL, MAX, START } from './rules';
+import { H, W } from './draw';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const machines = [NES, GENESIS];
+const n = (v: number) => v.toLocaleString('en-US');
+/** Both bars share one scale, so their boxes show the clock speeds. */
+const scale = (m: typeof NES) => `${(ticksPerFrame(m) / ticksPerFrame(GENESIS)) * 100}%`;
+---
+
+<DemoFrame topic={topic} how={`You choose how many runners there are, and whether the NES takes a shortcut. Fixed: the clock speeds, and ${SONIC} pixels a frame for every runner.`}>
+  <canvas slot="screen" data-speed="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="cap key"><span class="across">speed × cosine = across</span> <span class="up">speed × sine = up</span></p>
+    {machines.map((m) => {
+      const key = m === NES ? 'nes' : 'genesis';
+      return (
+        <div class="meter">
+          <p><span>{m.name}: {n(ticksPerFrame(m))} ticks a frame</span> <b><span data-speed={`${key}-used`}>0%</span> used</b></p>
+          <div class="track" style={`width:${scale(m)}`} aria-hidden="true">
+            <i class="game" data-speed={`${key}-game`}></i><i class="runners" data-speed={`${key}-runners`}></i><i class="slopes" data-speed={`${key}-slopes`}></i>
+          </div>
+        </div>
+      );
+    })}
+    <p class="cap key"><span class="game">rest of the game</span> <span class="runners">runners</span> <span class="slopes">sine and cosine</span></p>
+    <p class="result" data-speed="result" aria-live="polite"></p>
+  </Fragment>
+  <div slot="controls">
+    <label class="slide"><span>Runners: <b data-speed="runners">{START}</b> (goal {GOAL})</span>
+      <input type="range" data-speed="slider" min="1" max={MAX} step="1" value={START} />
+    </label>
+    <div class="row">
+      <button type="button" data-speed="table" aria-pressed="false"><span>NES shortcut: <span data-speed="table-state">off</span></span></button>
+      <button type="button" class="main" data-speed="go" disabled>Lock it in</button>
+    </div>
+  </div>
+  <Fragment slot="info">
+    <table>
+      <caption>One frame on each machine</caption>
+      <tr><td></td>{machines.map((m) => <th scope="col">{m.name}</th>)}</tr>
+      <tr><th scope="row">Clock</th>{machines.map((m) => <td>{(m.clock / 1e6).toFixed(2)} MHz</td>)}</tr>
+      <tr><th scope="row">Ticks a frame</th>{machines.map((m) => <td>{n(ticksPerFrame(m))}</td>)}</tr>
+      <tr><th scope="row">One small multiply</th><td>about {NES.multiply} ticks</td><td>{GENESIS.multiply} at most</td></tr>
+    </table>
+    <p class="note">On a slope, a runner’s speed is split into across and up. That is two multiplications for each runner, every frame. The Genesis has an instruction for it. The NES has to shift and add, one bit at a time.</p>
+    <p class="note">The shortcut: work the answers out beforehand and keep them in a table. That is practical for a few slopes, not for Sonic’s {ANGLES} angles, so our NES hills become ramps in five fixed slopes and the loop goes.</p>
+    <p class="note">From the video: the clocks, the multiply costs, two multiplications a runner, and top speeds of {SONIC} pixels a frame for Sonic and {MARIO} for Mario.</p>
+    <p class="note">Our estimates, not the video’s: {n(GAME)} ticks for the rest of the game, {RUNNER} for the rest of each runner, {LOOKUP} to read a table, and two small multiplies on the NES for each big one. So the runner limits are ours too. Not counted: the NES also shows only eight sprites on a line, so a real crowd would flicker.</p>
+  </Fragment>
+</DemoFrame>
+
+<style>
+  .meter { margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .meter p { display: flex; justify-content: space-between; gap: 10px; font-size: 15px; }
+  .meter .over { color: var(--p-orange-light); }
+  /* the box is one frame; what does not fit sticks out of it */
+  .track { display: flex; height: 18px; margin-top: 3px; outline: 2px solid var(--p-cream); background: var(--p-ink); }
+  .track i { flex: none; height: 100%; }
+  .key { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 8px; font-size: 14px; }
+  .key span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: var(--c); }
+  .key .across { --c: var(--p-teal-400); }
+  .key .up { --c: var(--p-amber); }
+  .game { --c: var(--p-grey); }
+  .runners { --c: var(--p-teal-500); }
+  .slopes { --c: var(--p-orange-hover); }
+  .track i { background: var(--c); }
+  .slide { display: block; margin-top: 6px; }
+  .slide input { display: block; width: 100%; min-height: 44px; accent-color: var(--p-orange-hover); }
+  [aria-pressed='true'] { border-color: var(--p-teal-400); }
+</style>

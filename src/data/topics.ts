@@ -1,11 +1,10 @@
 /**
- * Hand-written topics. A full video without an entry here gets a Watch cabinet by itself (see src/lib/arcade.ts); add one
- * to polish it or make it playable, using the slug it already has in /videos.json. The arcade (the homepage) and topic pages are built from this list.
+ * Hand-written topics. A full video without an entry here gets a TV and a page by itself (see src/lib/arcade.ts); add one
+ * to polish it, using the slug it already has in /videos.json. The homepage and topic pages are built from this list.
  *
- * To make a video playable: give it an `experiment`. The newest experiment date becomes the
- * first cabinet, marked NEW, and the others move along by themselves. Never change a `slug`: video descriptions link to it.
+ * Playable demos are not listed here: a folder src/experiments/<slug>/ makes a topic playable (see README).
+ * Never change a `slug`: video descriptions link to it.
  */
-export type ExperimentId = 'smoke' | 'boss-order';
 export type IconId = 'flame' | 'ring' | 'map' | 'wheel' | 'dice' | 'target' | 'bolt' | 'swap' | 'pair' | 'chip' | 'stick' | 'star' | 'heart';
 
 export interface Topic {
@@ -20,8 +19,8 @@ export interface Topic {
   shorts: { id: string; title: string }[];
   /** Day the full video came out, YYYY-MM-DD. */
   videoDate: string;
-  /** Present only when there is something to play. `date` is the day the experiment is released. */
-  experiment?: { id: ExperimentId; date: string };
+  /** Present only when there is something to play. Filled in from src/experiments/<slug>/demo.ts. */
+  experiment?: { date: string };
   icon: IconId;
   colors: { body: string; trim: string };
   itchUrl?: string;
@@ -39,7 +38,6 @@ export const TOPICS: Topic[] = [
       { id: 'tJBRADTNIGk', title: 'Old game fire has a problem' },
     ],
     videoDate: '2026-12-17',
-    experiment: { id: 'smoke', date: '2026-12-22' },
     icon: 'flame',
     colors: { body: '#d45500', trim: '#fdf6e3' },
   },
@@ -55,7 +53,6 @@ export const TOPICS: Topic[] = [
       { id: 'FAaRY66rfJQ', title: 'Metal Man Is Weak to His Own Weapon. Why?' },
     ],
     videoDate: '2026-12-03',
-    experiment: { id: 'boss-order', date: '2026-12-21' },
     icon: 'ring',
     colors: { body: '#0d9488', trim: '#ff9a4d' },
   },

@@ -1,0 +1,40 @@
+---
+import type { Topic } from '../../data/topics';
+import { PAYOFFS } from '../../algo/retaliation';
+import DemoFrame from '../../components/DemoFrame.astro';
+import { MATCHES, ROUNDS } from './rules';
+import { H, W } from './draw';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const table = ['You share', 'You grab'].map((name, i) => ({ name, cells: PAYOFFS[i].map(([you, them]) => `${you} / ${them}`) }));
+---
+
+<DemoFrame topic={topic} how={`You pick: share or grab. Your teammate picks at the same time. ${MATCHES} teammates, ${ROUNDS} rounds each, in a random order: one always grabs, one plays tit-for-tat, one holds a grudge. You are not told which is which.`}>
+  <canvas slot="screen" data-loot="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="score"><span>Teammate <b data-loot="match">1</b> of {MATCHES}, round <b data-loot="round">0</b> of {ROUNDS}</span> <span>Your score <b data-loot="score">0</b></span></p>
+    <p class="result" data-loot="result" aria-live="polite">Pick your first move.</p>
+  </Fragment>
+  <div class="row" slot="controls">
+    <button type="button" data-move="share">Share <kbd>S</kbd></button>
+    <button type="button" data-move="grab">Grab <kbd>G</kbd></button>
+  </div>
+  <Fragment slot="info">
+    <table>
+      <caption>Points each round (yours / theirs)</caption>
+      <tr><td></td><th scope="col">They share</th><th scope="col">They grab</th></tr>
+      {table.map((r) => <tr><th scope="row">{r.name}</th>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
+    </table>
+    <table class="match">
+      <caption>This match</caption>
+      <thead><tr><th scope="col">Round</th><th scope="col">You</th><th scope="col">Them</th><th scope="col">Points</th></tr></thead>
+      <tbody data-loot="log"></tbody>
+    </table>
+    <p class="note">The points are the video's. In it, over {ROUNDS} rounds, tit-for-tat against a player who always grabs finishes with 4 points to 9, and two tit-for-tat players finish with 15 each. The grudge holder is ours, not the video's.</p>
+  </Fragment>
+</DemoFrame>
+
+<style>
+  .result { min-height: 5.2em; }
+  .match { margin-top: 14px; }
+</style>
