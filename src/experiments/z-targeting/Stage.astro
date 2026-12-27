@@ -1,0 +1,85 @@
+---
+import type { Topic } from '../../data/topics';
+import { SUBSCRIBE_URL } from '../../lib/links';
+import { watchUrl } from '../../lib/topics';
+import { H, W } from './draw';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const pad = [
+  { dir: 'up', label: 'Up', arrow: '\u2191' },
+  { dir: 'left', label: 'Left', arrow: '\u2190' },
+  { dir: 'down', label: 'Down', arrow: '\u2193' },
+  { dir: 'right', label: 'Right', arrow: '\u2192' },
+];
+---
+
+<div class="stage">
+  <div class="wrap">
+    <h1>{topic.title}</h1>
+    <p class="lead">{topic.invite} You control where your guy steps. The bots stand still.</p>
+    <div class="grid">
+      <canvas data-lock="screen" width={W} height={H} tabindex="0" aria-label="The floor seen from above. Arrow keys or W A S D move."></canvas>
+      <div>
+        <p class="mode" data-lock="mode">Lap 1: by hand</p>
+        <p class="readout"><span>Distance <b data-lock="distance">5.00 m</b></span> <span>Lap <b data-lock="progress">0%</b></span></p>
+        <p class="result" data-lock="result" aria-live="polite">Start walking, either way round.</p>
+        <p class="cap" data-lock="help">Arrows move you on the map. Hold two to go diagonally.</p>
+        <div class="pad" data-lock="pad">
+          {pad.map((b) => <button type="button" class={b.dir} data-dir={b.dir} aria-label={b.label}>{b.arrow}</button>)}
+        </div>
+        <div class="row">
+          <button type="button" class="main" data-lock="next" hidden>Lap 2: lock on <kbd>L</kbd></button>
+          <button type="button" data-lock="restart">Start over</button>
+        </div>
+        <div class="end" data-lock="end" hidden>
+          <p data-lock="verdict"></p>
+          <div class="row">
+            <button type="button" class="main" data-lock="again">Try again</button>
+            <a href={SUBSCRIBE_URL}>Subscribe</a>
+            <a href={watchUrl(topic.video.id)} data-lock="watch">Watch the breakdown</a>
+            <button type="button" data-lock="share">Copy my result &amp; comment on YouTube</button>
+          </div>
+          <label data-lock="byhand" hidden>Copy this, then paste it in a comment<textarea readonly rows="3"></textarea></label>
+        </div>
+      </div>
+    </div>
+    <p class="note">The video’s number: circle at 5 meters in straight quarter-meter steps and after one lap you have drifted out to almost 5.8. Its lock-on turns your stick into “around” and “toward” the target and pulls each sideways step back onto the circle. To pick a target it ignores anything outside a cone in front of you, then takes the closest, so the nearer bot off to your side is left alone.</p>
+    <p class="note">This is the video’s simple model of a lock-on, not the code of any game.</p>
+  </div>
+</div>
+
+<style>
+  .stage { background: #12131b; color: #fdf6e3; padding-block: clamp(28px, 5vw, 60px); }
+  h1 { color: #fdf6e3; max-width: 15em; }
+  .lead { max-width: 64ch; margin-top: 12px; color: #dcd2c0; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); margin-top: 26px; align-items: start; }
+  canvas { display: block; width: 100%; max-width: 560px; height: auto; image-rendering: pixelated; border: 1px solid #454857; border-radius: 6px; }
+  .mode { font-weight: 800; color: #2dd4bf; }
+  .readout { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .result { margin-top: 8px; font-size: 20px; font-weight: 800; line-height: 1.25; min-height: 2.5em; }
+  .cap, .note { color: #cfc7b8; }
+  .cap { min-height: 3.1em; }
+  .note { max-width: 72ch; margin-top: 16px; font-size: 15px; }
+  .pad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-areas: '. up .' 'left down right'; gap: 8px; justify-content: center; margin-top: 8px; }
+  .pad[hidden] { display: none; }
+  .pad button { height: 56px; font-size: 24px; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .up { grid-area: up; }
+  .left { grid-area: left; }
+  .down { grid-area: down; }
+  .right { grid-area: right; }
+  .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  .pad button, .row button, .row a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 6px; font-weight: 700; background: #20222d; border: 1px solid #454857; }
+  .row button, .row a { min-height: 48px; padding: 8px 16px; }
+  .row [hidden] { display: none; }
+  .pad button:hover, .row button:hover, .row a:hover { border-color: #ff9a4d; }
+  .pad button.held { background: #454857; }
+  .row .main { background: #b04600; border-color: transparent; }
+  kbd { font: 12px ui-monospace, monospace; padding: 1px 6px; border: 1px solid #ffd9b8; border-radius: 4px; }
+  @media (hover: none) { kbd { display: none; } }
+  .end { margin-top: 12px; padding: 14px; border: 2px solid #2dd4bf; border-radius: 6px; font-weight: 600; }
+  .end[hidden] { display: none; }
+  label { display: block; margin-top: 12px; font-size: 14px; }
+  label[hidden] { display: none; }
+  textarea { display: block; width: 100%; margin-top: 4px; padding: 8px; background: #0f1117; color: #fdf6e3; border: 1px solid #454857; border-radius: 6px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
