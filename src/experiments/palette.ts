@@ -40,6 +40,9 @@ export const P = {
   // see-through
   shade: 'rgba(15, 17, 23, 0.45)',
   tealVeil: 'rgba(45, 212, 191, 0.18)',
+  // YouTube's own red, for the Subscribe button only
+  ytRed: '#cc0000',
+  ytRedEdge: '#ee3333',
   // art: the skin of the company's guy (guy.ts)
   skin: '#c6895a',
 } as const;
