@@ -10,7 +10,7 @@ import { homedir, tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 
 const [page = '/', out = join(tmpdir(), 'mmai-shots'), js] = process.argv.slice(2);
-const SIZES = { desktop: [1440, 900], phone: [390, 844] };
+const SIZES = { desktop: [1440, 900], phone: [360, 780] };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
