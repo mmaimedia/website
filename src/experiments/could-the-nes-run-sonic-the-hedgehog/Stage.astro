@@ -1,0 +1,54 @@
+---
+import type { Topic } from '../../data/topics';
+import { cyclesPerFrame, GENESIS, MARIO, NES, SONIC } from '../../algo/frameBudget';
+import DemoFrame from '../../components/DemoFrame.astro';
+import { MAX, MIN, RUNS, STEP } from './rules';
+import { H, W } from './draw';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const machines = [NES, GENESIS];
+---
+
+<DemoFrame topic={topic} how={`You set the speed. Fixed: each machine paints at most one new column of level a frame, ${NES.column} pixels wide on the NES and ${GENESIS.column} on the Genesis. Find the NES's limit in ${RUNS} runs.`}>
+  <canvas slot="screen" data-speed="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="score"><span>Run <b data-speed="runs">0</b> of {RUNS}</span> <span>Best clean NES run <b data-speed="best">0</b> px a frame</span></p>
+    <p class="result" data-speed="result" aria-live="polite">Pick a speed, then run.</p>
+    <p class="cap">Column budget your last run needed:</p>
+    {machines.map((m, i) => (
+      <p class="meter"><span>{m.name}</span><span class="track"><span data-speed={`${i ? 'genesis' : 'nes'}-bar`}></span></span><b data-speed={`${i ? 'genesis' : 'nes'}-used`}>not run yet</b></p>
+    ))}
+  </Fragment>
+  <div slot="controls">
+    <label class="slide">Speed: <b><span data-speed="speed">{MARIO}</span> px a frame</b>
+      <input type="range" data-speed="slider" min={MIN} max={MAX} step={STEP} value={MARIO} />
+    </label>
+    <div class="row">
+      <button type="button" data-preset="mario">Mario’s {MARIO}</button>
+      <button type="button" data-preset="sonic">Sonic’s {SONIC}</button>
+      <button type="button" class="main" data-speed="run">Run</button>
+    </div>
+  </div>
+  <Fragment slot="info">
+    <table>
+      <caption>The two machines</caption>
+      <tr><td></td>{machines.map((m) => <th scope="col">{m.name}</th>)}</tr>
+      <tr><th scope="row">Processor cycles a frame</th>{machines.map((m) => <td>{cyclesPerFrame(m).toLocaleString('en-US')}</td>)}</tr>
+      <tr><th scope="row">Screen width</th>{machines.map((m) => <td>{m.width} px</td>)}</tr>
+      <tr><th scope="row">New column</th>{machines.map((m) => <td>{m.column} px</td>)}</tr>
+    </table>
+    <p class="note">From the video: Mario’s top speed is {MARIO} pixels a frame and Sonic’s is {SONIC}.</p>
+    <p class="note">Ours: the one-column-a-frame rule, the two-column head start and the scenery. It only tests painting the screen. Real games can copy more or less in a frame, and the processor’s other work, such as physics on slopes, is not counted here. The video covers those.</p>
+  </Fragment>
+</DemoFrame>
+
+<style>
+  .meter { display: flex; align-items: center; gap: 10px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+  .meter > span:first-child { width: 5em; }
+  .meter b { min-width: 6.5em; text-align: right; }
+  .track { flex: 1; height: 14px; border: 1px solid #4a4080; border-radius: 3px; background: #10101a; overflow: hidden; }
+  .track span { display: block; width: 0; height: 100%; background: #19b5a0; }
+  .track span.over { background: #e5484d; }
+  .slide { display: block; margin-top: 12px; }
+  .slide input { display: block; width: 100%; min-height: 44px; accent-color: #ef8f1c; }
+</style>
