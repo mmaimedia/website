@@ -9,10 +9,10 @@ const { topic } = Astro.props;
 const arrows = { left: '←', up: '↑', down: '↓', right: '→' };
 ---
 
-<DemoFrame topic={topic} how="Walk (tap a spot) and beat stages. You start part-way, with four turns gone. Nothing is random: watch the two bridges.">
+<DemoFrame topic={topic} how="Tap a spot to walk. Beat levels. Four turns are used. Watch the bridges.">
   <canvas slot="screen" data-map="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
-    <p class="score"><span>Turns <b data-map="turns">4</b> of {LIMIT}</span> <span>Stages beaten <b data-map="stages">4</b></span></p>
+    <p class="score"><span>Turns <b data-map="turns">4</b> of {LIMIT}</span> <span>Levels beaten <b data-map="stages">4</b></span></p>
     <p class="result" data-map="result" aria-live="polite"></p>
     <p class="cap" data-map="around"></p>
   </Fragment>
@@ -21,26 +21,26 @@ const arrows = { left: '←', up: '↑', down: '↓', right: '→' };
       {DIRS.map((d) => <button type="button" data-dir={d} aria-label={`Walk ${d}`}>{arrows[d]}</button>)}
     </div>
     <div class="row">
-      <button type="button" class="main" data-map="beat"><span data-map="beat-word">Beat the stage</span> <kbd>B</kbd></button>
+      <button type="button" class="main" data-map="beat"><span data-map="beat-word">Beat the level</span> <kbd>B</kbd></button>
       <button type="button" data-map="lose">Lose a life <kbd>L</kbd></button>
       <button type="button" data-map="fly"><span data-map="fly-word">No kite yet</span> <kbd>K</kbd></button>
     </div>
   </Fragment>
   <Fragment slot="info">
     <table>
-      <caption>What costs a turn</caption>
-      <tr><th scope="row">Beat a stage</th><td>1 turn</td></tr>
+      <caption>What uses a turn</caption>
+      <tr><th scope="row">Beat a level</th><td>1 turn</td></tr>
       <tr><th scope="row">Beat the robot</th><td>1 turn</td></tr>
       <tr><th scope="row">Lose a life</th><td>1 turn</td></tr>
-      <tr><th scope="row">Walk, or fly over a stage</th><td>free</td></tr>
+      <tr><th scope="row">Walk or fly</th><td>free</td></tr>
     </table>
     <details>
-      <summary>Show the hidden rule</summary>
-      <p>One bit starts at zero and flips every turn. On zero the bridge to the hut is down. On one it is up, and the bridge to the castle side is down instead. No clock is involved.</p>
+      <summary>Show the secret</summary>
+      <p>A hidden switch flips every turn. At the start the hut bridge is down. After each turn, the two bridges swap.</p>
     </details>
-    <p class="note">The rule is the video’s. On the map it solves, the best is {VIDEO.plain.stages} stages and {VIDEO.plain.turns} turns without items, or {VIDEO.skip.stages} and {VIDEO.skip.turns} with one item that skips a stage.</p>
-    <p class="note">The map is ours, not the one in the video. We drew it so that the same rule and the same kind of search, cheapest first, give those same numbers.</p>
-    <p class="note">Also ours: the start at stage 7 with four stages done, the {LIMIT}-turn limit, the kite, a robot that stands still, staying where you are when you lose a life, and stages you beat with one press.</p>
+    <p class="note">The secret is from the video. Its best: {VIDEO.plain.stages} levels in {VIDEO.plain.turns} turns, or {VIDEO.skip.stages} in {VIDEO.skip.turns} with a skip item.</p>
+    <p class="note">The map is ours. It gives the same best scores.</p>
+    <p class="note">Also ours: the start, the {LIMIT}-turn limit, the kite, the robot and one-press levels.</p>
   </Fragment>
 </DemoFrame>
 

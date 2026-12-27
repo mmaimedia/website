@@ -66,15 +66,15 @@ export const mount: Mount = (root) => {
       b.querySelector('.marks')!.textContent = turn ? [percent(o.p), turn.mine === i && 'you', turn.mate.pick === i && 'Player 2'].filter(Boolean).join(' · ') : '';
     });
     next.hidden = !turn;
-    next.textContent = turn && outcome(turn.next) ? 'See how it ended' : 'Next moment';
-    $('result').textContent = turn ? turn.words : 'Pick your job before Player 2 shows theirs.';
+    next.textContent = turn && outcome(turn.next) ? 'See the end' : 'Next moment';
+    $('result').textContent = turn ? turn.words : 'Pick your job.';
     if (!turn) return void ($('verdict').textContent = '');
     const { by } = turn.mate;
     const conf = m.confidence.toFixed(2);
     const cut = turn.cutoff.toFixed(2);
     $('verdict').textContent =
-      (by === 'kev' ? `Recorded answer: confidence ${conf}, at or above ${cut}, so Player 2 takes it.` : `Recorded answer: confidence ${conf}, below ${cut}. Plain rules decide instead.`) +
-      (m.late ? ' (In the session this answer arrived too late to be used.)' : '');
+      (by === 'kev' ? `Player 2 was ${conf} sure, at least ${cut}. It uses its pick.` : `Player 2 was ${conf} sure, under ${cut}. The rules pick.`) +
+      (m.late ? ' (In the video this pick came too late.)' : '');
   }
 
   function pick(mine: number) {
@@ -99,10 +99,10 @@ export const mount: Mount = (root) => {
     const out = result !== 'lose';
     end({
       outcome: result,
-      headline: result === 'win' ? 'Everybody made it home.' : out ? 'You both made it out, but not everybody.' : state.you < 1 ? 'You went down.' : 'Player 2 went down.',
+      headline: result === 'win' ? 'Everybody made it home.' : out ? 'You both made it, but not everybody.' : state.you < 1 ? 'You went down.' : 'Player 2 went down.',
       you: [`${state.saved} of ${NEIGHBOURS}`, `neighbours home, after ${state.step} of ${LEVEL.length} moments.`],
-      video: [`${SESSION.saved} of ${SESSION.of}`, 'neighbours saved by its two players in the recorded session.'],
-      note: `The rules are easy to read: neighbour first. The recorded answers sometimes go their own way. Move the cut-off and see who you would rather play with.`,
+      video: [`${SESSION.saved} of ${SESSION.of}`, 'neighbours saved in the video’s game.'],
+      note: `The rules always save the neighbour first. Player 2 does not. Move the slider and compare.`,
       share: summary(state),
     });
   }

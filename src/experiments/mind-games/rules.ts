@@ -51,11 +51,11 @@ export const jumpRate = (history: readonly Round[]) => (history.length ? history
 export const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 export const OUTCOMES: Record<`${Throw} ${Move}`, string> = {
-  'fireball jump': 'You jumped the fireball and landed your combo.',
-  'fireball stay': 'You blocked the fireball and were pushed back.',
-  'wait jump': 'It was waiting. You were knocked out of the air.',
-  'wait stay': 'It waited, you walked in and took ground.',
+  'fireball jump': 'You jumped the fire and hit it.',
+  'fireball stay': 'You blocked the fire. It pushed you back.',
+  'wait jump': 'It was waiting. It knocked you down.',
+  'wait stay': 'It waited. You got closer.',
 };
 
 export const summary = (history: readonly Round[]) =>
-  `I scored ${signed(score(history))} in ${history.length} rounds against a rival that learns, jumping ${Math.round(jumpRate(history) * 100)}% of the time. The video's mix: jump ${EQ.jump * 100}%, average ${EQ.value}.`;
+  `I scored ${signed(score(history))} in ${history.length} rounds against a rival that learns, jumping ${Math.round(jumpRate(history) * 100)}% of the time. The video's best mix: jump ${EQ.jump * 100}%, average ${EQ.value}.`;

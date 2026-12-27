@@ -85,13 +85,13 @@ export const mount: Mount = (root) => {
     result.textContent = won ? 'The twins came apart.' : 'Time is up.';
     end({
       outcome: how,
-      headline: won ? 'You broke the twins apart.' : 'Still twins.',
-      you: [percent(), won ? `different after ${seconds} seconds, from a nudge of 0.001.` : `different after ${seconds} seconds. You needed ${APART * 100}%.`],
-      video: ['1 millionth', 'off in one box’s speed, and the smoke still parted ways.'],
-      note: won ? 'Swirls make a tiny difference grow. That is why real smoke is so hard to predict.' : 'Sticky smoke without swirl stays calm, so the tiny difference dies out. Turn the swirl up and the stickiness down.',
+      headline: won ? 'You split the twins.' : 'Still twins.',
+      you: [percent(), won ? `different after ${seconds} seconds, from a push of 0.001.` : `different after ${seconds} seconds. You needed ${APART * 100}%.`],
+      video: ['1 millionth', 'change in one box, and the smokes still split.'],
+      note: won ? 'Swirls make tiny changes grow. So real smoke is hard to guess.' : 'Calm smoke hides tiny changes. Add swirls and lower thickness.',
       share: won
-        ? `I made two copies of the same smoke ${percent()} different in ${seconds} seconds. They started a nudge of 0.001 apart.`
-        : `My two copies of the same smoke were still ${percent()} different after ${seconds} seconds. They started a nudge of 0.001 apart.`,
+        ? `I made two twin smokes ${percent()} different in ${seconds} seconds. They started only 0.001 apart.`
+        : `My twin smokes were still ${percent()} different after ${seconds} seconds. They started only 0.001 apart.`,
     });
   }
 
@@ -152,8 +152,8 @@ export const mount: Mount = (root) => {
     const set = start ? CALM : FREE;
     visc.value = String(set.stickiness);
     swirl.value = String(set.swirl);
-    twinBtn.textContent = start ? 'Back to one smoke' : 'Twin challenge';
-    result.textContent = start ? 'Both start calm. Move the sliders: the tank follows slowly. Stirring alone keeps twins alike.' : 'Drag through the smoke.';
+    twinBtn.textContent = start ? 'One smoke' : 'Twin game';
+    result.textContent = start ? 'Move the sliders. Changes come slowly. Stirring alone will not do it.' : 'Drag through the smoke.';
     tank.classList.toggle('twin', start);
     free.reset();
     canvases[1].hidden = split.hidden = !start;
@@ -177,9 +177,9 @@ export const mount: Mount = (root) => {
     end({
       outcome: 'shown',
       headline: 'That was the smoke.',
-      you: [`${CAP_MS / 1000} s`, 'of live smoke, with your stirring and your sliders.'],
-      video: ['1 millionth', 'off in one box’s speed, and the smoke still parted ways.'],
-      note: 'Try again, then press Twin challenge to race two copies apart.',
+      you: [`${CAP_MS / 1000} s`, 'of smoke, stirred by you.'],
+      video: ['1 millionth', 'change in one box, and the smokes still split.'],
+      note: 'Try again. Then press Twin game.',
     });
   });
   const played = () => {

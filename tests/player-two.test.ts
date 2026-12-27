@@ -25,7 +25,7 @@ test('the places match the distances in the words', () => {
   const far = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   for (const m of MOMENTS)
     for (const o of m.options) {
-      const px = /(\d+) px( from you| from them)?/.exec(o.words);
+      const px = /(\d+) dots( from you| from them)?/.exec(o.words);
       if (!px || px[2] === ' from them') continue;
       assert.ok(Math.abs(far(px[2] ? m.p1 : m.p2, o.at) - Number(px[1])) < 2, o.words);
     }

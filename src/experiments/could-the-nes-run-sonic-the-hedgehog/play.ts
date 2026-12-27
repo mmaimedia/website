@@ -5,7 +5,7 @@ import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
 import { fits, fps, GOAL, most, outcome, percent, START, summary, verdict, type Choice } from './rules.ts';
 
-const HEADLINES = { win: 'Fast, yes. But not Sonic.', draw: 'Full speed, but not a full hill.', lose: 'The NES could not keep up.' };
+const HEADLINES = { win: 'Fast, yes. But not Sonic.', draw: 'Fast, but not enough runners.', lose: 'The NES was too slow.' };
 
 export const mount: Mount = (root) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-speed="${name}"]`)!;
@@ -48,12 +48,12 @@ export const mount: Mount = (root) => {
     const used = load(NES, choice.runners, choice.table);
     end({
       outcome: timed ? 'shown' : result,
-      headline: timed ? 'That was the frame budget.' : HEADLINES[result],
-      you: [`${choice.runners} ${choice.runners === 1 ? 'runner' : 'runners'}`, `at ${fps(used.wait)} frames a second on the NES, ${choice.table ? 'on ramps with no loop.' : 'on real curves.'}`],
-      video: [`${Math.round(multiplyRace())} to 1`, 'Roughly: multiplications the Genesis finishes while the NES does one.'],
+      headline: timed ? 'Time is up.' : HEADLINES[result],
+      you: [`${choice.runners} ${choice.runners === 1 ? 'runner' : 'runners'}`, `at ${fps(used.wait)} pictures a second on the NES, ${choice.table ? 'on ramps, no loop.' : 'on real curves.'}`],
+      video: [`${Math.round(multiplyRace())} to 1`, 'About: times sums the Genesis does while the NES does one.'],
       note: fits(choice)
-        ? `By our estimate the NES carries ${most(false)} runners on real curves and ${most(true)} on ramps. The Genesis had the curves, the loop and most of its frame left.`
-        : `It needed ${percent(used.share)}% of a frame. ${choice.table ? 'Try fewer runners.' : 'Try fewer runners, or the NES shortcut.'}`,
+        ? `We guess the NES can run ${most(false)} on curves, ${most(true)} on ramps. The Genesis had time to spare.`
+        : `It needed ${percent(used.share)}% of its time. ${choice.table ? 'Try fewer runners.' : 'Try fewer runners, or the shortcut.'}`,
       share: summary(choice),
     });
   }

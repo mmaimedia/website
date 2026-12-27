@@ -46,8 +46,8 @@ export const mount: Mount = (root) => {
     const now = place();
     $('box').textContent = String(turns.length);
     $('place').textContent = ordinal(now);
-    $('result').textContent = last ? told(last) : `From ${ordinal(start)}: ${percent(bigChance(start))} a powerful first item, ${percent(winChance(start))} chance to win.`;
-    $('rolls').textContent = turns.length ? `So far: ${turns.map((t) => NAMES[t.item]).join(', ')}.` : 'Choose any starting place.';
+    $('result').textContent = last ? told(last) : `From ${ordinal(start)}: ${percent(bigChance(start))} strong first item, ${percent(winChance(start))} to win.`;
+    $('rolls').textContent = turns.length ? `So far: ${turns.map((t) => NAMES[t.item]).join(', ')}.` : 'Pick any place.';
     $('from').textContent = ordinal(now);
     for (const row of root.querySelectorAll<HTMLElement>('[data-item]')) {
       row.querySelector('[data-cell="grade"]')!.textContent = row.dataset.grades![now - 1];
@@ -61,10 +61,10 @@ export const mount: Mount = (root) => {
     const result = outcome(now);
     end({
       outcome: result,
-      headline: result === 'win' ? `You won from ${ordinal(start)}.` : result === 'draw' ? `On the podium in ${ordinal(now)}.` : `You finished ${ordinal(now)}.`,
-      you: [ordinal(now), `from ${ordinal(start)}. ${bigRolls(turns)} of your ${BOXES} boxes held a powerful item.`],
-      video: ['8th', 'has the best odds of a powerful item. The further back, the better; it gives no numbers.'],
-      note: `By our weights a box holds a powerful item ${percent(bigChance(1))} of the time in 1st and ${percent(bigChance(8))} in 8th. So our race is won ${percent(winChance(1))} of the time from 1st and ${percent(winChance(8))} from 8th: the better items make up much of the gap, not all of it.`,
+      headline: result === 'win' ? `You won from ${ordinal(start)}.` : result === 'draw' ? `Top three: ${ordinal(now)}.` : `You finished ${ordinal(now)}.`,
+      you: [ordinal(now), `from ${ordinal(start)}. ${bigRolls(turns)} of ${BOXES} boxes had a strong item.`],
+      video: ['8th', 'has the best chance of a strong item. The video gives no numbers.'],
+      note: `Our numbers: strong item ${percent(bigChance(1))} in 1st, ${percent(bigChance(8))} in 8th. Win from 1st ${percent(winChance(1))}, from 8th ${percent(winChance(8))}.`,
       share: summary(start, turns),
     });
   }

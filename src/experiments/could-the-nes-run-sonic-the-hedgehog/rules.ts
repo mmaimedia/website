@@ -19,12 +19,12 @@ export const percent = (share: number) => Math.round(share * 100);
 
 export function verdict(c: Choice) {
   const nes = load(NES, c.runners, c.table);
-  if (nes.wait > 1) return c.table ? 'Too many, even with the table. The NES slows down.' : 'The NES can’t finish in time, so it slows down. The Genesis has room to spare.';
-  if (c.runners < GOAL) return c.table ? 'Ramps are cheap. There is room for more runners.' : 'Both are at full speed. Add more runners.';
-  return 'It fits, but the curves and the loop are gone.';
+  if (nes.wait > 1) return c.table ? 'Too many, even with the shortcut. The NES slows down.' : 'The NES slows down. The Genesis does not.';
+  if (c.runners < GOAL) return c.table ? 'Ramps are easy. Add more runners.' : 'Both are fast. Add more runners.';
+  return 'It works, but no curves or loop.';
 }
 
 export function summary(c: Choice) {
   const ground = c.table ? 'on ramps with no loop' : 'on real curves';
-  return `I put ${c.runners} runners on the NES ${ground}: ${percent(load(NES, c.runners, c.table).share)}% of its frame. The Genesis did the curves in ${percent(load(GENESIS, c.runners).share)}%.`;
+  return `I put ${c.runners} runners on the NES ${ground}: it used ${percent(load(NES, c.runners, c.table).share)}% of its time. The Genesis did curves with ${percent(load(GENESIS, c.runners).share)}%.`;
 }

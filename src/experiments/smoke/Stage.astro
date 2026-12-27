@@ -6,10 +6,10 @@ interface Props { topic: Topic }
 const { topic } = Astro.props;
 ---
 
-<DemoFrame topic={topic} how={`Twin challenge: two copies of the smoke, one nudged by 0.001. Make them ${APART * 100}% different within ${SECONDS} seconds.`}>
+<DemoFrame topic={topic} how={`Twin game: two smokes, one pushed a tiny bit. Make them ${APART * 100}% different in ${SECONDS} seconds.`}>
   <div class="tank" slot="screen" data-smoke="tank">
-    <canvas role="img" aria-label="Live smoke rising from a flame. Drag across it to stir."></canvas>
-    <canvas role="img" aria-label="The twin: the same smoke with a tiny nudge" hidden></canvas>
+    <canvas role="img" aria-label="Smoke rising from a flame. Drag to stir."></canvas>
+    <canvas role="img" aria-label="The twin smoke, pushed a tiny bit" hidden></canvas>
   </div>
   <Fragment slot="status">
     <p class="score" data-smoke="split" hidden><span>Different so far <b data-smoke="pct">0.0%</b></span> <span>Time left <b data-smoke="left">{SECONDS} s</b></span></p>
@@ -17,20 +17,20 @@ const { topic } = Astro.props;
   </Fragment>
   <Fragment slot="controls">
     <div class="row">
-      <button type="button" class="main" data-smoke="twin">Twin challenge</button>
+      <button type="button" class="main" data-smoke="twin">Twin game</button>
       <button type="button" data-smoke="stir">Stir</button>
       <button type="button" data-smoke="pause">Pause</button>
       <button type="button" data-smoke="again">Restart</button>
     </div>
     <div class="sliders">
-      <label>Stickiness<input data-smoke="visc" type="range" min="0" max="1" step="0.01" value={FREE.stickiness} /><small>High: a smooth candle thread</small></label>
-      <label>Swirl boost<input data-smoke="swirl" type="range" min="0" max="0.6" step="0.01" value={FREE.swirl} /><small>The trick games use to keep curls alive</small></label>
+      <label>Thickness<input data-smoke="visc" type="range" min="0" max="1" step="0.01" value={FREE.stickiness} /><small>High: smooth like a candle</small></label>
+      <label>Swirls<input data-smoke="swirl" type="range" min="0" max="0.6" step="0.01" value={FREE.swirl} /><small>A trick games use</small></label>
     </div>
   </Fragment>
   <Fragment slot="info">
-    <p class="note">The video’s example: start the same smoke again with one box’s speed off by a millionth. At first nothing shows. Then the two part ways.</p>
-    <p class="note">The solver is the video’s, on a grid small enough to run live in your browser, so its smoke is coarser. The nudge here is 0.001, so you do not have to wait as long. The challenge and its time limit are ours. So is this: in the challenge the tank follows the sliders slowly, up to {RAMP_SECONDS} seconds from calm to wild.</p>
-    <p class="note">“Different” is the share of the smoke that is not in the same place in both pictures.</p>
+    <p class="note">The video’s example: change one tiny box of smoke by one millionth. Soon the two look different.</p>
+    <p class="note">The smoke math is the video’s, on a smaller grid. Our push is bigger (0.001), so you wait less. The game and timer are ours. Sliders move slowly, up to {RAMP_SECONDS} seconds.</p>
+    <p class="note">“Different” means how much of the smoke is in another place.</p>
   </Fragment>
 </DemoFrame>
 

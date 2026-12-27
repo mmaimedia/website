@@ -9,7 +9,7 @@ const { topic } = Astro.props;
 const table = ['It throws a fireball', 'It waits'].map((name, i) => ({ name, cells: POINTS[i].map((p) => signed(-p)) }));
 ---
 
-<DemoFrame topic={topic} how="Jump or stay down. It throws a fireball, or waits to swat you. Both commit blind.">
+<DemoFrame topic={topic} how="Jump or stay down. It throws fire, or waits to hit you. Neither can see.">
   <canvas slot="screen" data-mind="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
     <p class="score"><span>Round <b data-mind="round">0</b> of {ROUNDS}</span> <span>Your score <b data-mind="score">0</b></span></p>
@@ -26,8 +26,8 @@ const table = ['It throws a fireball', 'It waits'].map((name, i) => ({ name, cel
       <tr><td></td><th scope="col">You jump</th><th scope="col">You stay</th></tr>
       {table.map((r) => <tr><th scope="row">{r.name}</th>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
     </table>
-    <p class="note">The points are the video’s simple model, not damage from a real game. In it, the mix nobody can exploit is to jump {EQ.jump * 100}% of the time at random while the other side throws {EQ.fireball * 100}% of the time, and both average {EQ.value}.</p>
-    <p class="note">The rival is ours, not the video’s: it starts near that mix, watches what you do after your last three moves, and picks the best answer to what it expects.</p>
+    <p class="note">The points come from the video’s simple game. Best mix: jump {EQ.jump * 100}% of the time, by surprise. Then you average {EQ.value}.</p>
+    <p class="note">The rival is ours. It learns from your last three moves.</p>
   </Fragment>
 </DemoFrame>
 

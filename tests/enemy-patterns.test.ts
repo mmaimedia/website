@@ -19,7 +19,7 @@ test('the rule calls every move; one repeated guess does not', () => {
     const s = scores(Array(ROUNDS).fill(m));
     assert.ok(s.blind < HALF && s.ruled < HALF, m);
   }
-  assert.match(summary(known), /3 of 3 enemy moves blind, and 3 of 3/);
+  assert.match(summary(known), /3 of 3 moves with no rule, and 3 of 3/);
 });
 
 test('over the full cycle each move comes up one time in four', () => {

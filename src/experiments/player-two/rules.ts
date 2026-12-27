@@ -31,25 +31,25 @@ export function play(s: State, mine: number, cutoff: number): Turn {
   let { you, mate: theirs, saved } = s;
   if (mine === mate.pick) {
     you--;
-    words.push('You both took the same job and collided: you lose a heart.');
+    words.push('Same job. You bumped and lost a heart.');
   }
   // A monster at the neighbour is stopped by shooting it or by getting them out.
   const together = has('rescue') && has('engage') && m.options.every((o, _, all) => o.kind === 'grab' || o.kind === 'cover' || o.at === all[0].at);
   if (has('rescue')) {
     if (did('rescue') || (together && did('engage'))) {
       saved++;
-      words.push('The neighbour gets home.');
+      words.push('The neighbour is safe.');
     } else words.push('The neighbour is left behind.');
   }
   if (has('engage') && !did('engage') && !together) {
     theirs--;
-    words.push('A monster reaches Player 2.');
+    words.push('A monster gets Player 2.');
   }
   if (has('cover') && !did('cover')) {
     you--;
     words.push('A monster hits you.');
   }
-  if (has('grab') && did('grab')) words.push('Item collected.');
+  if (has('grab') && did('grab')) words.push('You got the item.');
   return { next: { step: s.step + 1, you: Math.max(0, you), mate: Math.max(0, theirs), saved }, mate, words: words.join(' ') };
 }
 
@@ -62,5 +62,5 @@ export function outcome(s: State): 'win' | 'draw' | 'lose' | undefined {
 
 export const summary = (s: State) =>
   s.step >= LEVEL.length && outcome(s) !== 'lose'
-    ? `We both got out: ${s.saved} of ${NEIGHBOURS} neighbours home with player two. Can you read your teammate better?`
-    : `Player two and I lasted ${s.step} of ${LEVEL.length} moments. Can you read your teammate better?`;
+    ? `We both got out: ${s.saved} of ${NEIGHBOURS} neighbours home with Player 2. Can you do better?`
+    : `Player 2 and I lasted ${s.step} of ${LEVEL.length} moments. Can you do better?`;

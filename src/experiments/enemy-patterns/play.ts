@@ -52,10 +52,10 @@ export const mount: Mount = (root) => {
     const won = after === HALF;
     end({
       outcome: won ? 'win' : 'lose',
-      headline: won ? 'You called every move.' : 'The rule had them all.',
-      you: [`${after} of ${HALF}`, `with the rule, and ${blind} of ${HALF} blind.`],
-      video: ['Not random', `The seed and the rule give every move. A blind guess is right 1 time in ${MOVES.length} on average.`],
-      note: `${won ? '' : `To win, call all ${HALF} moves once you can see the rule. `}Seed ${SEED} gives the same moves every time.`,
+      headline: won ? 'You got every move.' : 'The rule knew.',
+      you: [`${after} of ${HALF}`, `with the rule, ${blind} of ${HALF} without.`],
+      video: ['Not random', `A rule picks every move. A wild guess is right 1 in ${MOVES.length} times.`],
+      note: `${won ? '' : `To win, get all ${HALF} with the rule. `}It moves the same every game.`,
       share: summary(guesses),
     });
   }

@@ -7,7 +7,7 @@ import { around, BEGIN, count, direction, LIMIT, name, neighbour, outcome, summa
 const STEP_MS = 260;
 const BRIDGE_MS = 450;
 const KEYS: Record<string, Dir> = { a: 'left', w: 'up', s: 'down', d: 'right', arrowleft: 'left', arrowup: 'up', arrowdown: 'down', arrowright: 'right' };
-const HELLO = 'Four turns are gone. You are at stage 7: get to the castle, top right.';
+const HELLO = 'Four turns are used. Get to the castle, top right.';
 
 export const mount: Mount = (root) => {
   const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`[data-map="${id}"]`)!;
@@ -46,7 +46,7 @@ export const mount: Mount = (root) => {
     $('stages').textContent = String(stages(state));
     $('result').textContent = words;
     $('around').textContent = around(state);
-    $('beat-word').textContent = state.at === 'robot' ? 'Beat the robot' : 'Beat the stage';
+    $('beat-word').textContent = state.at === 'robot' ? 'Beat the robot' : 'Beat the level';
     usable('beat', open);
     usable('lose', open);
     usable('fly', !!fly(state));
@@ -60,10 +60,10 @@ export const mount: Mount = (root) => {
     const met = won && state.turns === best.turns;
     end({
       outcome: result,
-      headline: !won ? (state.turns < LIMIT ? 'Nothing left to beat, and the bridge is up.' : 'Out of turns.') : met ? `${best.turns} turns, the same as the video.` : 'You made it to the castle.',
-      you: [count(state.turns, 'turn'), `and ${count(stages(state), 'stage')}${state.flown ? ', one skipped' : ''}${won ? '.' : '. No castle.'}`],
-      video: [count(best.turns, 'turn'), `and ${best.stages} stages${state.flown ? ', one skipped' : ', without items'}: the best on its map.`],
-      note: `The map was counting your turns, odd or even, and nothing else. One bridge is down on even, the other on odd. ${won && state.flown && met ? 'The skip made the count odd at the last bridge.' : won && met ? `There is a faster way: ${VIDEO.skip.turns} turns, with the kite from the hut.` : 'Walking is free, so get to the last bridge after an odd number of turns.'}`,
+      headline: !won ? (state.turns < LIMIT ? 'Stuck. The bridge is up.' : 'Out of turns.') : met ? `${best.turns} turns, as good as the video.` : 'You made it to the castle.',
+      you: [count(state.turns, 'turn'), `and ${count(stages(state), 'level')}${state.flown ? ', one skipped' : ''}${won ? '.' : '. No castle.'}`],
+      video: [count(best.turns, 'turn'), `and ${best.stages} levels${state.flown ? ', one skipped' : ', no items'}: its best.`],
+      note: `The map only counts your turns: odd or even. That moves the bridges. ${won && state.flown && met ? 'Your skip changed the count.' : won && met ? `Faster: ${VIDEO.skip.turns} turns with the kite from the hut.` : 'Walking is free. Reach the last bridge on an odd turn count.'}`,
       share: summary(state),
     });
   }
@@ -80,18 +80,18 @@ export const mount: Mount = (root) => {
       const [a, b] = [spots[i], spots[i + 1]];
       paint(ctx, { ...rest(before), x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, pose: Math.floor(t * steps.length * 4) % 2 ? 'walk' : 'stand' });
     });
-    show(got ? 'You found a kite. It can carry you over one stage.' : isOpen(state, state.at) ? `You are at ${name(state.at)}. Beat it to get past.` : `You walked to ${name(state.at)}.`);
+    show(got ? 'You found a kite. It flies you over one level.' : isOpen(state, state.at) ? `You are at ${name(state.at)}. Beat it to get past.` : `You walked to ${name(state.at)}.`);
   }
   function go(to: SpotId | undefined) {
     if (over) return;
     if (!to) return show('No path that way.');
     const next = walk(state, to);
     if (typeof next !== 'string') return stroll([next]);
-    show(next === 'bridge' ? 'That bridge is up. Something has to change first.' : `${name(state.at)[0].toUpperCase()}${name(state.at).slice(1)} is in the way. Beat it, or go back ${direction(state.at, state.from)}.`);
+    show(next === 'bridge' ? 'That bridge is up. Use a turn to change it.' : `${name(state.at)[0].toUpperCase()}${name(state.at).slice(1)} is in the way. Beat it, or go back ${direction(state.at, state.from)}.`);
   }
   function act(next: State | undefined, words: string) {
     if (over) return;
-    if (!next) return show(isOpen(state, state.at) ? 'You have no kite for that.' : 'Nothing to beat here. Walk on.');
+    if (!next) return show(isOpen(state, state.at) ? 'You have no kite.' : 'Nothing to beat here. Walk on.');
     const [was, now] = [bit(state), bit(next)];
     state = next;
     const settled = rest(state);
@@ -99,9 +99,9 @@ export const mount: Mount = (root) => {
     else animate(BRIDGE_MS, (t) => paint(ctx, { ...settled, pose: 'parry', bridges: now ? [1 - t, t] : [t, 1 - t] }));
     show(words);
   }
-  const beatIt = () => act(beat(state), `You beat ${name(state.at)}. Both bridges moved.`);
-  const loseIt = () => act(lose(state), `You lost a life at ${name(state.at)}. Both bridges moved.`);
-  const flyIt = () => act(fly(state), `You flew over ${name(state.at)}. No turn, and the bridges stayed put.`);
+  const beatIt = () => act(beat(state), `You beat ${name(state.at)}. The bridges swapped.`);
+  const loseIt = () => act(lose(state), `You lost a life at ${name(state.at)}. The bridges swapped.`);
+  const flyIt = () => act(fly(state), `You flew over ${name(state.at)}. No turn used. Bridges stay.`);
 
   function again() {
     state = BEGIN;
@@ -126,7 +126,7 @@ export const mount: Mount = (root) => {
     const steps = route(state, to);
     if (steps) stroll(steps);
     else if (typeof walk(state, to) === 'string' && walk(state, to) !== 'none') go(to);
-    else show(`You cannot walk to ${name(to)} from here yet.`);
+    else show(`You can’t get to ${name(to)} yet.`);
   }, on);
   const end = ending(root, again, stop.signal);
   document.addEventListener('keydown', (e) => {

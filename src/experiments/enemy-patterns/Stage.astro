@@ -8,10 +8,10 @@ interface Props { topic: Topic }
 const { topic } = Astro.props;
 ---
 
-<DemoFrame topic={topic} how="You only guess. The enemy follows a fixed seed and rule, whatever you say.">
+<DemoFrame topic={topic} how="Guess its move. It follows a secret rule, not you.">
   <canvas slot="screen" data-enemy="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
-    <p class="score"><span>Move <b data-enemy="round">0</b> of {ROUNDS}</span> <span>Blind <b data-enemy="blind">0 of 0</b></span> <span>With the rule <b data-enemy="after">not yet</b></span></p>
+    <p class="score"><span>Move <b data-enemy="round">0</b> of {ROUNDS}</span> <span>No rule <b data-enemy="blind">0 of 0</b></span> <span>With rule <b data-enemy="after">not yet</b></span></p>
     <p class="result" data-enemy="result" aria-live="polite">What will it do first?</p>
     <p class="working" data-enemy="working" aria-live="polite"></p>
   </Fragment>
@@ -25,9 +25,9 @@ const { topic } = Astro.props;
     </div>
   </Fragment>
   <Fragment slot="info">
-    <p class="note">The number from the video: seed {SEED} and this rule roll {toyDie(SEED, 5).join(', ')} on a twenty-sided die, the same every time. The rule passes through {toyPeriod(SEED)} numbers before it repeats.</p>
-    <p class="note">The rule and the die are the video’s toy example. The enemy and which roll means which move are ours. After {HALF} guesses you see the rule. The roll is 1 + the number ÷ 5, rounded down, so each move takes 25 numbers.</p>
-    <p class="note">The boss in the video works differently: it reads a counter that goes up every frame, so when you reach it decides what it does. That is not modelled here.</p>
+    <p class="note">From the video: start at {SEED} and this rule rolls {toyDie(SEED, 5).join(', ')} on a 20-sided die, every time. It repeats after {toyPeriod(SEED)} numbers.</p>
+    <p class="note">The enemy and its moves are ours. You see the rule after {HALF} guesses. Roll = 1 + number ÷ 5, rounded down.</p>
+    <p class="note">The video’s boss works another way: it reads a timer. We don’t copy that.</p>
   </Fragment>
 </DemoFrame>
 

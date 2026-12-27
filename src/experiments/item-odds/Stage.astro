@@ -13,7 +13,7 @@ const does = (i: (typeof ITEMS)[number]) => {
 };
 ---
 
-<DemoFrame topic={topic} how="Pick where to start, then open the boxes. Items are luck, weighted by your place.">
+<DemoFrame topic={topic} how="Pick a start place. Open boxes. The further back, the better your luck.">
   <canvas slot="screen" data-odds="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
     <p class="score"><span>Box <b data-odds="box">0</b> of {BOXES}</span> <span>Your place <b data-odds="place"></b></span></p>
@@ -22,7 +22,7 @@ const does = (i: (typeof ITEMS)[number]) => {
   </Fragment>
   <Fragment slot="controls">
     <fieldset>
-      <legend>Start in <small>(% = chance of a powerful first item)</small></legend>
+      <legend>Start in <small>(% = chance of a strong item)</small></legend>
       {places.map((p) => <button type="button" data-start={p} aria-pressed="false">{ordinal(p)}<small>{percent(bigChance(p))}</small></button>)}
     </fieldset>
     <div class="row">
@@ -32,16 +32,16 @@ const does = (i: (typeof ITEMS)[number]) => {
   <Fragment slot="info">
     <table>
       <caption>Odds in <span data-odds="from"></span> place</caption>
-      <tr><th scope="col">Item</th><th scope="col">Letter</th><th scope="col">Chance</th><th scope="col">In our race</th></tr>
+      <tr><th scope="col">Item</th><th scope="col">Grade</th><th scope="col">Chance</th><th scope="col">In our race</th></tr>
       {ITEMS.map((i) => (
         <tr data-item={i} data-chances={places.map((p) => Math.round(chance(i, p) * 100)).join()} data-grades={CHART[i]}>
           <th scope="row">{NAMES[i]}</th><td data-cell="grade"></td><td data-cell="chance"></td><td>{does(i)}</td>
         </tr>
       ))}
     </table>
-    <p class="note">The video gives no numbers. It says the further back you are, the better your odds of its three powerful items, here the Shrink ray, Overdrive and Leader hunter.</p>
-    <p class="note">The letters are from the 1997 official players’ guide, as reported by Super Mario Wiki, which the video cites: A is often, D is never. We keep the best letter where the guide splits an item into kinds, and leave out its two trick items. The percentages are ours: A counts {WEIGHT.A}, B {WEIGHT.B}, C {WEIGHT.C}, D {WEIGHT.D}.</p>
-    <p class="note">The names, the pictures and the race are ours too. After each box two rivals try to get past you, each with a {PASS_FRONT * 100}% chance while you are in the top three and {PASS_BACK * 100}% further back, because the front is a target.</p>
+    <p class="note">The video says: the further back you are, the better your chance of strong items. It gives no numbers.</p>
+    <p class="note">Grades come from a 1997 game guide: A is often, D is never. The % numbers are ours (A = {WEIGHT.A}, B = {WEIGHT.B}, C = {WEIGHT.C}, D = {WEIGHT.D}).</p>
+    <p class="note">Names, pictures and race are ours. Two rivals try to pass you: {PASS_FRONT * 100}% each in the top three, {PASS_BACK * 100}% further back.</p>
   </Fragment>
 </DemoFrame>
 

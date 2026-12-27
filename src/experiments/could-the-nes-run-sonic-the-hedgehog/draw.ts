@@ -103,7 +103,7 @@ function strip(ctx: CanvasRenderingContext2D, name: string, wait: number, choice
   ctx.fillText(name.toUpperCase(), 4, top + 11);
   ctx.fillStyle = wait > 1 ? P.orangeLight : P.cream;
   ctx.textAlign = 'right';
-  ctx.fillText(`${fps(wait)} FRAMES A SECOND`, W - 4, top + 11);
+  ctx.fillText(`${fps(wait)} PICTURES A SECOND`, W - 4, top + 11);
   ctx.textAlign = 'left';
 }
 

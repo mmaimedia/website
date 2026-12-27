@@ -77,4 +77,4 @@ export const told = (t: Turn) =>
   `${NAMES[t.item]}. ${t.to === t.from ? `You stay ${ordinal(t.to)}` : `${ordinal(t.from)} to ${ordinal(t.to)}`}${t.passed ? `, with ${t.passed === 1 ? 'a rival' : 'two rivals'} getting past` : ''}.`;
 
 export const summary = (start: number, turns: readonly Turn[]) =>
-  `I started ${ordinal(start)} and finished ${ordinal(turns.at(-1)?.to ?? start)} with ${bigRolls(turns)} powerful items from ${turns.length} boxes. The video: the further back you are, the better your odds.`;
+  `I started ${ordinal(start)} and finished ${ordinal(turns.at(-1)?.to ?? start)} with ${bigRolls(turns)} strong items in ${turns.length} boxes. The video: further back, better items.`;

@@ -43,6 +43,7 @@ The video pipeline reads it.
 ## Add a demo
 
 Everything is one new folder. No list to edit; a test checks the folder is complete.
+Write every word a player sees plainly, for a child, in as few words as possible.
 
 1. Make `src/experiments/<slug>/`, named exactly like the video's `slug` in `/videos.json`. No entry in `topics.ts` is needed.
 2. Put these four files in it (`src/experiments/boss-order/` is a small example, types are in `src/experiments/types.ts`):

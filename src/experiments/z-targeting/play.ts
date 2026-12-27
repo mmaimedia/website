@@ -32,22 +32,22 @@ export const mount: Mount = (root) => {
   function words() {
     $('mode').textContent = lap.locked ? 'Lap 2: locked on' : 'Lap 1: by hand';
     $('help').textContent = lap.locked
-      ? 'Left and right now go around the bot, up and down go toward and away from it.'
+      ? 'Left and right go around. Up and down go closer or away.'
       : 'Arrows move you on the map. Hold two to go diagonally.';
     const over = done(lap);
     $('pad').hidden = over;
     $('next').hidden = !(over && !lap.locked);
-    if (!over) $('result').textContent = lap.locked ? 'Locked on to the marked bot. Hold left or right.' : 'Start walking, either way round.';
-    else if (!lap.locked) $('result').textContent = `Lap done. You strayed up to ${meters(lap.off)}: ${lap.off <= TIDY ? 'tidy.' : `too sloppy to win (over ${meters(TIDY)}).`}`;
+    if (!over) $('result').textContent = lap.locked ? 'Locked on. Hold left or right.' : 'Walk left or right around it.';
+    else if (!lap.locked) $('result').textContent = `Lap done. You were off by up to ${meters(lap.off)}: ${lap.off <= TIDY ? 'neat.' : `too far (over ${meters(TIDY)}).`}`;
     else {
-      $('result').textContent = `Locked on, you strayed ${meters(lap.off)}.`;
+      $('result').textContent = `Locked on, you were off by ${meters(lap.off)}.`;
       const result = outcome(hand!, lap);
       end({
         outcome: result,
-        headline: result === 'win' ? 'Two tidy laps.' : hand!.off > TIDY ? 'Your first lap was too sloppy.' : 'You left the circle while locked on.',
-        you: [meters(lap.off), `off the line locked on, and ${meters(hand!.off)} by hand.`],
-        video: ['Almost 5.8\u00a0m', 'away after one lap of straight steps from 5 m, with no correction.'],
-        note: `To win, both laps had to stay within ${meters(TIDY)} of the line (our rule). The dashed path is the video’s lap: it ends ${meters(straight.end)} away.`,
+        headline: result === 'win' ? 'Two neat laps.' : hand!.off > TIDY ? 'Lap one was too wobbly.' : 'You left the circle.',
+        you: [meters(lap.off), `off locked on, ${meters(hand!.off)} by hand.`],
+        video: ['Almost 5.8\u00a0m', 'out after one lap of straight steps from 5 m.'],
+        note: `To win, stay within ${meters(TIDY)} in both laps (our rule). The dashed line is the video’s lap: it ends ${meters(straight.end)} off.`,
         share: summary(hand!, lap),
       });
     }

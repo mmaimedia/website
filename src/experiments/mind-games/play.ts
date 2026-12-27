@@ -39,14 +39,14 @@ export const mount: Mount = (root) => {
     $('round').textContent = String(history.length);
     $('score').textContent = signed(score(history));
     $('result').textContent = last ? `${OUTCOMES[`${last.rival} ${last.you}`]} ${signed(last.points)}` : 'Pick your first move.';
-    $('guess').textContent = last ? `Before you chose, it put your chance of jumping at ${Math.round(last.guess * 100)}%.` : 'It has not seen you move yet.';
+    $('guess').textContent = last ? `It guessed you would jump: ${Math.round(last.guess * 100)}%.` : 'It has not seen you move yet.';
     if (!done) return;
     const total = score(history);
     end({
       outcome: total > 0 ? 'win' : total < 0 ? 'lose' : 'draw',
-      headline: total > 0 ? 'You out-read it.' : total < 0 ? 'It read you.' : 'Dead even.',
+      headline: total > 0 ? 'You fooled it.' : total < 0 ? 'It guessed you.' : 'A tie.',
       you: [signed(total), `points. You jumped ${Math.round(jumpRate(history) * 100)}% of the time.`],
-      video: [String(EQ.value), `points on average, for jumping ${EQ.jump * 100}% of the time, at random.`],
+      video: [String(EQ.value), `points on average if you jump ${EQ.jump * 100}% of the time, by surprise.`],
       share: summary(history),
     });
   }

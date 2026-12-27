@@ -50,7 +50,7 @@ export const mount: Mount = (root) => {
     $('round').textContent = String(match.length);
     $('score').textContent = String(score(history));
     let text = last ? `${OUTCOMES[`${last.you} ${last.them}`]} You get ${last.yourPoints}, they get ${last.theirPoints}.` : 'Pick your first move.';
-    if (over) text += ` Teammate ${number} was ${last!.mate.name.replace(/^The/, 'the')}: it ${last!.mate.rule}. This match: you ${score(match)}, them ${theirScore(match)}.`;
+    if (over) text += ` Teammate ${number} was ${last!.mate.name.replace(/^The/, 'the')}: it ${last!.mate.rule}. Score: you ${score(match)}, them ${theirScore(match)}.`;
     if (over && !done) text += ' A new teammate steps up.';
     $('result').textContent = text;
     $('log').replaceChildren(
@@ -64,10 +64,10 @@ export const mount: Mount = (root) => {
     const total = score(history);
     end({
       outcome: total > TIT_FOR_TAT_SCORE ? 'win' : total < TIT_FOR_TAT_SCORE ? 'lose' : 'draw',
-      headline: total >= BEST_SCORE ? 'The most possible.' : total > TIT_FOR_TAT_SCORE ? 'You beat tit-for-tat.' : total === TIT_FOR_TAT_SCORE ? 'You matched tit-for-tat.' : 'Tit-for-tat does better.',
-      you: [String(total), `points. The most anyone can get is ${BEST_SCORE}.`],
-      video: [String(TIT_FOR_TAT_SCORE), 'points, for the video’s tit-for-tat in your seat.'],
-      note: 'Only the last round of a match has no later to answer for. The video’s point: when players meet again, a grab can be paid back.',
+      headline: total >= BEST_SCORE ? 'The best you can do.' : total > TIT_FOR_TAT_SCORE ? 'You beat the copier.' : total === TIT_FOR_TAT_SCORE ? 'You tied the copier.' : 'The copier does better.',
+      you: [String(total), `points. The most possible is ${BEST_SCORE}.`],
+      video: [String(TIT_FOR_TAT_SCORE), 'points: what the video’s copier gets in your place.'],
+      note: 'The video says: if you meet again, a grab can be paid back.',
       share: summary(history),
     });
   }

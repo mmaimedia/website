@@ -36,7 +36,7 @@ test('the goal needs the shortcut, and even that has a limit', () => {
   assert.equal(outcome({ runners: GOAL, table: false }), 'lose');
   assert.equal(outcome({ runners: MAX, table: true }), 'lose');
   assert.match(verdict({ runners: GOAL, table: false }), /slows down/);
-  assert.match(summary({ runners: GOAL, table: true }), /20 runners on the NES on ramps with no loop: 97%.*in 24%/);
+  assert.match(summary({ runners: GOAL, table: true }), /20 runners on the NES on ramps with no loop: it used 97%.*with 24%/);
 });
 
 test('the ramps use five slopes; the curves and loop use many', () => {

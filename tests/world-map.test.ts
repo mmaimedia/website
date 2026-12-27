@@ -125,8 +125,8 @@ test("from our short start both of the video's bests are still open, and beating
 });
 
 test('the words match the state', () => {
-  assert.match(around(follow(SHORT)), /right to stage 9 \(bridge up\)/);
+  assert.match(around(follow(SHORT)), /right to level 9 \(bridge up\)/);
   const s = follow(`${SHORT} robot beat s8 s9 beat s10 beat castle`);
   assert.equal(s.turns, LIMIT);
-  assert.ok(summary(s).startsWith('I reached the castle in 9 turns and 8 stages.'));
+  assert.ok(summary(s).startsWith('I reached the castle in 9 turns and 8 levels.'));
 });

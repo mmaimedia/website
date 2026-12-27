@@ -38,3 +38,13 @@ test('only the title and goal line are above the game, so phones show it at once
   assert.match(frame, /\.demo-brand \{ display: none; \}/);
   assert.ok(frame.indexOf('class="demo-how"') > frame.indexOf('class="demo-info"'), 'how is beside or below the game');
 });
+
+// plain words: jargon a child would not know never comes back into what a player reads
+test('demo pages use plain words', () => {
+  const root = new URL('../src/experiments/', import.meta.url);
+  for (const dir of readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()))
+    for (const file of ['demo.ts', 'Stage.astro']) {
+      const text = readFileSync(new URL(`${dir.name}/${file}`, root), 'utf8').split('<style')[0];
+      assert.doesNotMatch(text, /nobody can exploit|multiplication|probabilit|confidence cut-off|in your browser|fluid simulation/i, `${dir.name}/${file}`);
+    }
+});

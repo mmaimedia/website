@@ -69,4 +69,4 @@ export const outcome = (hand: Lap, locked: Lap) => (hand.off <= TIDY && locked.o
 export const meters = (n: number) => `${n.toFixed(2)} m`;
 
 export const summary = (hand: Lap, locked: Lap) =>
-  `I circled it by hand and strayed ${meters(hand.off)} from the 5 m line. Locked on: ${meters(locked.off)}. In the video's model, straight steps with no correction drift out to ${drift().end.toFixed(1)} m in one lap.`;
+  `I circled by hand and was ${meters(hand.off)} off. Locked on: ${meters(locked.off)}. In the video, straight steps drift out to ${drift().end.toFixed(1)} m.`;

@@ -13,7 +13,7 @@ export interface Ending {
 }
 
 const TAGS = { win: 'YOU WIN', draw: 'DRAW', lose: 'GAME OVER', shown: 'DEMO RUN' };
-const SHARE = 'Copy my result & comment on YouTube';
+const SHARE = 'Copy my score for YouTube';
 
 /**
  * The end screen in DemoFrame.astro. Returns the function that shows it in place of the game.
@@ -45,7 +45,7 @@ export function ending(root: HTMLElement, again: () => void, signal: AbortSignal
       area.value = text;
       area.select();
     };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => (share.textContent = 'Copied: now paste it'), fallback);
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => (share.textContent = 'Copied. Now paste it'), fallback);
     else fallback();
     window.open($<HTMLAnchorElement>('watch').href, '_blank', 'noopener');
   }, on);

@@ -10,7 +10,7 @@ export interface Mate {
 /** The video's two players. */
 export const MATES: readonly Mate[] = [
   { name: 'The grabber', rule: 'grabs every round', strategy: alwaysGrab },
-  { name: 'Tit-for-tat', rule: 'shares first, then copies your last move', strategy: titForTat },
+  { name: 'The copier', rule: 'shares first, then copies you', strategy: titForTat },
 ];
 export const MATCHES = MATES.length;
 export const TOTAL_ROUNDS = MATCHES * ROUNDS;
@@ -72,10 +72,10 @@ export const BEST_SCORE = MATES.reduce((sum, mate) => {
 export const WORDS = ['share', 'grab'] as const;
 export const OUTCOMES: Record<`${Move} ${Move}`, string> = {
   '0 0': 'You both shared.',
-  '0 1': 'You shared and they grabbed it all.',
-  '1 0': 'You grabbed while they shared.',
+  '0 1': 'You shared. They grabbed it all.',
+  '1 0': 'You grabbed. They shared.',
   '1 1': 'You both grabbed.',
 };
 
 export const summary = (history: readonly Round[]) =>
-  `I scored ${score(history)} of a possible ${BEST_SCORE} splitting loot with two mystery teammates. Tit-for-tat in my seat scores ${TIT_FOR_TAT_SCORE}.`;
+  `I scored ${score(history)} of a possible ${BEST_SCORE} sharing loot with two secret teammates. A copier in my place gets ${TIT_FOR_TAT_SCORE}.`;

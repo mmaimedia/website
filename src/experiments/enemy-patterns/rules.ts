@@ -37,5 +37,5 @@ export function scores(guesses: readonly Move[]) {
 
 export const summary = (guesses: readonly Move[]) => {
   const { blind, ruled } = scores(guesses);
-  return `I called ${blind} of ${HALF} enemy moves blind, and ${ruled} of ${HALF} once I saw the rule. Seed ${SEED}, same moves every time.`;
+  return `I got ${blind} of ${HALF} moves with no rule, and ${ruled} of ${HALF} with it. The enemy moves the same every game.`;
 };
