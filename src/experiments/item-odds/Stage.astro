@@ -1,0 +1,57 @@
+---
+import type { Topic } from '../../data/topics';
+import { CHART, chance, ITEMS, NAMES, PLACES, WEIGHT } from '../../algo/itemOdds';
+import DemoFrame from '../../components/DemoFrame.astro';
+import { BOXES, EFFECT, ordinal, PASS_BACK, PASS_FRONT } from './rules';
+import { H, W } from './draw';
+interface Props { topic: Topic }
+const { topic } = Astro.props;
+const places = Array.from({ length: PLACES }, (_, i) => i + 1);
+const does = (i: (typeof ITEMS)[number]) => {
+  const { gain, guard } = EFFECT[i];
+  return [gain ? `up ${gain}` : '', guard ? 'nobody passes' : ''].filter(Boolean).join(', ');
+};
+---
+
+<DemoFrame topic={topic} how="You pick where to start, then open the boxes. The item you get is luck, weighted by your place when you open it.">
+  <canvas slot="screen" data-odds="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="score"><span>Box <b data-odds="box">0</b> of {BOXES}</span> <span>Your place <b data-odds="place"></b></span></p>
+    <p class="result" data-odds="result" aria-live="polite"></p>
+    <p class="cap" data-odds="rolls"></p>
+  </Fragment>
+  <Fragment slot="controls">
+    <fieldset>
+      <legend>Start in</legend>
+      {places.map((p) => <button type="button" data-start={p} aria-pressed="false">{ordinal(p)}</button>)}
+    </fieldset>
+    <div class="row">
+      <button type="button" class="main" data-odds="roll">Open a box <kbd>Space</kbd></button>
+    </div>
+  </Fragment>
+  <Fragment slot="info">
+    <table>
+      <caption>Odds in <span data-odds="from"></span> place</caption>
+      <tr><th scope="col">Item</th><th scope="col">Letter</th><th scope="col">Chance</th><th scope="col">In our race</th></tr>
+      {ITEMS.map((i) => (
+        <tr data-item={i} data-chances={places.map((p) => Math.round(chance(i, p) * 100)).join()} data-grades={CHART[i]}>
+          <th scope="row">{NAMES[i]}</th><td data-cell="grade"></td><td data-cell="chance"></td><td>{does(i)}</td>
+        </tr>
+      ))}
+    </table>
+    <p class="note">The video gives no numbers. It says the further back you are, the better your odds of its three powerful items, here the Shrink ray, Overdrive and Leader hunter.</p>
+    <p class="note">The letters are from the 1997 official players’ guide, as reported by Super Mario Wiki, which the video cites: A is often, D is never. We keep the best letter where the guide splits an item into kinds, and leave out its two trick items. The percentages are ours: A counts {WEIGHT.A}, B {WEIGHT.B}, C {WEIGHT.C}, D {WEIGHT.D}.</p>
+    <p class="note">The names, the pictures and the race are ours too. After each box two rivals try to get past you, each with a {PASS_FRONT * 100}% chance while you are in the top three and {PASS_BACK * 100}% further back, because the front is a target.</p>
+  </Fragment>
+</DemoFrame>
+
+<style>
+  fieldset { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+  legend { font-weight: 700; margin-bottom: 4px; }
+  fieldset button { padding-inline: 0; }
+  fieldset button[aria-pressed='true'] { border-color: #ef8f1c; background: #ef8f1c; color: #1a1433; }
+  fieldset button:disabled { opacity: 0.45; }
+  fieldset button[aria-pressed='true']:disabled { opacity: 1; }
+  .cap { min-height: 3.1em; }
+  @media (max-width: 500px) { fieldset { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>
