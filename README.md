@@ -10,6 +10,7 @@ YouTube uploads show up on the Videos page.
 |---|---|
 | `src/data/topics.ts` | One entry per hand-written full video: words, icon, colours, Shorts. |
 | `src/experiments/<slug>/` | One playable demo per folder, named after its topic. Registers itself (see "Add a demo"). |
+| `src/components/DemoFrame.astro`, `src/experiments/end.ts` | The one layout and the one win/loss end screen every demo uses. |
 | `src/lib/topics.ts` | The two lanes and their order. |
 | `src/algo/` | The math, copied from the video projects. `fluid.ts` is copied as is; keep it that way. |
 | `src/components/arcade/` | The homepage lanes: `Room` and `Cabinet` (PLAY), `Den` and `Tv` (WATCH), `Lane` (what both share), pixel art. |
@@ -47,8 +48,13 @@ Everything is one new folder. No list to edit; a test checks the folder is compl
 2. Put these four files in it (`src/experiments/boss-order/` is a small example, types are in `src/experiments/types.ts`):
    - `demo.ts`: `export const demo: Demo = { date: 'YYYY-MM-DD' }`. Add `title`, `invite`, `icon` or `colors` to replace the
      video's wording or look on the cabinet and page. The newest date is the first cabinet.
-   - `Stage.astro`: the heading, text and controls. Gets the `topic` prop.
-   - `play.ts`: `export const mount: Mount`. Call `onPlayed()` once the visitor has really played; that shows the video link.
+   - `Stage.astro`: gets the `topic` prop and puts everything inside `<DemoFrame topic={topic} how="...">`, which draws the
+     heading, colours, buttons and end screen. Fill its slots `screen`, `status`, `controls` and `info`; style only what is
+     special about this demo. Never write your own heading, page colours or end screen (a test checks).
+   - `play.ts`: `export const mount: Mount`. When the game is over, call the function `ending(root, again, signal)` returns,
+     with win, draw or lose, a headline, your number beside the video's, and the comment to copy. It replaces the controls
+     and handles Try again, Subscribe, Watch and Copy. No natural win or loss? Pick a goal with a finish, as Smoke's twin
+     challenge does.
    - `attract.ts`: `export const scene: Scene`, a loop for the cabinet's 62 x 42 pixel screen (the PLAY chip covers the
      bottom middle).
 3. Put the algorithm in `src/algo/` with its own test file, `tests/<slug>.test.ts`.

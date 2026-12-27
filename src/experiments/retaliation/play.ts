@@ -1,16 +1,14 @@
 import { GRAB, SHARE, type Move } from '../../algo/retaliation.ts';
+import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
 import { BEST_SCORE, matchRounds, OUTCOMES, play, ROUNDS, score, shuffle, summary, theirScore, TIT_FOR_TAT_SCORE, TOTAL_ROUNDS, WORDS, type Round } from './rules.ts';
 
 const SCENE_MS = 700;
 
-// The end screen carries the video and subscribe links itself, so this demo never calls onPlayed for the banner.
 export const mount: Mount = (root) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-loot="${name}"]`)!;
   const ctx = $<HTMLCanvasElement>('screen').getContext('2d')!;
-  const share = $<HTMLButtonElement>('share');
-  const byHand = $('byhand');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const stop = new AbortController();
   const on = { signal: stop.signal };
@@ -62,12 +60,16 @@ export const mount: Mount = (root) => {
         return row;
       }),
     );
-    $('moves').hidden = done;
-    $('end').hidden = !done;
     if (!done) return;
     const total = score(history);
-    const who = total >= BEST_SCORE ? 'The most possible' : total > TIT_FOR_TAT_SCORE ? 'You beat tit-for-tat' : total === TIT_FOR_TAT_SCORE ? 'You matched tit-for-tat' : 'Tit-for-tat does better';
-    $('verdict').textContent = `${who}: you scored ${total}. Tit-for-tat in your seat scores ${TIT_FOR_TAT_SCORE}, and knowing who is who the most is ${BEST_SCORE}.`;
+    end({
+      outcome: total > TIT_FOR_TAT_SCORE ? 'win' : total < TIT_FOR_TAT_SCORE ? 'lose' : 'draw',
+      headline: total >= BEST_SCORE ? 'The most possible.' : total > TIT_FOR_TAT_SCORE ? 'You beat tit-for-tat.' : total === TIT_FOR_TAT_SCORE ? 'You matched tit-for-tat.' : 'Tit-for-tat does better.',
+      you: [String(total), `points. The most anyone can get is ${BEST_SCORE}.`],
+      video: [String(TIT_FOR_TAT_SCORE), 'points, for the video’s tit-for-tat in your seat.'],
+      note: 'Only the last round of a match has no later to answer for. The video’s point: when players meet again, a grab can be paid back.',
+      share: summary(history),
+    });
   }
 
   function move(you: Move) {
@@ -75,33 +77,18 @@ export const mount: Mount = (root) => {
     history.push(play(order, history, you));
     show();
     animate();
-    if (history.length === TOTAL_ROUNDS) $('again').focus({ preventScroll: true });
   }
 
   function again() {
     order = shuffle();
     history = [];
-    byHand.hidden = true;
-    share.textContent = 'Copy my result & comment on YouTube';
     show();
     finish();
     root.querySelector<HTMLButtonElement>('[data-move="share"]')!.focus({ preventScroll: true });
   }
 
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-move]')) b.addEventListener('click', () => move(b.dataset.move === 'grab' ? GRAB : SHARE), on);
-  $('again').addEventListener('click', again, on);
-  share.addEventListener('click', () => {
-    const text = summary(history);
-    const fallback = () => {
-      byHand.hidden = false;
-      const area = byHand.querySelector('textarea')!;
-      area.value = text;
-      area.select();
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => (share.textContent = 'Copied: now paste it'), fallback);
-    else fallback();
-    window.open($<HTMLAnchorElement>('watch').href, '_blank', 'noopener');
-  }, on);
+  const end = ending(root, again, stop.signal);
   document.addEventListener('keydown', (e) => {
     const from = e.target as HTMLElement;
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || from.closest('input, textarea')) return;

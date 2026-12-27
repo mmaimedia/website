@@ -14,7 +14,8 @@ Rules for every demo:
 - It reproduces the video's number with the same model and assumptions, and a test prints it (PASS/FAIL). If it cannot,
   the page says so. Never quietly change the model.
 - The page says in plain words what you control, what is fixed, and the video's number.
-- End screen, as in the kit's share.js: Try again, Subscribe, Watch the breakdown, Copy my result & comment on YouTube.
+- Same look for all: `DemoFrame.astro` is the layout and `end.ts` the end screen (README, "Add a demo").
+- End screen (shared): Try again, Subscribe, Watch the breakdown, Copy my result & comment on YouTube.
   Each page has one link to its video, one subscribe block and one next-cabinet link, not counting the end screen buttons.
 - Works with keyboard, mouse and touch at 360px width; no external assets; visible focus; a text version of the canvas
   result; respects prefers-reduced-motion.

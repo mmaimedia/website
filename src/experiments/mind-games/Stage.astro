@@ -1,8 +1,7 @@
 ---
 import type { Topic } from '../../data/topics';
 import { EQ, POINTS } from '../../algo/fireball';
-import { SUBSCRIBE_URL } from '../../lib/links';
-import { watchUrl } from '../../lib/topics';
+import DemoFrame from '../../components/DemoFrame.astro';
 import { ROUNDS, signed } from './rules';
 import { H, W } from './draw';
 interface Props { topic: Topic }
@@ -10,70 +9,28 @@ const { topic } = Astro.props;
 const table = ['It throws a fireball', 'It waits'].map((name, i) => ({ name, cells: POINTS[i].map((p) => signed(-p)) }));
 ---
 
-<div class="stage">
-  <div class="wrap">
-    <h1>{topic.title}</h1>
-    <p class="lead">{topic.invite} You pick: jump or stay down. It picks: throw a fireball, or wait to swat you out of the air. Both commit blind.</p>
-    <div class="grid">
-      <div>
-        <canvas data-mind="screen" width={W} height={H} aria-hidden="true"></canvas>
-        <p class="score"><span>Round <b data-mind="round">0</b> of {ROUNDS}</span> <span>Your score <b data-mind="score">0</b></span></p>
-        <p class="result" data-mind="result" aria-live="polite">Pick your first move.</p>
-        <p class="cap" data-mind="guess">It has not seen you move yet.</p>
-        <div class="row" data-mind="moves">
-          <button type="button" data-move="jump">Jump <kbd>J</kbd></button>
-          <button type="button" data-move="stay">Stay down <kbd>S</kbd></button>
-        </div>
-        <div class="end" data-mind="end" hidden>
-          <p data-mind="verdict"></p>
-          <div class="row">
-            <button type="button" class="main" data-mind="again">Try again</button>
-            <a href={SUBSCRIBE_URL}>Subscribe</a>
-            <a href={watchUrl(topic.video.id)} data-mind="watch">Watch the breakdown</a>
-            <button type="button" data-mind="share">Copy my result &amp; comment on YouTube</button>
-          </div>
-          <label data-mind="byhand" hidden>Copy this, then paste it in a comment<textarea readonly rows="3"></textarea></label>
-        </div>
-      </div>
-      <div>
-        <table>
-          <caption>Your points each round</caption>
-          <tr><td></td><th scope="col">You jump</th><th scope="col">You stay</th></tr>
-          {table.map((r) => <tr><th scope="row">{r.name}</th>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
-        </table>
-        <p class="note">The points are the video’s simple model, not damage from a real game. In it, the mix nobody can exploit is to jump {EQ.jump * 100}% of the time at random while the other side throws {EQ.fireball * 100}% of the time, and both average {EQ.value}.</p>
-        <p class="note">The rival is ours, not the video’s: it starts near that mix, watches what you do after your last three moves, and picks the best answer to what it expects.</p>
-      </div>
-    </div>
+<DemoFrame topic={topic} how="You pick: jump or stay down. It picks: throw a fireball, or wait to swat you out of the air. Both commit blind.">
+  <canvas slot="screen" data-mind="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="score"><span>Round <b data-mind="round">0</b> of {ROUNDS}</span> <span>Your score <b data-mind="score">0</b></span></p>
+    <p class="result" data-mind="result" aria-live="polite">Pick your first move.</p>
+    <p class="cap" data-mind="guess">It has not seen you move yet.</p>
+  </Fragment>
+  <div class="row" slot="controls">
+    <button type="button" data-move="jump">Jump <kbd>J</kbd></button>
+    <button type="button" data-move="stay">Stay down <kbd>S</kbd></button>
   </div>
-</div>
+  <Fragment slot="info">
+    <table>
+      <caption>Your points each round</caption>
+      <tr><td></td><th scope="col">You jump</th><th scope="col">You stay</th></tr>
+      {table.map((r) => <tr><th scope="row">{r.name}</th>{r.cells.map((c) => <td>{c}</td>)}</tr>)}
+    </table>
+    <p class="note">The points are the video’s simple model, not damage from a real game. In it, the mix nobody can exploit is to jump {EQ.jump * 100}% of the time at random while the other side throws {EQ.fireball * 100}% of the time, and both average {EQ.value}.</p>
+    <p class="note">The rival is ours, not the video’s: it starts near that mix, watches what you do after your last three moves, and picks the best answer to what it expects.</p>
+  </Fragment>
+</DemoFrame>
 
 <style>
-  .stage { background: #12131b; color: #fdf6e3; padding-block: clamp(28px, 5vw, 60px); }
-  h1 { color: #fdf6e3; max-width: 15em; }
-  .lead { max-width: 64ch; margin-top: 12px; color: #dcd2c0; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 26px; }
-  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #454857; border-radius: 6px; }
-  .score { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-variant-numeric: tabular-nums; }
-  .result { margin-top: 8px; font-size: 20px; font-weight: 800; line-height: 1.25; min-height: 2.5em; }
-  .cap, .note { color: #cfc7b8; }
   .cap { min-height: 3.1em; }
-  .note { margin-top: 14px; font-size: 15px; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .row button, .row a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 6px; font-weight: 700; background: #20222d; border: 1px solid #454857; }
-  .row button:hover, .row a:hover { border-color: #ff9a4d; }
-  [data-mind='moves'] button { flex: 1 1 130px; font-size: 18px; }
-  [data-mind='moves'][hidden] { display: none; }
-  .row .main { background: #b04600; border-color: transparent; }
-  kbd { font: 12px ui-monospace, monospace; padding: 1px 6px; border: 1px solid #6b6f80; border-radius: 4px; }
-  @media (hover: none) { kbd { display: none; } }
-  .end { margin-top: 12px; padding: 14px; border: 2px solid #2dd4bf; border-radius: 6px; font-weight: 600; }
-  label { display: block; margin-top: 12px; font-size: 14px; }
-  label[hidden] { display: none; }
-  textarea { display: block; width: 100%; margin-top: 4px; padding: 8px; background: #0f1117; color: #fdf6e3; border: 1px solid #454857; border-radius: 6px; }
-  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-  caption { text-align: left; font-weight: 700; margin-bottom: 6px; }
-  th, td { border: 1px solid #454857; padding: 8px; text-align: center; font-size: 15px; }
-  th[scope='row'] { text-align: left; }
-  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
 </style>

@@ -1,15 +1,13 @@
+import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
 import { HALF, MOVES, NAMES, ROUNDS, scores, SEED, summary, TURNS, working, type Move } from './rules.ts';
 
 const SCENE_MS = 700;
 
-// The end screen carries the video and subscribe links itself, so this demo never calls onPlayed for the banner.
 export const mount: Mount = (root) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-enemy="${name}"]`)!;
   const ctx = $<HTMLCanvasElement>('screen').getContext('2d')!;
-  const share = $<HTMLButtonElement>('share');
-  const byHand = $('byhand');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const stop = new AbortController();
   const on = { signal: stop.signal };
@@ -51,10 +49,16 @@ export const mount: Mount = (root) => {
     $('rule').hidden = !ruled || done;
     if (ruled && !done) $('number').textContent = String(TURNS[n].before);
     $('past').textContent = TURNS.slice(0, HALF).map((t) => t.roll).join(', ');
-    $('moves').hidden = done;
-    $('end').hidden = !done;
     if (!done) return;
-    $('verdict').textContent = `Blind: ${blind} of ${HALF}. With the rule: ${after} of ${HALF}. A blind guess is right 1 time in ${MOVES.length} on average; the seed and the rule give every move. Try again: seed ${SEED} gives the same moves.`;
+    const won = after === HALF;
+    end({
+      outcome: won ? 'win' : 'lose',
+      headline: won ? 'You called every move.' : 'The rule had them all.',
+      you: [`${after} of ${HALF}`, `with the rule, and ${blind} of ${HALF} blind.`],
+      video: ['Not random', `The seed and the rule give every move. A blind guess is right 1 time in ${MOVES.length} on average.`],
+      note: `${won ? '' : `To win, call all ${HALF} moves once you can see the rule. `}Seed ${SEED} gives the same moves every time.`,
+      share: summary(guesses),
+    });
   }
 
   function guess(move: Move) {
@@ -62,32 +66,17 @@ export const mount: Mount = (root) => {
     guesses.push(move);
     show();
     animate(lastMove()!);
-    if (guesses.length === ROUNDS) $('again').focus({ preventScroll: true });
   }
 
   function again() {
     guesses = [];
-    byHand.hidden = true;
-    share.textContent = 'Copy my result & comment on YouTube';
     show();
     finish();
     root.querySelector<HTMLButtonElement>('[data-move]')!.focus({ preventScroll: true });
   }
 
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-move]')) b.addEventListener('click', () => guess(b.dataset.move as Move), on);
-  $('again').addEventListener('click', again, on);
-  share.addEventListener('click', () => {
-    const text = summary(guesses);
-    const fallback = () => {
-      byHand.hidden = false;
-      const area = byHand.querySelector('textarea')!;
-      area.value = text;
-      area.select();
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => (share.textContent = 'Copied: now paste it'), fallback);
-    else fallback();
-    window.open($<HTMLAnchorElement>('watch').href, '_blank', 'noopener');
-  }, on);
+  const end = ending(root, again, stop.signal);
   document.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).closest('input, textarea')) return;
     const move = MOVES[Number(e.key) - 1];

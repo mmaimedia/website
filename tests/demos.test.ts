@@ -13,5 +13,8 @@ for (const slug of folders)
     assert.match(demo.date, /^\d{4}-\d\d-\d\d$/);
     assert.ok(!Number.isNaN(Date.parse(demo.date)), demo.date);
     assert.match(readFileSync(new URL(`${slug}/play.ts`, root), 'utf8'), /export const mount\b/);
+    // one layout and one end screen for every cabinet
+    assert.match(readFileSync(new URL(`${slug}/Stage.astro`, root), 'utf8'), /<DemoFrame /, 'Stage.astro must use DemoFrame');
+    assert.match(readFileSync(new URL(`${slug}/play.ts`, root), 'utf8'), /= ending\(root,/, 'play.ts must end with the shared end screen');
     assert.match(readFileSync(new URL(`${slug}/attract.ts`, root), 'utf8'), /export const scene\b/);
   });

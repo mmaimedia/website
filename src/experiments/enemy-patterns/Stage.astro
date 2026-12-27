@@ -1,79 +1,40 @@
 ---
 import type { Topic } from '../../data/topics';
 import { TOY, toyDie, toyPeriod } from '../../algo/toyRng';
-import { SUBSCRIBE_URL } from '../../lib/links';
-import { watchUrl } from '../../lib/topics';
+import DemoFrame from '../../components/DemoFrame.astro';
 import { HALF, MOVES, NAMES, ROUNDS, SEED } from './rules';
 import { H, W } from './draw';
 interface Props { topic: Topic }
 const { topic } = Astro.props;
 ---
 
-<div class="stage">
-  <div class="wrap">
-    <h1>{topic.title}</h1>
-    <p class="lead">{topic.invite} You only guess. The enemy picks each move from a fixed seed and a fixed rule, and your guess changes nothing.</p>
-    <div class="grid">
-      <div>
-        <canvas data-enemy="screen" width={W} height={H} aria-hidden="true"></canvas>
-        <p class="score"><span>Move <b data-enemy="round">0</b> of {ROUNDS}</span> <span>Blind <b data-enemy="blind">0 of 0</b></span> <span>With the rule <b data-enemy="after">not yet</b></span></p>
-        <p class="result" data-enemy="result" aria-live="polite">What will it do first?</p>
-        <p class="working" data-enemy="working" aria-live="polite"></p>
-        <div class="rule" data-enemy="rule" hidden>
-          <p>Here is its rule. Its number now is <b data-enemy="number"></b>.</p>
-          <p>Multiply by {TOY.mul}, add {TOY.add}, keep the last two digits. The die roll is 1 + that number ÷ 5, rounded down.</p>
-          <p>{MOVES.map((m, i) => `${i * 5 + 1} to ${i * 5 + 5}: ${NAMES[m]}`).join(' · ')}</p>
-          <p>Your six blind moves were rolls <span data-enemy="past"></span>.</p>
-        </div>
-        <div class="row" data-enemy="moves" role="group" aria-label="Guess its next move">
-          {MOVES.map((m, i) => <button type="button" data-move={m}>{NAMES[m]} <kbd>{i + 1}</kbd></button>)}
-        </div>
-        <div class="end" data-enemy="end" hidden>
-          <p data-enemy="verdict"></p>
-          <div class="row">
-            <button type="button" class="main" data-enemy="again">Try again</button>
-            <a href={SUBSCRIBE_URL}>Subscribe</a>
-            <a href={watchUrl(topic.video.id)} data-enemy="watch">Watch the breakdown</a>
-            <button type="button" data-enemy="share">Copy my result &amp; comment on YouTube</button>
-          </div>
-          <label data-enemy="byhand" hidden>Copy this, then paste it in a comment<textarea readonly rows="3"></textarea></label>
-        </div>
-      </div>
-      <div class="side">
-        <p class="note">The number from the video: seed {SEED} and this rule roll {toyDie(SEED, 5).join(', ')} on a twenty-sided die, the same every time. The rule passes through {toyPeriod(SEED)} numbers before it repeats.</p>
-        <p class="note">The rule and the die are the video’s toy example. The enemy and which roll means which move are ours. After {HALF} guesses you see the rule.</p>
-        <p class="note">The boss in the video works differently: it reads a counter that goes up every frame, so when you reach it decides what it does. That is not modelled here.</p>
-      </div>
+<DemoFrame topic={topic} how="You only guess. The enemy picks each move from a fixed seed and a fixed rule, and your guess changes nothing.">
+  <canvas slot="screen" data-enemy="screen" width={W} height={H} aria-hidden="true"></canvas>
+  <Fragment slot="status">
+    <p class="score"><span>Move <b data-enemy="round">0</b> of {ROUNDS}</span> <span>Blind <b data-enemy="blind">0 of 0</b></span> <span>With the rule <b data-enemy="after">not yet</b></span></p>
+    <p class="result" data-enemy="result" aria-live="polite">What will it do first?</p>
+    <p class="working" data-enemy="working" aria-live="polite"></p>
+  </Fragment>
+  <Fragment slot="controls">
+    <div class="rule" data-enemy="rule" hidden>
+      <p>Here is its rule. Its number now is <b data-enemy="number"></b>.</p>
+      <p>Multiply by {TOY.mul}, add {TOY.add}, keep the last two digits. The die roll is 1 + that number ÷ 5, rounded down.</p>
+      <p>{MOVES.map((m, i) => `${i * 5 + 1} to ${i * 5 + 5}: ${NAMES[m]}`).join(' · ')}</p>
+      <p>Your six blind moves were rolls <span data-enemy="past"></span>.</p>
     </div>
-  </div>
-</div>
+    <div class="row" role="group" aria-label="Guess its next move">
+      {MOVES.map((m, i) => <button type="button" data-move={m}>{NAMES[m]} <kbd>{i + 1}</kbd></button>)}
+    </div>
+  </Fragment>
+  <Fragment slot="info">
+    <p class="note">The number from the video: seed {SEED} and this rule roll {toyDie(SEED, 5).join(', ')} on a twenty-sided die, the same every time. The rule passes through {toyPeriod(SEED)} numbers before it repeats.</p>
+    <p class="note">The rule and the die are the video’s toy example. The enemy and which roll means which move are ours. After {HALF} guesses you see the rule.</p>
+    <p class="note">The boss in the video works differently: it reads a counter that goes up every frame, so when you reach it decides what it does. That is not modelled here.</p>
+  </Fragment>
+</DemoFrame>
 
 <style>
-  .stage { background: #12131b; color: #fdf6e3; padding-block: clamp(28px, 5vw, 60px); }
-  h1 { color: #fdf6e3; max-width: 15em; }
-  .lead { max-width: 64ch; margin-top: 12px; color: #dcd2c0; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); margin-top: 26px; }
-  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #454857; border-radius: 6px; }
-  .score { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-top: 10px; font-variant-numeric: tabular-nums; }
-  .result { margin-top: 8px; font-size: 20px; font-weight: 800; line-height: 1.25; min-height: 2.5em; }
-  .note { color: #cfc7b8; }
-  .note { margin-top: 14px; font-size: 15px; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-  .row button, .row a { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 6px; font-weight: 700; background: #20222d; border: 1px solid #454857; }
-  .row button:hover, .row a:hover { border-color: #ff9a4d; }
-  [data-enemy='moves'] button { flex: 1 1 130px; font-size: 18px; }
-  [data-enemy='moves'][hidden] { display: none; }
-  .row .main { background: #b04600; border-color: transparent; }
-  kbd { font: 12px ui-monospace, monospace; padding: 1px 6px; border: 1px solid #6b6f80; border-radius: 4px; }
-  @media (hover: none) { kbd { display: none; } }
-  .end { margin-top: 12px; padding: 14px; border: 2px solid #2dd4bf; border-radius: 6px; font-weight: 600; }
-  label { display: block; margin-top: 12px; font-size: 14px; }
-  label[hidden] { display: none; }
-  textarea { display: block; width: 100%; margin-top: 4px; padding: 8px; background: #0f1117; color: #fdf6e3; border: 1px solid #454857; border-radius: 6px; }
-  .rule { margin-top: 10px; padding: 12px; border: 2px solid #ff9a4d; border-radius: 6px; font-size: 15px; }
-  .rule[hidden] { display: none; }
+  .rule { margin-top: 10px; padding: 12px; border: 2px solid #ef8f1c; border-radius: 6px; font-size: 15px; }
   .rule b { font-size: 20px; font-variant-numeric: tabular-nums; }
-  .working { margin-top: 6px; min-height: 3.1em; color: #cfc7b8; font-variant-numeric: tabular-nums; }
-  .side .note:first-child { margin-top: 0; }
-  @media (max-width: 760px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .working { margin-top: 6px; min-height: 3.1em; color: #c9ccd6; font-variant-numeric: tabular-nums; }
 </style>

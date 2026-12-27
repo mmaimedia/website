@@ -1,16 +1,14 @@
 import { EQ } from '../../algo/fireball.ts';
+import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
 import { jumpRate, OUTCOMES, play, ROUNDS, score, signed, summary, type Move, type Round } from './rules.ts';
 
 const SCENE_MS = 700;
 
-// The end screen carries the video and subscribe links itself, so this demo never calls onPlayed for the banner.
 export const mount: Mount = (root) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-mind="${name}"]`)!;
   const ctx = $<HTMLCanvasElement>('screen').getContext('2d')!;
-  const share = $<HTMLButtonElement>('share');
-  const byHand = $('byhand');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const stop = new AbortController();
   const on = { signal: stop.signal };
@@ -42,12 +40,15 @@ export const mount: Mount = (root) => {
     $('score').textContent = signed(score(history));
     $('result').textContent = last ? `${OUTCOMES[`${last.rival} ${last.you}`]} ${signed(last.points)}` : 'Pick your first move.';
     $('guess').textContent = last ? `Before you chose, it put your chance of jumping at ${Math.round(last.guess * 100)}%.` : 'It has not seen you move yet.';
-    $('moves').hidden = done;
-    $('end').hidden = !done;
     if (!done) return;
     const total = score(history);
-    const who = total > 0 ? 'You out-read it' : total < 0 ? 'It read you' : 'Dead even';
-    $('verdict').textContent = `${who}: ${signed(total)} points. You jumped ${Math.round(jumpRate(history) * 100)}% of the time; the video’s mix jumps ${EQ.jump * 100}%, at random, and averages ${EQ.value}.`;
+    end({
+      outcome: total > 0 ? 'win' : total < 0 ? 'lose' : 'draw',
+      headline: total > 0 ? 'You out-read it.' : total < 0 ? 'It read you.' : 'Dead even.',
+      you: [signed(total), `points. You jumped ${Math.round(jumpRate(history) * 100)}% of the time.`],
+      video: [String(EQ.value), `points on average, for jumping ${EQ.jump * 100}% of the time, at random.`],
+      share: summary(history),
+    });
   }
 
   function move(you: Move) {
@@ -56,32 +57,17 @@ export const mount: Mount = (root) => {
     history.push(round);
     show();
     animate(round);
-    if (history.length === ROUNDS) $('again').focus({ preventScroll: true });
   }
 
   function again() {
     history = [];
-    byHand.hidden = true;
-    share.textContent = 'Copy my result & comment on YouTube';
     show();
     finish();
     root.querySelector<HTMLButtonElement>('[data-move="jump"]')!.focus({ preventScroll: true });
   }
 
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-move]')) b.addEventListener('click', () => move(b.dataset.move as Move), on);
-  $('again').addEventListener('click', again, on);
-  share.addEventListener('click', () => {
-    const text = summary(history);
-    const fallback = () => {
-      byHand.hidden = false;
-      const area = byHand.querySelector('textarea')!;
-      area.value = text;
-      area.select();
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => (share.textContent = 'Copied: now paste it'), fallback);
-    else fallback();
-    window.open($<HTMLAnchorElement>('watch').href, '_blank', 'noopener');
-  }, on);
+  const end = ending(root, again, stop.signal);
   document.addEventListener('keydown', (e) => {
     const from = e.target as HTMLElement;
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || from.closest('input, textarea')) return;

@@ -1,3 +1,4 @@
+import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
 import { distance, done, drift, meters, move, newLap, progress, summary, type Lap } from './rules.ts';
@@ -7,13 +8,10 @@ const DIRS = { up: [0, 1], down: [0, -1], left: [-1, 0], right: [1, 0] } as cons
 type Dir = keyof typeof DIRS;
 const KEYS: Record<string, Dir> = { w: 'up', s: 'down', a: 'left', d: 'right', arrowup: 'up', arrowdown: 'down', arrowleft: 'left', arrowright: 'right' };
 
-// The end screen carries the video and subscribe links itself, so this demo never calls onPlayed for the banner.
 export const mount: Mount = (root) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-lock="${name}"]`)!;
   const screen = $<HTMLCanvasElement>('screen');
   const ctx = screen.getContext('2d')!;
-  const share = $<HTMLButtonElement>('share');
-  const byHand = $('byhand');
   const stop = new AbortController();
   const on = { signal: stop.signal };
   const straight = drift();
@@ -39,12 +37,19 @@ export const mount: Mount = (root) => {
     const over = done(lap);
     $('pad').hidden = over;
     $('next').hidden = !(over && !lap.locked);
-    $('end').hidden = !(over && lap.locked);
     if (!over) $('result').textContent = lap.locked ? 'Locked on to the marked bot. Hold left or right.' : 'Start walking, either way round.';
     else if (!lap.locked) $('result').textContent = `Lap done. You strayed up to ${meters(lap.off)} from the 5 m line.`;
     else {
       $('result').textContent = `Locked on, you strayed ${meters(lap.off)}.`;
-      $('verdict').textContent = `By hand: ${meters(hand!.off)} off the line. Locked on: ${meters(lap.off)}. The dashed path is the same lap in straight steps with no correction: it ends ${meters(straight.end)} away, the video’s “almost 5.8 meters”.`;
+      const won = lap.off < hand!.off;
+      end({
+        outcome: won ? 'win' : 'lose',
+        headline: won ? 'Locked on, you held the circle.' : 'Your hands beat the lock.',
+        you: [meters(lap.off), `off the line locked on, and ${meters(hand!.off)} by hand.`],
+        video: ['Almost 5.8\u00a0m', 'away after one lap of straight steps from 5 m, with no correction.'],
+        note: `The dashed path is that lap: it ends ${meters(straight.end)} away.`,
+        share: summary(hand!, lap),
+      });
     }
   }
 
@@ -63,7 +68,7 @@ export const mount: Mount = (root) => {
     show();
     if (!over) return;
     words();
-    $(lap.locked ? 'again' : 'next').focus({ preventScroll: true });
+    if (!lap.locked) $('next').focus({ preventScroll: true });
   }
 
   function press(source: string, dir: Dir) {
@@ -86,8 +91,6 @@ export const mount: Mount = (root) => {
     release();
     lap = newLap(locked);
     if (!locked) hand = undefined;
-    byHand.hidden = true;
-    share.textContent = 'Copy my result & comment on YouTube';
     words();
     show();
     screen.focus({ preventScroll: true });
@@ -120,19 +123,7 @@ export const mount: Mount = (root) => {
   }
   $('next').addEventListener('click', lockOn, on);
   $('restart').addEventListener('click', () => start(false), on);
-  $('again').addEventListener('click', () => start(false), on);
-  share.addEventListener('click', () => {
-    const text = summary(hand!, lap);
-    const fallback = () => {
-      byHand.hidden = false;
-      const area = byHand.querySelector('textarea')!;
-      area.value = text;
-      area.select();
-    };
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => (share.textContent = 'Copied: now paste it'), fallback);
-    else fallback();
-    window.open($<HTMLAnchorElement>('watch').href, '_blank', 'noopener');
-  }, on);
+  const end = ending(root, () => start(false), stop.signal);
   document.addEventListener('keydown', (e) => {
     const from = e.target as HTMLElement;
     if (e.ctrlKey || e.metaKey || e.altKey || from.closest('input, textarea')) return;
