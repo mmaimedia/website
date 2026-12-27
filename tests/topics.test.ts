@@ -6,17 +6,16 @@ import { cabinets, playLane, watchLane, withDemos } from '../src/lib/topics.ts';
 /** The launch line-up, so these tests do not change when a demo is added. */
 const LAUNCH = withDemos(TOPICS, { smoke: { date: '2026-12-22' }, 'boss-order': { date: '2026-12-21' } });
 
-test('smoke leads the arcade at launch, then the other playable, then videos newest first', () => {
+test('playable cabinets lead by video release, then the other videos newest first', () => {
   const order = cabinets(LAUNCH);
   assert.deepEqual(order.slice(0, 3).map((t) => t.slug), ['smoke', 'boss-order', 'world-map']);
   assert.equal(order.length, TOPICS.length);
 });
 
-test('an old video given a new experiment becomes the first cabinet', () => {
+test('a new demo for an old video takes its place by release date', () => {
   const next = withDemos(LAUNCH, { 'item-odds': { date: '2027-01-10', title: 'Roll for items' } });
-  assert.equal(cabinets(next)[0].slug, 'item-odds');
-  assert.equal(cabinets(next)[0].title, 'Roll for items');
-  assert.equal(cabinets(next)[1].slug, 'smoke');
+  assert.deepEqual(playLane(next).map((t) => t.slug), ['smoke', 'boss-order', 'item-odds']);
+  assert.equal(playLane(next)[2].title, 'Roll for items');
 });
 
 test('PLAY holds only playable topics; WATCH holds every full video, newest first', () => {

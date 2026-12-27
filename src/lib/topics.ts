@@ -12,11 +12,8 @@ export function withDemos(topics: Topic[], demos: Record<string, Demo>): Topic[]
   });
 }
 
-/** The PLAY lane: playable topics by demo date, the newest first however old its video is. Demos of one day go by video date. */
-export const playLane = (topics: Topic[]): Topic[] =>
-  topics
-    .filter((t) => t.experiment)
-    .sort((a, b) => newest(a.experiment!.date, b.experiment!.date) || newest(a.videoDate, b.videoDate));
+/** The PLAY lane: playable topics by video release date, newest first. */
+export const playLane = (topics: Topic[]): Topic[] => watchLane(topics).filter((t) => t.experiment);
 
 /** The WATCH lane: every full video, playable or not, newest first. */
 export const watchLane = (topics: Topic[]): Topic[] => [...topics].sort((a, b) => newest(a.videoDate, b.videoDate));

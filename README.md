@@ -28,7 +28,7 @@ Node 22.18 or newer. `npm ci`, `npm run dev`, `npm test`, `npm run build`.
 
 ## The homepage
 
-- **PLAY**: the arcade. Only videos with a demo, newest demo first and marked NEW.
+- **PLAY**: the arcade. Only videos with a demo, newest video first; the first is marked NEW.
 - **WATCH**: every full video on an old TV, newest first. Each TV opens YouTube.
 
 ## New videos
@@ -47,7 +47,7 @@ Everything is one new folder. No list to edit; a test checks the folder is compl
 1. Make `src/experiments/<slug>/`, named exactly like the video's `slug` in `/videos.json`. No entry in `topics.ts` is needed.
 2. Put these four files in it (`src/experiments/boss-order/` is a small example, types are in `src/experiments/types.ts`):
    - `demo.ts`: `export const demo: Demo = { date: 'YYYY-MM-DD' }`. Add `title`, `invite`, `icon` or `colors` to replace the
-     video's wording or look on the cabinet and page. The newest date is the first cabinet.
+     video's wording or look on the cabinet and page. Cabinets are ordered by video release date, not this one.
    - `Stage.astro`: gets the `topic` prop and puts everything inside `<DemoFrame topic={topic} how="...">`, which draws the
      heading, colours, buttons and end screen. Fill its slots `screen`, `status`, `controls` and `info`; style only what is
      special about this demo, in the colours of `src/experiments/palette.ts`. Never write your own heading, page colours or end

@@ -8,7 +8,7 @@ import type { Topic } from '../data/topics.ts';
  *   attract.ts   exports `scene`  the loop on the cabinet's screen
  */
 export interface Demo extends Partial<Pick<Topic, 'title' | 'invite' | 'icon' | 'colors'>> {
-  /** Day the demo is released, YYYY-MM-DD. The newest becomes the first cabinet, marked NEW. */
+  /** Day the demo is released, YYYY-MM-DD. */
   date: string;
 }
 
