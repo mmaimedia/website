@@ -1,8 +1,10 @@
-// The level's rules, ours: six recorded moments, you pick a job, then Player 2's pick is shown and both happen at once.
+// The level's rules, ours: three of the six recorded moments, you pick a job, then Player 2's pick is shown and both happen at once.
 import { MOMENTS, teammate, type Moment } from '../../algo/playerTwo.ts';
 
 export const HEARTS = 2;
-export const NEIGHBOURS = MOMENTS.filter((m) => m.options.some((o) => o.kind === 'rescue')).length;
+/** A short yard: one where the answer is unsure, the one saved in full, and one where it is sure and late. */
+export const LEVEL: readonly Moment[] = [MOMENTS[0], MOMENTS[2], MOMENTS[3]];
+export const NEIGHBOURS = LEVEL.filter((m) => m.options.some((o) => o.kind === 'rescue')).length;
 
 export interface State {
   step: number;
@@ -20,7 +22,7 @@ export interface Turn {
 
 /** You take option `mine` while Player 2 takes theirs. */
 export function play(s: State, mine: number, cutoff: number): Turn {
-  const m: Moment = MOMENTS[s.step];
+  const m = LEVEL[s.step];
   const mate = teammate(m, cutoff);
   const done = [m.options[mine].kind, m.options[mate.pick].kind];
   const has = (kind: string) => m.options.some((o) => o.kind === kind);
@@ -51,12 +53,14 @@ export function play(s: State, mine: number, cutoff: number): Turn {
   return { next: { step: s.step + 1, you: Math.max(0, you), mate: Math.max(0, theirs), saved }, mate, words: words.join(' ') };
 }
 
-export function outcome(s: State): 'win' | 'lose' | undefined {
+/** Won with both standing and every neighbour home; both standing with somebody left behind is a draw. */
+export function outcome(s: State): 'win' | 'draw' | 'lose' | undefined {
   if (s.you < 1 || s.mate < 1) return 'lose';
-  return s.step >= MOMENTS.length ? 'win' : undefined;
+  if (s.step < LEVEL.length) return;
+  return s.saved === NEIGHBOURS ? 'win' : 'draw';
 }
 
 export const summary = (s: State) =>
-  outcome(s) === 'win'
+  s.step >= LEVEL.length && outcome(s) !== 'lose'
     ? `We both got out: ${s.saved} of ${NEIGHBOURS} neighbours home with player two. Can you read your teammate better?`
-    : `Player two and I lasted ${s.step} of ${MOMENTS.length} moments. Can you read your teammate better?`;
+    : `Player two and I lasted ${s.step} of ${LEVEL.length} moments. Can you read your teammate better?`;

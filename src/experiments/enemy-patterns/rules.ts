@@ -3,10 +3,10 @@ import { TOY, toyRoll, toySequence } from '../../algo/toyRng.ts';
 /** The video's example seed. It is the same every game, so the enemy does the same every game. */
 export const SEED = 7;
 /** Guesses before the rule is shown, and again after. */
-export const HALF = 6;
+export const HALF = 3;
 export const ROUNDS = HALF * 2;
 
-/** Our enemy's four moves, in order of the roll that picks them: 1 to 5, 6 to 10, 11 to 15, 16 to 20. */
+/** Our enemy's four moves, in order of the roll that picks them: 1 to 5, 6 to 10, 11 to 15, 16 to 20 (numbers 0 to 24, 25 to 49...). */
 export const MOVES = ['charge', 'jump', 'spit', 'guard'] as const;
 export type Move = (typeof MOVES)[number];
 export const NAMES: Record<Move, string> = { charge: 'Charge', jump: 'Jump', spit: 'Spit', guard: 'Guard' };

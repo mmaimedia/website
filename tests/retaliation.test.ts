@@ -16,15 +16,15 @@ test("the video's numbers: 4 to 9 against a grabber, 15 each between two tit-for
   assert.ok(ok);
 });
 
-test('a game finishes: three teammates of five rounds, each starting fresh', () => {
+test("a game finishes: the video's two players, five rounds each, each starting fresh", () => {
   const h = game(() => GRAB);
   assert.equal(h.length, TOTAL_ROUNDS);
   assert.deepEqual([...new Set(h.map((r) => r.mate))], [...MATES]);
   // every match opens without memory of the last one
-  assert.deepEqual([0, 5, 10].map((i) => h[i].them), [GRAB, SHARE, SHARE]);
-  assert.equal(score(h), 23);
-  assert.equal(score(game(() => SHARE)), 30);
-  assert.match(summary(h), /scored 23 of a possible 39/);
+  assert.deepEqual([0, 5].map((i) => h[i].them), [GRAB, SHARE]);
+  assert.equal(score(h), 14);
+  assert.equal(score(game(() => SHARE)), 15);
+  assert.match(summary(h), /scored 14 of a possible 22/);
 });
 
 test('the teammate never sees the move being made', () => {
@@ -33,8 +33,8 @@ test('the teammate never sees the move being made', () => {
 });
 
 test('the scores to beat do not depend on the order of the teammates', () => {
-  assert.equal(TIT_FOR_TAT_SCORE, 34);
-  assert.equal(BEST_SCORE, 39);
+  assert.equal(TIT_FOR_TAT_SCORE, 19);
+  assert.equal(BEST_SCORE, 22);
   for (let s = 1; s <= 30; s++) {
     const order = shuffle(seeded(s * 101));
     assert.equal(new Set(order).size, MATES.length);
@@ -46,5 +46,5 @@ test('guessing is not enough: coin flips fall well short of tit-for-tat', () => 
   const random = seeded(7);
   let sum = 0;
   for (let i = 0; i < 2000; i++) sum += score(game(() => (random() < 0.5 ? SHARE : GRAB) as Move));
-  assert.ok(sum / 2000 < TIT_FOR_TAT_SCORE - 5, `average ${sum / 2000}`);
+  assert.ok(sum / 2000 < TIT_FOR_TAT_SCORE - 3, `average ${sum / 2000}`);
 });

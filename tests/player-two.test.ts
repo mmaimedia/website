@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { confidenceOf, CUTOFF, kevPick, MOMENTS, rulesPick, teammate } from '../src/algo/playerTwo.ts';
-import { HEARTS, NEIGHBOURS, outcome, play, START, summary, type State } from '../src/experiments/player-two/rules.ts';
+import { HEARTS, LEVEL, NEIGHBOURS, outcome, play, START, summary, type State } from '../src/experiments/player-two/rules.ts';
 
 test("the recorded confidences follow from the recorded probabilities, and the video's cut-off splits them", () => {
   for (const [i, m] of MOMENTS.entries()) {
@@ -35,7 +35,7 @@ test('the places match the distances in the words', () => {
 function best(s: State, cutoff: number): State | undefined {
   if (outcome(s)) return outcome(s) === 'win' ? s : undefined;
   let found: State | undefined;
-  for (let i = 0; i < MOMENTS[s.step].options.length; i++) {
+  for (let i = 0; i < LEVEL[s.step].options.length; i++) {
     const got = best(play(s, i, cutoff).next, cutoff);
     if (got && (!found || got.saved > found.saved)) found = got;
   }
@@ -43,18 +43,26 @@ function best(s: State, cutoff: number): State | undefined {
 }
 
 test('it can be finished with every neighbour home, at any cut-off', () => {
-  assert.equal(NEIGHBOURS, 5);
+  assert.equal(NEIGHBOURS, 3);
   for (const cutoff of [0, 0.32, 0.5, CUTOFF, 0.68, 0.75, 1]) assert.equal(best(START, cutoff)?.saved, NEIGHBOURS, `cut-off ${cutoff}`);
 });
 
-test('costs: doubling up, a missed monster, and the two ways to save a neighbour', () => {
+test('costs: doubling up, a missed monster, and a neighbour left behind', () => {
   const at = (step: number) => ({ ...START, step });
   assert.equal(play(at(0), 1, CUTOFF).next.you, HEARTS - 1);
-  const crowded = play(at(2), 3, CUTOFF).next;
+  const crowded = play(at(1), 3, CUTOFF).next;
   assert.deepEqual([crowded.you, crowded.mate, crowded.saved], [HEARTS - 1, HEARTS - 1, 1]);
-  assert.equal(play(at(3), 0, CUTOFF).next.saved, 0);
-  const last = play(at(5), 1, CUTOFF).next;
-  assert.deepEqual([last.you, last.mate, last.saved, outcome(last)], [HEARTS, HEARTS, 1, 'win']);
+  const last = play(at(2), 0, CUTOFF).next;
+  assert.deepEqual([last.saved, outcome(last)], [0, 'draw']);
+});
+
+test('pressing one number all the way does not win at the recorded cut-off', () => {
+  for (const key of [0, 1]) {
+    // only keys 1 and 2 answer in every moment
+    let s = START;
+    while (!outcome(s)) s = play(s, key, CUTOFF).next;
+    assert.notEqual(outcome(s), 'win', `key ${key + 1}`);
+  }
 });
 
 test('guessing is not enough', () => {
@@ -63,10 +71,10 @@ test('guessing is not enough', () => {
   let wins = 0;
   for (let n = 0; n < 1000; n++) {
     let s = START;
-    while (!outcome(s)) s = play(s, Math.floor(random() * MOMENTS[s.step].options.length), CUTOFF).next;
+    while (!outcome(s)) s = play(s, Math.floor(random() * LEVEL[s.step].options.length), CUTOFF).next;
     if (outcome(s) === 'win') wins++;
     assert.ok(summary(s).endsWith('?'));
   }
   console.log(`random play wins ${wins} of 1000`);
-  assert.ok(wins < 250);
+  assert.ok(wins < 300);
 });

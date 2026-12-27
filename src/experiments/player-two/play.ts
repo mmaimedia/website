@@ -1,8 +1,8 @@
-import { CUTOFF, MOMENTS, SESSION, type Place } from '../../algo/playerTwo.ts';
+import { CUTOFF, SESSION, type Place } from '../../algo/playerTwo.ts';
 import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
-import { NEIGHBOURS, outcome, play, START, summary, type State, type Turn } from './rules.ts';
+import { LEVEL, NEIGHBOURS, outcome, play, START, summary, type State, type Turn } from './rules.ts';
 
 const WALK_MS = 500;
 const percent = (p: number) => (p < 0.01 ? 'under 1%' : `${Math.round(p * 100)}%`);
@@ -21,7 +21,7 @@ export const mount: Mount = (root) => {
   let turn: (Turn & { mine: number; cutoff: number }) | undefined;
   let frame = 0;
 
-  const moment = () => MOMENTS[turn ? turn.next.step - 1 : state.step];
+  const moment = () => LEVEL[turn ? turn.next.step - 1 : state.step];
   /** Both walk a good way towards their jobs; `t` runs from 0 to 1. */
   function draw(t: number) {
     const m = moment();
@@ -78,7 +78,7 @@ export const mount: Mount = (root) => {
   }
 
   function pick(mine: number) {
-    if (turn || !MOMENTS[state.step].options[mine] || outcome(state)) return;
+    if (turn || !LEVEL[state.step].options[mine] || outcome(state)) return;
     const cutoff = Number(slider.value);
     turn = { ...play(state, mine, cutoff), mine, cutoff };
     show();
@@ -96,11 +96,11 @@ export const mount: Mount = (root) => {
       return jobs[0].focus({ preventScroll: true });
     }
     cancelAnimationFrame(frame);
-    const won = result === 'win';
+    const out = result !== 'lose';
     end({
       outcome: result,
-      headline: won ? 'You both made it out.' : state.you < 1 ? 'You went down.' : 'Player 2 went down.',
-      you: [`${state.saved} of ${NEIGHBOURS}`, `neighbours home, after ${state.step} of ${MOMENTS.length} moments.`],
+      headline: result === 'win' ? 'Everybody made it home.' : out ? 'You both made it out, but not everybody.' : state.you < 1 ? 'You went down.' : 'Player 2 went down.',
+      you: [`${state.saved} of ${NEIGHBOURS}`, `neighbours home, after ${state.step} of ${LEVEL.length} moments.`],
       video: [`${SESSION.saved} of ${SESSION.of}`, 'neighbours saved by its two players in the recorded session.'],
       note: `The rules are easy to read: neighbour first. The recorded answers sometimes go their own way. Move the cut-off and see who you would rather play with.`,
       share: summary(state),

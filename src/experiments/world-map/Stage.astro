@@ -9,10 +9,10 @@ const { topic } = Astro.props;
 const arrows = { left: '←', up: '↑', down: '↓', right: '→' };
 ---
 
-<DemoFrame topic={topic} how="Walk and beat stages. The map and its rule are fixed, nothing is random. Watch the two bridges.">
+<DemoFrame topic={topic} how="Walk (tap a spot) and beat stages. You start part-way, with four turns gone. Nothing is random: watch the two bridges.">
   <canvas slot="screen" data-map="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
-    <p class="score"><span>Turns <b data-map="turns">0</b> of {LIMIT}</span> <span>Stages beaten <b data-map="stages">0</b></span></p>
+    <p class="score"><span>Turns <b data-map="turns">4</b> of {LIMIT}</span> <span>Stages beaten <b data-map="stages">4</b></span></p>
     <p class="result" data-map="result" aria-live="polite"></p>
     <p class="cap" data-map="around"></p>
   </Fragment>
@@ -40,7 +40,7 @@ const arrows = { left: '←', up: '↑', down: '↓', right: '→' };
     </details>
     <p class="note">The rule is the video’s. On the map it solves, the best is {VIDEO.plain.stages} stages and {VIDEO.plain.turns} turns without items, or {VIDEO.skip.stages} and {VIDEO.skip.turns} with one item that skips a stage.</p>
     <p class="note">The map is ours, not the one in the video. We drew it so that the same rule and the same kind of search, cheapest first, give those same numbers.</p>
-    <p class="note">Also ours: the {LIMIT}-turn limit, the kite, a robot that stands still, staying where you are when you lose a life, and stages you beat with one press.</p>
+    <p class="note">Also ours: the start at stage 7 with four stages done, the {LIMIT}-turn limit, the kite, a robot that stands still, staying where you are when you lose a life, and stages you beat with one press.</p>
   </Fragment>
 </DemoFrame>
 

@@ -1,13 +1,13 @@
-import { beat, bit, fly, IDS, isOpen, lose, route, stages, START, VIDEO, walk, type SpotId, type State } from '../../algo/worldMap.ts';
+import { beat, bit, fly, IDS, isOpen, lose, route, stages, VIDEO, walk, type SpotId, type State } from '../../algo/worldMap.ts';
 import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { H, paint, place, rest, W } from './draw.ts';
-import { around, count, direction, LIMIT, name, neighbour, outcome, summary, type Dir } from './rules.ts';
+import { around, BEGIN, count, direction, LIMIT, name, neighbour, outcome, summary, type Dir } from './rules.ts';
 
 const STEP_MS = 260;
 const BRIDGE_MS = 450;
 const KEYS: Record<string, Dir> = { a: 'left', w: 'up', s: 'down', d: 'right', arrowleft: 'left', arrowup: 'up', arrowdown: 'down', arrowright: 'right' };
-const HELLO = 'Walk to stage 1, up from your camp.';
+const HELLO = 'Four turns are gone. You are at stage 7: get to the castle, top right.';
 
 export const mount: Mount = (root) => {
   const $ = <T extends HTMLElement>(id: string) => root.querySelector<T>(`[data-map="${id}"]`)!;
@@ -16,7 +16,7 @@ export const mount: Mount = (root) => {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const stop = new AbortController();
   const on = { signal: stop.signal };
-  let state: State = START;
+  let state: State = BEGIN;
   let over = false;
   let frame = 0;
 
@@ -104,11 +104,11 @@ export const mount: Mount = (root) => {
   const flyIt = () => act(fly(state), `You flew over ${name(state.at)}. No turn, and the bridges stayed put.`);
 
   function again() {
-    state = START;
+    state = BEGIN;
     over = false;
     show(HELLO);
     finish();
-    root.querySelector<HTMLButtonElement>('[data-dir="up"]')!.focus({ preventScroll: true });
+    root.querySelector<HTMLButtonElement>('[data-dir="right"]')!.focus({ preventScroll: true });
   }
 
   for (const b of root.querySelectorAll<HTMLButtonElement>('[data-dir]')) b.addEventListener('click', () => go(neighbour(state.at, b.dataset.dir as Dir)), on);

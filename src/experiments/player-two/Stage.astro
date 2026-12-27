@@ -1,9 +1,9 @@
 ---
 import type { Topic } from '../../data/topics';
-import { CUTOFF, MOMENTS, QUESTION, RECORDED } from '../../algo/playerTwo';
+import { CUTOFF, QUESTION, RECORDED } from '../../algo/playerTwo';
 import DemoFrame from '../../components/DemoFrame.astro';
 import { H, W } from './draw';
-import { HEARTS } from './rules';
+import { HEARTS, LEVEL } from './rules';
 interface Props { topic: Topic }
 const { topic } = Astro.props;
 ---
@@ -11,15 +11,15 @@ const { topic } = Astro.props;
 <DemoFrame topic={topic} how="Pick your job, then Player 2 shows theirs: take different ones. Player 2’s answers are recorded, not live.">
   <canvas slot="screen" data-two="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
-    <p class="score"><span>Moment <b data-two="step">1</b> of {MOMENTS.length}</span> <span>Your hearts <b data-two="you">{HEARTS}</b></span> <span>Player 2’s hearts <b data-two="mate">{HEARTS}</b></span></p>
-    <p class="result" data-two="result" aria-live="polite"></p>
-    <p class="cap" data-two="verdict" aria-live="polite"></p>
+    <p class="score"><span>Moment <b data-two="step">1</b> of {LEVEL.length}</span> <span>Your hearts <b data-two="you">{HEARTS}</b></span> <span>Player 2’s hearts <b data-two="mate">{HEARTS}</b></span></p>
   </Fragment>
   <Fragment slot="controls">
     <div class="jobs" role="group" aria-label="Pick your job">
       {[0, 1, 2, 3].map((i) => <button type="button" data-job={i}><kbd>{i + 1}</kbd><span class="words"></span><span class="marks"></span></button>)}
     </div>
     <div class="row"><button type="button" class="main" data-two="next" hidden>Next moment</button></div>
+    <p class="result" data-two="result" aria-live="polite"></p>
+    <p class="cap" data-two="verdict" aria-live="polite"></p>
     <label class="cut">Confidence cut-off <b data-two="cut-value">{CUTOFF.toFixed(2)}</b>
       <input type="range" data-two="cut" min="0" max="1" step="0.01" value={CUTOFF} />
     </label>
@@ -36,13 +36,19 @@ const { topic } = Astro.props;
       <tr><th scope="row">A monster nobody stops</th><td>costs a heart</td></tr>
       <tr><th scope="row">A neighbour nobody fetches</th><td>stays out</td></tr>
     </table>
-    <p class="note">The answers are recordings: Kev-4B, a small model on a home machine, gave them on {RECORDED} while the video was made. One scene was placed by hand; five are read off the screen of the recorded play session, where the cut-off was set lower than {CUTOFF}. Two of those five came back too late to be used in that session.</p>
+    <p class="note">The answers are recordings: Kev-4B, a small model on a home machine, gave them on {RECORDED} while the video was made. The video saved six moments and the yard plays {LEVEL.length} of them. One was placed by hand; the other two are read off the screen of the recorded play session, where the cut-off was set lower than {CUTOFF}. One of those came back too late to be used in that session.</p>
     <p class="note">Kept from the recording: the question, the choice between those jobs, the distances, the probabilities and the confidence. Ours: the yard, the drawings, the wording of the jobs, hearts, what a missed job costs, and setting each moment up afresh. Nothing you do changes the recorded answers.</p>
   </Fragment>
 </DemoFrame>
 
 <style>
-  .jobs { display: grid; gap: 8px; margin-top: 12px; }
+  .jobs { display: grid; gap: 6px; margin-top: 8px; }
+  .jobs button { padding-block: 4px; }
+  /* All four jobs stay on a phone's first screen. */
+  @media (max-width: 760px) {
+    canvas[data-two] { max-width: 224px; margin-inline: auto; }
+    .jobs button { font-size: 14px; }
+  }
   .jobs button { justify-content: flex-start; flex-wrap: wrap; text-align: left; }
   .words { flex: 1 1 12em; }
   .marks { color: var(--p-teal-400); font-variant-numeric: tabular-nums; }

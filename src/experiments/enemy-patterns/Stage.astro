@@ -17,10 +17,8 @@ const { topic } = Astro.props;
   </Fragment>
   <Fragment slot="controls">
     <div class="rule" data-enemy="rule" hidden>
-      <p>Here is its rule. Its number now is <b data-enemy="number"></b>.</p>
-      <p>Multiply by {TOY.mul}, add {TOY.add}, keep the last two digits. The die roll is 1 + that number ÷ 5, rounded down.</p>
-      <p>{MOVES.map((m, i) => `${i * 5 + 1} to ${i * 5 + 5}: ${NAMES[m]}`).join(' · ')}</p>
-      <p>Your six blind moves were rolls <span data-enemy="past"></span>.</p>
+      <p>Its number is <b data-enemy="number"></b>. Multiply by {TOY.mul}, add {TOY.add}, keep the last two digits.</p>
+      <p>{MOVES.map((m, i) => `${i * 25} to ${i * 25 + 24}: ${NAMES[m]}`).join(' · ')}</p>
     </div>
     <div class="row" role="group" aria-label="Guess its next move">
       {MOVES.map((m, i) => <button type="button" data-move={m}>{NAMES[m]} <kbd>{i + 1}</kbd></button>)}
@@ -28,7 +26,7 @@ const { topic } = Astro.props;
   </Fragment>
   <Fragment slot="info">
     <p class="note">The number from the video: seed {SEED} and this rule roll {toyDie(SEED, 5).join(', ')} on a twenty-sided die, the same every time. The rule passes through {toyPeriod(SEED)} numbers before it repeats.</p>
-    <p class="note">The rule and the die are the video’s toy example. The enemy and which roll means which move are ours. After {HALF} guesses you see the rule.</p>
+    <p class="note">The rule and the die are the video’s toy example. The enemy and which roll means which move are ours. After {HALF} guesses you see the rule. The roll is 1 + the number ÷ 5, rounded down, so each move takes 25 numbers.</p>
     <p class="note">The boss in the video works differently: it reads a counter that goes up every frame, so when you reach it decides what it does. That is not modelled here.</p>
   </Fragment>
 </DemoFrame>

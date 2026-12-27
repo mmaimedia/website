@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { beat, fly, IDS, isDown, lose, PATHS, pathsFrom, route, SPOTS, solve, stages, START, VIDEO, walk, type SpotId, type State } from '../src/algo/worldMap.ts';
-import { around, direction, LIMIT, neighbour, outcome, summary } from '../src/experiments/world-map/rules.ts';
+import { around, BEGIN, direction, LIMIT, neighbour, outcome, summary } from '../src/experiments/world-map/rules.ts';
 
 /** Follow a list: a spot to walk to, or 'beat', 'lose', 'fly'. */
 function follow(steps: string, s: State = START): State {
@@ -95,6 +95,33 @@ test('paths are straight, one per direction, and tapping finds the free walk', (
   for (const id of IDS) assert.ok(pathsFrom(id).length);
   assert.deepEqual(route(follow('s1 beat s2 beat'), 'hut')?.map((s) => s.at), ['fork', 'hut']);
   assert.equal(route(START, 's2'), undefined);
+});
+
+test("from our short start both of the video's bests are still open, and beating straight ahead meets a raised bridge", () => {
+  assert.deepEqual(follow('s1 beat s2 beat fork s3 beat s4 beat s7'), BEGIN);
+  for (const [items, want] of [[false, VIDEO.plain], [true, VIDEO.skip]] as const) {
+    const best = solve(BEGIN, items)!;
+    console.log(`${best.turns === want.turns && stages(best) === want.stages ? 'PASS' : 'FAIL'} short start: ${stages(best)} stages, ${best.turns} turns`);
+    assert.deepEqual([stages(best), best.turns], [want.stages, want.turns]);
+  }
+  assert.equal(walk(follow('beat s8 beat', BEGIN), 's9'), 'bridge');
+  assert.equal(outcome(follow('s4 s3 fork hut fork s3 s4 s7 fly s8 beat s9 beat s10 beat castle', BEGIN)), 'win');
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let mashed = BEGIN;
+  while (beat(mashed)) mashed = beat(mashed)!;
+  assert.equal(outcome(mashed), undefined, 'mashing the beat button goes nowhere');
+  let wins = 0;
+  for (let n = 0; n < 1000; n++) {
+    let s = BEGIN;
+    while (!outcome(s)) {
+      const moves = [...pathsFrom(s.at).map((p) => walk(s, p.to)), beat(s), lose(s), fly(s)].filter((m): m is State => !!m && typeof m !== 'string');
+      s = moves[Math.floor(random() * moves.length)];
+    }
+    if (outcome(s) === 'win') wins++;
+  }
+  console.log(`random play from the short start wins ${wins} of 1000`);
+  assert.ok(wins < 300);
 });
 
 test('the words match the state', () => {

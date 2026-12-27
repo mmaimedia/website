@@ -48,7 +48,6 @@ export const mount: Mount = (root) => {
     $('working').textContent = n > HALF ? working(last!) : '';
     $('rule').hidden = !ruled || done;
     if (ruled && !done) $('number').textContent = String(TURNS[n].before);
-    $('past').textContent = TURNS.slice(0, HALF).map((t) => t.roll).join(', ');
     if (!done) return;
     const won = after === HALF;
     end({

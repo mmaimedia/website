@@ -2,6 +2,8 @@ import { IDS, isDown, isOpen, pathsFrom, route, solve, SPOTS, stages, VIDEO, typ
 
 /** The turns you have: the video's best without items. */
 export const LIMIT = VIDEO.plain.turns;
+/** Our short start: at stage 7 with four stages and so four turns behind you. Both of the video's bests are still open. */
+export const BEGIN: State = { at: 's7', from: 's4', turns: 4, beaten: ['s1', 's2', 's3', 's4'], kite: false };
 
 export type Dir = 'left' | 'up' | 'down' | 'right';
 export const DIRS: readonly Dir[] = ['left', 'up', 'down', 'right'];

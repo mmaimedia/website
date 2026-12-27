@@ -1,4 +1,4 @@
-import { alwaysGrab, GRAB, PAYOFFS, SHARE, titForTat, type Move, type Strategy } from '../../algo/retaliation.ts';
+import { alwaysGrab, PAYOFFS, titForTat, type Move, type Strategy } from '../../algo/retaliation.ts';
 
 export const ROUNDS = 5;
 
@@ -7,11 +7,10 @@ export interface Mate {
   rule: string;
   strategy: Strategy;
 }
-/** The first two are the video's players. The grudge holder is ours: retaliation that never forgives. */
+/** The video's two players. */
 export const MATES: readonly Mate[] = [
   { name: 'The grabber', rule: 'grabs every round', strategy: alwaysGrab },
   { name: 'Tit-for-tat', rule: 'shares first, then copies your last move', strategy: titForTat },
-  { name: 'The grudge holder', rule: 'shares until you grab once, then grabs for the rest of the match', strategy: (_mine, theirs) => (theirs.includes(GRAB) ? GRAB : SHARE) },
 ];
 export const MATCHES = MATES.length;
 export const TOTAL_ROUNDS = MATCHES * ROUNDS;
@@ -24,7 +23,7 @@ export interface Round {
   theirPoints: number;
 }
 
-/** The three teammates in a random order. */
+/** The teammates in a random order. */
 export function shuffle(random: () => number = Math.random): Mate[] {
   const order = [...MATES];
   for (let i = order.length - 1; i > 0; i--) {
@@ -79,4 +78,4 @@ export const OUTCOMES: Record<`${Move} ${Move}`, string> = {
 };
 
 export const summary = (history: readonly Round[]) =>
-  `I scored ${score(history)} of a possible ${BEST_SCORE} splitting loot with three mystery teammates. Tit-for-tat in my seat scores ${TIT_FOR_TAT_SCORE}.`;
+  `I scored ${score(history)} of a possible ${BEST_SCORE} splitting loot with two mystery teammates. Tit-for-tat in my seat scores ${TIT_FOR_TAT_SCORE}.`;
