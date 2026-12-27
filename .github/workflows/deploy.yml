@@ -33,7 +33,10 @@ jobs:
       # Skipped on scheduled rebuilds, so a test problem never stops the video list updating.
       - if: github.event_name != 'schedule'
         run: npm test
+      # "[skip feed]" in the pushed commit reuses the live site's video list, for when YouTube's feed is down.
       - run: npm run build
+        env:
+          YOUTUBE_SKIP_FEED: ${{ contains(github.event.head_commit.message, '[skip feed]') && '1' || '' }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
