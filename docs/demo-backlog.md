@@ -8,7 +8,7 @@ How to add one: README, "Add a demo" (one new folder, nothing else to register).
 - [x] 2. mind-games: fireball or jump against an opponent that learns you (code: street-fighter-2 algo)
 - [x] 3. retaliation: share or grab the loot against tit-for-tat and others (code: vg09-tit-for-tat)
 - [x] 4. enemy-patterns: guess the next enemy move, then see the rule (code: rng)
-- [ ] 5. z-targeting: move among enemies with and without lock-on (code: z-targeting)
+- [x] 5. z-targeting: move among enemies with and without lock-on (code: z-targeting)
 - [ ] 6. item-odds: race from any position and roll for items (code: mario-kart-64; check odds against the video)
 - [ ] 7. world-map: explore our own map with the same hidden rules
 - [ ] 8. player-two: small co-op scene with an AI teammate, recorded answers, labelled as recorded (code: ai-player-two)
