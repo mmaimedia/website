@@ -14,13 +14,13 @@ const { video, videoDate } = topic;
 const thumb = await getImage({ src: await wideThumb(video.id), width: 560, height: 315, format: 'webp', quality: 72 });
 const date = new Date(videoDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 
-/** Two sets: an 80s console with rabbit ears and dials, and a 90s box on a VCR. Body, its light edge, its shadow. */
+/** One 80s console with rabbit ears and dials, in five colours, so every TV is the same size. Body, its light edge, its shadow. */
 const SETS = [
-  { console: true, body: '#784421', light: '#a5693f', dark: '#4a2612' },
-  { console: false, body: '#343741', light: '#555968', dark: '#1d1f28' },
-  { console: true, body: '#0d9488', light: '#5eead4', dark: '#115459' },
-  { console: false, body: '#cfc3a8', light: '#fdf6e3', dark: '#8d8371' },
-  { console: true, body: '#d45500', light: '#ff9a4d', dark: '#8a3700' },
+  { body: '#784421', light: '#a5693f', dark: '#4a2612' },
+  { body: '#343741', light: '#555968', dark: '#1d1f28' },
+  { body: '#0d9488', light: '#5eead4', dark: '#115459' },
+  { body: '#cfc3a8', light: '#fdf6e3', dark: '#8d8371' },
+  { body: '#d45500', light: '#ff9a4d', dark: '#8a3700' },
 ];
 const set = SETS[channel % SETS.length];
 /** Wood grain, or nothing on plastic. */
@@ -29,44 +29,24 @@ const grain = channel % SETS.length === 0 ? 'M8 22h22v1H8zM40 23h30v1H40zM78 22h
 const ears = Array.from({ length: 9 }, (_, i) => `M${53 - i * 3} ${15 - i * 2 + 1}h3v2h-3zM${59 + i * 3} ${15 - i * 2 + 1}h3v2h-3z`).join('');
 ---
 
-<a class:list={['tv', { console: set.console }]} href={watchUrl(video.id)} aria-label={`Watch on YouTube: ${video.title}, ${date}`} data-item>
+<a class="tv" href={watchUrl(video.id)} aria-label={`Watch on YouTube: ${video.title}, ${date}`} data-item>
   <span class="set">
     <svg viewBox="0 0 112 108" shape-rendering="crispEdges" aria-hidden="true">
-      {set.console ? (
-        <>
-          <path fill="#9a97a2" d={ears} /><path fill="#fdf6e3" d="M27 0h4v3h-4zM84 0h4v3h-4z" />
-          <path fill="#0f1117" d="M48 17h19v3H48z" />
-          <!-- tapered legs -->
-          <path fill={set.body} d="M14 92h8v5h-1v5h-1v6h-4v-6h-1v-5h-1zM90 92h8v5h-1v5h-1v6h-4v-6h-1v-5h-1z" /><path fill={set.light} d="M14 92h1v5h1v5h1v6h-1v-6h-1v-5h-1zM90 92h1v5h1v5h1v6h-1v-6h-1v-5h-1z" /><path fill={set.dark} d="M14 92h8v2h-8zM90 92h8v2h-8z" />
-          <path fill={set.body} d="M4 20h104v2h2v68h-2v2H4v-2H2V22h2z" />
-          <path fill={set.light} d="M4 20h104v1H4zM2 22h1v68H2z" /><path fill={set.dark} d="M4 91h104v1H4zM109 22h1v68h-1z" />
-          {grain && <path fill={set.dark} d={grain} />}
-          <path fill="#0f1117" d="M7 24h80v58H7zM6 26h82v54H6z" /><path fill="#2a2c37" d="M8 25h78v1H8z" />
-          <!-- dials, channel light, speaker -->
-          <path fill="#1d1f28" d="M91 25h16v56H91z" /><path fill={set.light} d="M91 25h16v1H91z" />
-          <path fill="#cfc3a8" d="M96 28h6v1h2v2h1v4h-1v2h-2v1h-6v-1h-2v-2h-1v-4h1v-2h2z" /><path fill="#4a4d59" d="M98 29h2v8h-2z" />
-          <path fill="#cfc3a8" d="M96 41h6v1h2v2h1v4h-1v2h-2v1h-6v-1h-2v-2h-1v-4h1v-2h2z" /><path fill="#4a4d59" d="M95 45h8v2h-8z" />
-          <path fill="#000" d="M92 54h14v8H92z" />
-          <text x="99.5" y="60.5" text-anchor="middle" fill="#ff7a1a" font-size="5" font-family="'Press Start 2P', monospace">{channel}</text>
-          <path fill="#555968" d="M93 65h12v1H93zM93 68h12v1H93zM93 71h12v1H93zM93 74h12v1H93zM93 77h12v1H93z" />
-        </>
-      ) : (
-        <>
-          <path fill={set.body} d="M5 3h102v2h2v74h-2v2H5v-2H3V5h2z" />
-          <path fill={set.light} d="M5 3h102v1H5zM3 5h1v74H3z" /><path fill={set.dark} d="M5 80h102v1H5zM108 5h1v74h-1z" />
-          <path fill="#0f1117" d="M10 6h92v64H10zM9 8h94v60H9z" />
-          <!-- buttons under the screen -->
-          <path fill={set.dark} d="M10 72h92v6H10z" /><path fill={set.light} d="M13 74h6v2h-6zM21 74h6v2h-6zM29 74h6v2h-6zM37 74h6v2h-6z" />
-          <text x="97" y="77.5" text-anchor="end" fill="#5eead4" font-size="5" font-family="'Press Start 2P', monospace">{`CH${channel}`}</text>
-          <!-- VCR, still on 12:00 -->
-          <path fill="#1d1f28" d="M9 82h94v11H9z" /><path fill="#4a4d59" d="M9 82h94v1H9z" />
-          <path fill="#000" d="M13 85h42v5H13zM60 84h26v7H60z" /><path fill="#343741" d="M14 86h40v1H14z" />
-          <text class="clock" x="73" y="90" text-anchor="middle" fill="#2dd4bf" font-size="4.6" font-family="'Press Start 2P', monospace">12:00</text>
-          <path fill="#4a4d59" d="M90 85h4v2h-4zM96 85h4v2h-4zM90 89h4v2h-4zM96 89h4v2h-4z" />
-          <!-- wooden stand -->
-          <path fill="#a5693f" d="M2 93h108v1H2z" /><path fill="#784421" d="M2 94h108v4H2zM8 98h6v10H8zM98 98h6v10h-6z" /><path fill="#4a2612" d="M2 97h108v1H2zM14 98h1v10h-1zM104 98h1v10h-1z" />
-        </>
-      )}
+      <path fill="#9a97a2" d={ears} /><path fill="#fdf6e3" d="M27 0h4v3h-4zM84 0h4v3h-4z" />
+      <path fill="#0f1117" d="M48 17h19v3H48z" />
+      <!-- tapered legs -->
+      <path fill={set.body} d="M14 92h8v5h-1v5h-1v6h-4v-6h-1v-5h-1zM90 92h8v5h-1v5h-1v6h-4v-6h-1v-5h-1z" /><path fill={set.light} d="M14 92h1v5h1v5h1v6h-1v-6h-1v-5h-1zM90 92h1v5h1v5h1v6h-1v-6h-1v-5h-1z" /><path fill={set.dark} d="M14 92h8v2h-8zM90 92h8v2h-8z" />
+      <path fill={set.body} d="M4 20h104v2h2v68h-2v2H4v-2H2V22h2z" />
+      <path fill={set.light} d="M4 20h104v1H4zM2 22h1v68H2z" /><path fill={set.dark} d="M4 91h104v1H4zM109 22h1v68h-1z" />
+      {grain && <path fill={set.dark} d={grain} />}
+      <path fill="#0f1117" d="M7 24h80v58H7zM6 26h82v54H6z" /><path fill="#2a2c37" d="M8 25h78v1H8z" />
+      <!-- dials, channel light, speaker -->
+      <path fill="#1d1f28" d="M91 25h16v56H91z" /><path fill={set.light} d="M91 25h16v1H91z" />
+      <path fill="#cfc3a8" d="M96 28h6v1h2v2h1v4h-1v2h-2v1h-6v-1h-2v-2h-1v-4h1v-2h2z" /><path fill="#4a4d59" d="M98 29h2v8h-2z" />
+      <path fill="#cfc3a8" d="M96 41h6v1h2v2h1v4h-1v2h-2v1h-6v-1h-2v-2h-1v-4h1v-2h2z" /><path fill="#4a4d59" d="M95 45h8v2h-8z" />
+      <path fill="#000" d="M92 54h14v8H92z" />
+      <text x="99.5" y="60.5" text-anchor="middle" fill="#ff7a1a" font-size="5" font-family="'Press Start 2P', monospace">{channel}</text>
+      <path fill="#555968" d="M93 65h12v1H93zM93 68h12v1H93zM93 71h12v1H93zM93 74h12v1H93zM93 77h12v1H93z" />
     </svg>
     <span class="screen"><img src={thumb.src} alt="" width="560" height="315" loading="lazy" decoding="async" /></span>
   </span>
@@ -83,7 +63,6 @@ const ears = Array.from({ length: 9 }, (_, i) => `M${53 - i * 3} ${15 - i * 2 + 
   /* 3:2 glass with stepped corners. The 16:9 picture sits between black bars, so nothing is cut off. */
   .screen { position: absolute; left: 8.04%; top: 25%; width: 69.64%; height: 48.15%; display: grid; align-items: center; overflow: hidden; background: #06070a;
     clip-path: polygon(0 6%, 1.3% 6%, 1.3% 2%, 4% 2%, 4% 0, 96% 0, 96% 2%, 98.7% 2%, 98.7% 6%, 100% 6%, 100% 94%, 98.7% 94%, 98.7% 98%, 96% 98%, 96% 100%, 4% 100%, 4% 98%, 1.3% 98%, 1.3% 94%, 0 94%); }
-  .tv:not(.console) .screen { left: 9.82%; top: 6.48%; width: 80.36%; height: 57.4%; }
   .screen img { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; filter: saturate(1.15) contrast(1.05); }
   /* scan lines, a glint in the corner, darker towards the edges */
   .screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background:
