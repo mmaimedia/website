@@ -2,7 +2,8 @@
 /**
  * The one layout every demo uses, and its win/loss end screen, which takes the game's place. A demo's Stage.astro fills the slots:
  *   screen    the game's picture          status  score and result lines
- *   controls  what the player presses     info    tables and notes, beside the game (below it on phones)
+ *   controls  what the player presses     info    `how`, tables and notes, beside the game (below it on phones)
+ * Only the title and the goal line are above the game, so a phone shows its first control without scrolling.
  * The page's one video link is the card here: top of the side column, or on phones a slim banner fixed to the top.
  * play.ts shows the end screen with `ending()` from src/experiments/end.ts. Colours, buttons, tables, .score, .result,
  * .cap, .note and .row are styled here; a Stage only styles what is special about it.
@@ -15,7 +16,7 @@ import { wideThumb } from '../lib/thumbs';
 import { watchUrl } from '../lib/topics';
 interface Props {
   topic: Topic;
-  /** What you control and what is fixed, in a sentence or two. */
+  /** What you control and what is fixed, in a short sentence or two. Shown beside or below the game. */
   how: string;
 }
 const { topic, how } = Astro.props;
@@ -28,7 +29,6 @@ const thumb = await wideThumb(topic.video.id);
       <p class="demo-brand">Play with the math</p>
       <h1>{topic.title}</h1>
       <p class="demo-goal">{topic.invite}</p>
-      <p class="demo-how">{how}</p>
     </header>
     <div class="demo-grid">
       <a class="demo-video" href={watchUrl(topic.video.id)}>
@@ -63,7 +63,10 @@ const thumb = await wideThumb(topic.video.id);
           <label data-end="byhand" hidden>Copy this, then paste it in a comment<textarea readonly rows="3"></textarea></label>
         </div>
       </div>
-      <div class="demo-info"><slot name="info" /></div>
+      <div class="demo-info">
+        <p class="demo-how">{how}</p>
+        <slot name="info" />
+      </div>
     </div>
   </div>
 </div>
@@ -75,7 +78,7 @@ const thumb = await wideThumb(topic.video.id);
   .demo-brand { color: var(--p-teal-400); font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
   .demo h1 { max-width: 20em; margin: 8px auto 0; color: var(--p-orange-light); font-size: clamp(26px, 4vw, 42px); text-transform: uppercase; letter-spacing: 0; }
   .demo-goal { margin-top: 10px; font-size: 18px; font-weight: 700; }
-  .demo-how { max-width: 72ch; margin: 6px auto 0; color: var(--p-mist); }
+  .demo-how { margin-bottom: 14px; color: var(--p-cream); }
   .demo-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px clamp(24px, 3vw, 44px); max-width: 1160px; margin: 24px auto 0; align-items: start; }
   .demo-grid { grid-template-rows: auto 1fr; }
   .demo-play { grid-area: 1 / 1 / span 2; }
@@ -127,6 +130,12 @@ const thumb = await wideThumb(topic.video.id);
   @media (max-width: 760px) {
     .demo-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     .demo-play, .demo-info { grid-area: auto; }
+    /* The game comes first: title and goal only above it. */
+    .demo { padding-top: 10px; }
+    .demo-brand { display: none; }
+    .demo h1 { margin-top: 0; font-size: 20px; line-height: 1.2; }
+    .demo-goal { margin-top: 4px; font-size: 15px; line-height: 1.35; }
+    .demo-grid { margin-top: 10px; }
   }
   /* Phones, upright or on their side: the card is a one-line banner that stays at the top. The page starts below it, and
      scroll-padding keeps focused controls and the end screen out from under it. */

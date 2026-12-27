@@ -6,7 +6,7 @@ interface Props { topic: Topic }
 const { topic } = Astro.props;
 ---
 
-<DemoFrame topic={topic} how={`You control the stickiness, the swirl and the gusts. Ready? Take the twin challenge: two copies of the smoke, the same but for a nudge of 0.001 in one box. Make them ${APART * 100}% different within ${SECONDS} seconds.`}>
+<DemoFrame topic={topic} how={`Twin challenge: two copies of the smoke, one nudged by 0.001. Make them ${APART * 100}% different within ${SECONDS} seconds.`}>
   <div class="tank" slot="screen" data-smoke="tank">
     <canvas role="img" aria-label="Live smoke rising from a flame. Drag across it to stir."></canvas>
     <canvas role="img" aria-label="The twin: the same smoke with a tiny nudge" hidden></canvas>
@@ -16,15 +16,15 @@ const { topic } = Astro.props;
     <p class="result" data-smoke="result" aria-live="polite">Drag through the smoke.</p>
   </Fragment>
   <Fragment slot="controls">
-    <div class="sliders">
-      <label>Stickiness<input data-smoke="visc" type="range" min="0" max="1" step="0.01" value={FREE.stickiness} /><small>High: a smooth candle thread</small></label>
-      <label>Swirl boost<input data-smoke="swirl" type="range" min="0" max="0.6" step="0.01" value={FREE.swirl} /><small>The trick games use to keep curls alive</small></label>
-    </div>
     <div class="row">
       <button type="button" class="main" data-smoke="twin">Twin challenge</button>
       <button type="button" data-smoke="stir">Stir</button>
       <button type="button" data-smoke="pause">Pause</button>
       <button type="button" data-smoke="again">Restart</button>
+    </div>
+    <div class="sliders">
+      <label>Stickiness<input data-smoke="visc" type="range" min="0" max="1" step="0.01" value={FREE.stickiness} /><small>High: a smooth candle thread</small></label>
+      <label>Swirl boost<input data-smoke="swirl" type="range" min="0" max="0.6" step="0.01" value={FREE.swirl} /><small>The trick games use to keep curls alive</small></label>
     </div>
   </Fragment>
   <Fragment slot="info">
@@ -38,8 +38,9 @@ const { topic } = Astro.props;
   .tank { display: flex; gap: 2px; height: clamp(260px, 50svh, 460px); border: 2px solid var(--p-teal-500); border-radius: 6px; overflow: hidden; background: var(--p-ink); touch-action: pan-y; cursor: grab; }
   .tank:active { cursor: grabbing; }
   .tank canvas { flex: 1 1 0; width: 0; min-width: 0; height: 100%; border: 0; border-radius: 0; image-rendering: auto; }
-  .sliders { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 8px; }
+  .sliders { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 12px; }
   label { flex: 1 1 210px; font-weight: 700; font-size: 15px; }
   small { display: block; font-size: 14px; font-weight: 400; color: var(--p-mist); }
+  @media (max-width: 760px) { .tank { height: clamp(240px, 42svh, 460px); } }
   input { display: block; width: 100%; height: 32px; accent-color: var(--p-orange-hover); }
 </style>

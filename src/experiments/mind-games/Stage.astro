@@ -9,7 +9,7 @@ const { topic } = Astro.props;
 const table = ['It throws a fireball', 'It waits'].map((name, i) => ({ name, cells: POINTS[i].map((p) => signed(-p)) }));
 ---
 
-<DemoFrame topic={topic} how="You pick: jump or stay down. It picks: throw a fireball, or wait to swat you out of the air. Both commit blind.">
+<DemoFrame topic={topic} how="Jump or stay down. It throws a fireball, or waits to swat you. Both commit blind.">
   <canvas slot="screen" data-mind="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
     <p class="score"><span>Round <b data-mind="round">0</b> of {ROUNDS}</span> <span>Your score <b data-mind="score">0</b></span></p>

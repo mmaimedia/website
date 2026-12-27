@@ -10,7 +10,7 @@ const top = Math.max(...counts);
 const weapon = (boss: string) => BOSSES.find((b) => b.name === boss)!.gives;
 ---
 
-<DemoFrame topic={topic} how="You pick the order. Each boss gives you a weapon, and each is weak to somebody else’s. The first fight is always the hard way. Win the other seven with the right weapon in hand.">
+<DemoFrame topic={topic} how="Each boss gives you a weapon, and each is weak to somebody else’s. Win seven fights with the right one.">
   <div class="picks" slot="screen">
     {BOSSES.map((b) => (
       <button type="button" data-pick={b.name}><b>{b.name}</b><span>Weak to {weapon(b.weakTo)}</span><i>Gives {b.gives}</i></button>

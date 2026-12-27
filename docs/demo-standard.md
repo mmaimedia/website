@@ -1,9 +1,11 @@
 # What a demo is
 
-A short taste of one idea from the video: one level or one mechanic, a minute or two. Not a full game.
+A short taste of one idea from the video: one level or one mechanic, 20 to 30 seconds. Not a full game.
 
 Pattern, taken from the live Smoke and Boss Order demos and the video repo's browser demos:
-- A title and one line that says the goal. No tutorial.
+- A title and one short line that says the goal. No tutorial. Nothing else goes above the game.
+- At 360x780 the game and its first control are on screen without scrolling. Explanations go beside the game (below it
+  on phones) or on the end screen.
 - One small canvas, one mechanic. Touch buttons and keyboard.
 - Quick to restart.
 - The end screen sets your result beside a number or method from the video, then points to the video.
@@ -14,7 +16,8 @@ Pattern, taken from the live Smoke and Boss Order demos and the video repo's bro
 Rules for every demo:
 - It reproduces the video's number with the same model and assumptions, and a test prints it (PASS/FAIL). If it cannot,
   the page says so. Never quietly change the model.
-- The page says in plain words what you control, what is fixed, and the video's number.
+- The page says in plain words what you control, what is fixed, and the video's number: `how` (a short sentence or two)
+  and notes in the `info` slot, never above the game.
 - Same look for all: `DemoFrame.astro` is the layout and `end.ts` the end screen (README, "Add a demo").
 - End screen (shared): Try again, Subscribe, Watch the breakdown, Copy my result & comment on YouTube.
   Each page has one link to its video, one subscribe block and one next-cabinet link, not counting the end screen buttons.

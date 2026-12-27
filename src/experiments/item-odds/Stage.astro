@@ -13,7 +13,7 @@ const does = (i: (typeof ITEMS)[number]) => {
 };
 ---
 
-<DemoFrame topic={topic} how="You pick where to start, then open the boxes. The item you get is luck, weighted by your place when you open it.">
+<DemoFrame topic={topic} how="Pick where to start, then open the boxes. Items are luck, weighted by your place.">
   <canvas slot="screen" data-odds="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
     <p class="score"><span>Box <b data-odds="box">0</b> of {BOXES}</span> <span>Your place <b data-odds="place"></b></span></p>

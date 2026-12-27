@@ -30,3 +30,11 @@ test('a demo page links its video once: a card, a top banner on phones, only Sho
   assert.match(frame, /scroll-padding-top: calc\(var\(--banner\)/, 'focus and the end screen stay clear of the banner');
   assert.match(src('pages/play/[slug].astro'), /shortsOnly=\{!!topic\.experiment\}/);
 });
+
+test('only the title and goal line are above the game, so phones show it at once', () => {
+  const frame = readFileSync(new URL('../src/components/DemoFrame.astro', import.meta.url), 'utf8');
+  const top = frame.slice(frame.indexOf('<header>'), frame.indexOf('</header>'));
+  assert.equal(top.match(/<p /g)?.length, 2, 'brand (hidden on phones) and goal only');
+  assert.match(frame, /\.demo-brand \{ display: none; \}/);
+  assert.ok(frame.indexOf('class="demo-how"') > frame.indexOf('class="demo-info"'), 'how is beside or below the game');
+});

@@ -8,7 +8,7 @@ interface Props { topic: Topic }
 const { topic } = Astro.props;
 ---
 
-<DemoFrame topic={topic} how="You only guess. The enemy picks each move from a fixed seed and a fixed rule, and your guess changes nothing.">
+<DemoFrame topic={topic} how="You only guess. The enemy follows a fixed seed and rule, whatever you say.">
   <canvas slot="screen" data-enemy="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
     <p class="score"><span>Move <b data-enemy="round">0</b> of {ROUNDS}</span> <span>Blind <b data-enemy="blind">0 of 0</b></span> <span>With the rule <b data-enemy="after">not yet</b></span></p>

@@ -49,7 +49,9 @@ Everything is one new folder. No list to edit; a test checks the folder is compl
    - `demo.ts`: `export const demo: Demo = { date: 'YYYY-MM-DD' }`. Add `title`, `invite`, `icon` or `colors` to replace the
      video's wording or look on the cabinet and page. Cabinets are ordered by video release date, not this one.
    - `Stage.astro`: gets the `topic` prop and puts everything inside `<DemoFrame topic={topic} how="...">`, which draws the
-     heading, colours, buttons and end screen. Fill its slots `screen`, `status`, `controls` and `info`; style only what is
+     heading, colours, buttons and end screen. Only the title and the goal line (`invite`, keep it short) sit above the
+     game; `how` (a short sentence or two) and `info` show beside it, below it on phones. A demo takes 20 to 30 seconds,
+     and at 360x780 its first control must be on screen without scrolling. Fill its slots `screen`, `status`, `controls` and `info`; style only what is
      special about this demo, in the colours of `src/experiments/palette.ts`. Never write your own heading, page colours or end
      screen (a test checks).
    - `play.ts`: `export const mount: Mount`. When the game is over, call the function `ending(root, again, signal)` returns,

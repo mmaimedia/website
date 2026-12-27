@@ -8,7 +8,7 @@ interface Props { topic: Topic }
 const { topic } = Astro.props;
 ---
 
-<DemoFrame topic={topic} how="You are Player 1. At each of six moments, pick your job, then Player 2 shows theirs. Take different jobs. Player 2's answers are recorded, not made live.">
+<DemoFrame topic={topic} how="Pick your job, then Player 2 shows theirs: take different ones. Player 2’s answers are recorded, not live.">
   <canvas slot="screen" data-two="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
     <p class="score"><span>Moment <b data-two="step">1</b> of {MOMENTS.length}</span> <span>Your hearts <b data-two="you">{HEARTS}</b></span> <span>Player 2’s hearts <b data-two="mate">{HEARTS}</b></span></p>

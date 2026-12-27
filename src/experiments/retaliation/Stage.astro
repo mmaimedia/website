@@ -9,7 +9,7 @@ const { topic } = Astro.props;
 const table = ['You share', 'You grab'].map((name, i) => ({ name, cells: PAYOFFS[i].map(([you, them]) => `${you} / ${them}`) }));
 ---
 
-<DemoFrame topic={topic} how={`You pick: share or grab. Your teammate picks at the same time. ${MATCHES} teammates, ${ROUNDS} rounds each, in a random order: one always grabs, one plays tit-for-tat, one holds a grudge. You are not told which is which.`}>
+<DemoFrame topic={topic} how={`${MATCHES} teammates, ${ROUNDS} rounds each: one always grabs, one plays tit-for-tat, one holds a grudge. You are not told which.`}>
   <canvas slot="screen" data-loot="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
     <p class="score"><span>Teammate <b data-loot="match">1</b> of {MATCHES}, round <b data-loot="round">0</b> of {ROUNDS}</span> <span>Your score <b data-loot="score">0</b></span></p>

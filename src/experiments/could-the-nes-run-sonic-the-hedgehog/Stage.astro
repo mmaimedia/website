@@ -12,10 +12,9 @@ const n = (v: number) => v.toLocaleString('en-US');
 const scale = (m: typeof NES) => `${(ticksPerFrame(m) / ticksPerFrame(GENESIS)) * 100}%`;
 ---
 
-<DemoFrame topic={topic} how={`You choose how many runners there are, and whether the NES takes a shortcut. Fixed: the clock speeds, and ${SONIC} pixels a frame for every runner.`}>
+<DemoFrame topic={topic} how={`You choose the number of runners and the NES shortcut. Fixed: the clock speeds, and ${SONIC} pixels a frame a runner.`}>
   <canvas slot="screen" data-speed="screen" width={W} height={H} aria-hidden="true"></canvas>
   <Fragment slot="status">
-    <p class="cap key"><span class="across">speed × cosine = across</span> <span class="up">speed × sine = up</span></p>
     {machines.map((m) => {
       const key = m === NES ? 'nes' : 'genesis';
       return (
@@ -38,6 +37,7 @@ const scale = (m: typeof NES) => `${(ticksPerFrame(m) / ticksPerFrame(GENESIS)) 
       <button type="button" data-speed="table" aria-pressed="false"><span>NES shortcut: <span data-speed="table-state">off</span></span></button>
       <button type="button" class="main" data-speed="go" disabled>Lock it in</button>
     </div>
+      <p class="cap key"><span class="across">speed × cosine = across</span> <span class="up">speed × sine = up</span></p>
   </div>
   <Fragment slot="info">
     <table>
