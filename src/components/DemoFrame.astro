@@ -3,11 +3,14 @@
  * The one layout every demo uses, and its win/loss end screen. A demo's Stage.astro fills the slots:
  *   screen    the game's picture          status  score and result lines (stay visible at the end)
  *   controls  what the player presses     info    tables and notes, beside the game (below it on phones)
+ * The page's one video link is the card here: top of the side column, or a row under the game on narrow screens.
  * play.ts shows the end screen with `ending()` from src/experiments/end.ts. Colours, buttons, tables, .score, .result,
  * .cap, .note and .row are styled here; a Stage only styles what is special about it.
  */
+import { Image } from 'astro:assets';
 import type { Topic } from '../data/topics';
 import { SUBSCRIBE_URL } from '../lib/links';
+import { wideThumb } from '../lib/thumbs';
 import { watchUrl } from '../lib/topics';
 interface Props {
   topic: Topic;
@@ -15,6 +18,7 @@ interface Props {
   how: string;
 }
 const { topic, how } = Astro.props;
+const thumb = await wideThumb(topic.video.id);
 ---
 
 <div class="demo">
@@ -52,6 +56,10 @@ const { topic, how } = Astro.props;
           <label data-end="byhand" hidden>Copy this, then paste it in a comment<textarea readonly rows="3"></textarea></label>
         </div>
       </div>
+      <a class="demo-video" href={watchUrl(topic.video.id)}>
+        <Image src={thumb} width={320} height={180} widths={[160, 320]} sizes="(max-width: 760px) 112px, 160px" format="webp" quality={72} alt="" loading="eager" />
+        <span><b>{topic.video.title}</b><span>Watch the video</span></span>
+      </a>
       <div class="demo-info"><slot name="info" /></div>
     </div>
   </div>
@@ -65,7 +73,15 @@ const { topic, how } = Astro.props;
   .demo h1 { max-width: 20em; margin: 8px auto 0; color: #ef8f1c; font-size: clamp(26px, 4vw, 42px); text-transform: uppercase; letter-spacing: 0; }
   .demo-goal { margin-top: 10px; font-size: 18px; font-weight: 700; }
   .demo-how { max-width: 72ch; margin: 6px auto 0; color: #c9ccd6; }
-  .demo-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(24px, 3vw, 44px); max-width: 1160px; margin: 24px auto 0; align-items: start; }
+  .demo-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 16px clamp(24px, 3vw, 44px); max-width: 1160px; margin: 24px auto 0; align-items: start; }
+  .demo-grid { grid-template-rows: auto 1fr; }
+  .demo-play { grid-row: span 2; }
+  .demo-video { display: flex; align-items: center; gap: 12px; padding: 10px; border: 2px solid #4a4080; border-radius: 8px; background: #2b2452; color: #f4e9d4; }
+  .demo-video:hover { border-color: #f4e9d4; }
+  .demo-video img { flex: none; width: 160px; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
+  .demo-video > span { min-width: 0; }
+  .demo-video b { display: block; font-size: 15px; line-height: 1.3; }
+  .demo-video span span { display: block; margin-top: 4px; color: #2dd4bf; font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
   .demo-screen canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid #19b5a0; border-radius: 6px; }
   .demo :where(.score) { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; font-variant-numeric: tabular-nums; }
   .demo :where(.result) { margin-top: 8px; font-size: 19px; font-weight: 800; line-height: 1.3; min-height: 2.6em; }
@@ -102,7 +118,11 @@ const { topic, how } = Astro.props;
   .demo .demo-share { width: 100%; margin-top: 8px; background: none; border-color: transparent; text-decoration: underline; text-underline-offset: 3px; }
   .demo-end label { display: block; margin-top: 8px; font-size: 14px; }
   .demo-end textarea { display: block; width: 100%; margin-top: 4px; padding: 8px; background: #10101a; color: #f4e9d4; border: 1px solid #4a4080; border-radius: 6px; }
-  @media (max-width: 760px) { .demo-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    .demo-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .demo-play { grid-row: auto; }
+    .demo-video img { width: 112px; }
+  }
   @media (max-width: 600px) {
     .demo-top canvas { width: 72px; height: 72px; }
     .demo-end .row { flex-direction: column; }

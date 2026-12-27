@@ -17,6 +17,9 @@ Rules for every demo:
 - Same look for all: `DemoFrame.astro` is the layout and `end.ts` the end screen (README, "Add a demo").
 - End screen (shared): Try again, Subscribe, Watch the breakdown, Copy my result & comment on YouTube.
   Each page has one link to its video, one subscribe block and one next-cabinet link, not counting the end screen buttons.
+- The video link is the card in `DemoFrame.astro` (small thumbnail, title, "Watch the video"): top of the right-hand
+  column on desktop, seen without scrolling; on narrow screens a compact row directly under the game, never above it or
+  sticky. The block below lists only the video's Shorts, and is left out when there are none.
 - Works with keyboard, mouse and touch at 360px width; no external assets; visible focus; a text version of the canvas
   result; respects prefers-reduced-motion.
 

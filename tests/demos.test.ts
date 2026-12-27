@@ -18,3 +18,13 @@ for (const slug of folders)
     assert.match(readFileSync(new URL(`${slug}/play.ts`, root), 'utf8'), /= ending\(root,/, 'play.ts must end with the shared end screen');
     assert.match(readFileSync(new URL(`${slug}/attract.ts`, root), 'utf8'), /export const scene\b/);
   });
+
+test('a demo page links its video once: the card after the game, only Shorts below', () => {
+  const src = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
+  const frame = src('components/DemoFrame.astro');
+  assert.equal(frame.match(/<a class="demo-video" href=\{watchUrl\(topic\.video\.id\)\}/g)?.length, 1);
+  const card = frame.indexOf('<a class="demo-video"');
+  assert.ok(frame.indexOf('class="demo-play"') < card && card < frame.indexOf('class="demo-info"'), 'under the game on narrow screens');
+  assert.doesNotMatch(frame, /sticky/);
+  assert.match(src('pages/play/[slug].astro'), /shortsOnly=\{!!topic\.experiment\}/);
+});
