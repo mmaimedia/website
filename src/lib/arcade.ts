@@ -1,6 +1,6 @@
 /**
  * Turns the channel's uploads into arcade topics. Hand-written topics (src/data/topics.ts) always win; any other full
- * video gets a "Watch" cabinet and page of its own, and Shorts join the full video their description names.
+ * video gets a TV and a page of its own, and Shorts join the full video their description names.
  *
  * A page address is decided once, published in /videos.json, and read back on later builds, so renaming a video on
  * YouTube never breaks a link.
@@ -140,7 +140,7 @@ export function parentOf<V extends Video>(short: Video, full: V[]): V | undefine
   return scored[0]?.score >= 2 && scored[0].score > (scored[1]?.score ?? 0) ? scored[0].v : undefined;
 }
 
-/** Every topic: the hand-written ones plus a Watch cabinet for each remaining full video. `videos` need their slugs. */
+/** Every topic: the hand-written ones plus one for each remaining full video. `videos` need their slugs. */
 export function buildTopics(curated: Topic[], videos: Video[]): Topic[] {
   const known = new Set(curated.map((t) => t.video.id));
   const placed = new Set(curated.flatMap((t) => t.shorts.map((s) => s.id)));

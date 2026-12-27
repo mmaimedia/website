@@ -5,7 +5,7 @@ import { buildTopics, parentOf, signFor, withSlugs } from '../src/lib/arcade.ts'
 
 const vid = (id: string, title: string, published: string, more = {}) => ({ id, title, published, description: '', isShort: false, ...more });
 
-test('a new full video gets a Watch cabinet; a Short does not', () => {
+test('a new full video gets a topic; a Short does not', () => {
   const videos = withSlugs(TOPICS, [vid('newvideo001', 'Why Tetris Pieces Feel Unfair #gaming', '2027-01-05T14:00:00Z'), vid('newshort001', 'Tetris tip', '2027-01-06T14:00:00Z', { isShort: true })]);
   const all = buildTopics(TOPICS, videos);
   assert.equal(all.length, TOPICS.length + 1);

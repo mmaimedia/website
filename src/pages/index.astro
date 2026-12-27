@@ -1,13 +1,20 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Ask from '../components/Ask.astro';
+import Den from '../components/arcade/Den.astro';
 import Room from '../components/arcade/Room.astro';
 import { getTopics } from '../lib/allTopics';
+import { playLane, watchLane } from '../lib/topics';
 
 const topics = await getTopics();
 ---
 
 <Layout>
-  <Room topics={topics}>Play with the math behind classic games. Pick a cabinet: some you can play, the rest you can watch for now.</Room>
+  <Room topics={playLane(topics)}>Play with the math behind classic games. Pick a cabinet, or <a href="#watch">go to the videos</a>.</Room>
+  <Den topics={watchLane(topics)}>Every full video, newest first. Pick a TV to watch it on YouTube.</Den>
   <Ask />
 </Layout>
+
+<style>
+  a { color: #5eead4; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+</style>

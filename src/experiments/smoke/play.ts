@@ -1,7 +1,7 @@
-import { gap, NUDGE, plume, stir, tune } from '../algo/plume.ts';
-import type { FluidRun } from '../algo/fluid.ts';
+import { gap, NUDGE, plume, stir, tune } from '../../algo/plume.ts';
+import type { FluidRun } from '../../algo/fluid.ts';
 import { RAMPS } from './ramp.ts';
-import type { Mount } from './types.ts';
+import type { Mount } from '../types.ts';
 
 const STEP_MS = 1000 / 60;
 /** Grid heights, best first. Slow devices step down until the smoke is smooth. */
@@ -9,7 +9,7 @@ const HEIGHTS = [96, 76, 60, 46];
 /** Time spent actually playing before the page suggests the video. */
 const PLAY_MS = 10_000;
 
-export const mountSmoke: Mount = (root, onPlayed) => {
+export const mount: Mount = (root, onPlayed) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-smoke="${name}"]`)!;
   const tank = $('tank');
   const canvases = [...tank.querySelectorAll('canvas')];

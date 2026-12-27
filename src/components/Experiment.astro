@@ -1,7 +1,5 @@
 ---
 import type { Topic } from '../data/topics';
-import SmokeStage from './SmokeStage.astro';
-import BossStage from './BossStage.astro';
 import { SUBSCRIBE_URL } from '../lib/links';
 import { watchUrl } from '../lib/topics';
 
@@ -9,10 +7,12 @@ interface Props {
   topic: Topic;
 }
 const { topic } = Astro.props;
+const stages = import.meta.glob<{ default: (props: Props) => any }>('../experiments/*/Stage.astro', { eager: true });
+const Stage = stages[`../experiments/${topic.slug}/Stage.astro`].default;
 ---
 
-<div class="experiment" data-experiment={topic.experiment!.id} tabindex="-1">
-  {topic.experiment!.id === 'smoke' ? <SmokeStage topic={topic} /> : <BossStage topic={topic} />}
+<div class="experiment" data-experiment={topic.slug} tabindex="-1">
+  <Stage topic={topic} />
   <noscript><p class="wrap nojs">The experiment needs JavaScript. The videos below work without it.</p></noscript>
   <div role="status">
    <div class="nudge" data-nudge hidden>
@@ -38,18 +38,17 @@ const { topic } = Astro.props;
 </style>
 
 <script>
-  import { mountSmoke } from '../experiments/smoke.ts';
-  import { mountBossOrder } from '../experiments/bossOrder.ts';
   import type { Mount } from '../experiments/types.ts';
 
-  const MOUNTS: Record<string, Mount> = { smoke: mountSmoke, 'boss-order': mountBossOrder };
+  const PLAYS = import.meta.glob<Mount>('../experiments/*/play.ts', { import: 'mount' });
   const KEY = 'ask-dismissed';
   // Storage can be blocked; then the choice just isn't remembered.
   const dismissed = () => { try { return localStorage.getItem(KEY) === '1'; } catch { return false; } };
 
-  document.querySelectorAll<HTMLElement>('[data-experiment]').forEach((root) => {
+  document.querySelectorAll<HTMLElement>('[data-experiment]').forEach(async (root) => {
+    const mount = await PLAYS[`../experiments/${root.dataset.experiment}/play.ts`]();
     const nudge = root.querySelector<HTMLElement>('[data-nudge]')!;
-    const running = MOUNTS[root.dataset.experiment!](root, () => {
+    const running = mount(root, () => {
       if (!dismissed()) nudge.hidden = false;
     });
     nudge.querySelector('[data-dismiss]')!.addEventListener('click', () => {

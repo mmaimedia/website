@@ -1,14 +1,15 @@
 # Demo backlog (branch arcade-demos; not published until the owner says)
 
 One item per fresh agent, in order. Each ends with `npm test` and `npm run build` passing, then a commit.
+How to add one: README, "Add a demo" (one new folder, nothing else to register).
 
-- [ ] 0. Two lanes on the homepage: PLAY (arcade cabinets, playable only) and WATCH (every full video as a thumbnail in an old tube TV). Make adding a demo cheap.
-- [ ] 1. mind-games: fireball or jump against an opponent that learns you (code: street-fighter-2 algo)
-- [ ] 2. retaliation: share or grab the loot against tit-for-tat and others (code: vg09-tit-for-tat)
-- [ ] 3. enemy-patterns: guess the next enemy move, then see the rule (code: rng)
-- [ ] 4. z-targeting: move among enemies with and without lock-on (code: z-targeting)
-- [ ] 5. item-odds: race from any position and roll for items (code: mario-kart-64; check odds against the video)
-- [ ] 6. could-the-nes-run-sonic-the-hedgehog: frame-budget slider, how fast before the screen cannot keep up
+- [x] 0. Two lanes on the homepage: PLAY (arcade cabinets, playable only) and WATCH (every full video as a thumbnail in an old tube TV). Make adding a demo cheap.
+- [ ] 1. could-the-nes-run-sonic-the-hedgehog: frame-budget slider, how fast before the screen cannot keep up
+- [ ] 2. mind-games: fireball or jump against an opponent that learns you (code: street-fighter-2 algo)
+- [ ] 3. retaliation: share or grab the loot against tit-for-tat and others (code: vg09-tit-for-tat)
+- [ ] 4. enemy-patterns: guess the next enemy move, then see the rule (code: rng)
+- [ ] 5. z-targeting: move among enemies with and without lock-on (code: z-targeting)
+- [ ] 6. item-odds: race from any position and roll for items (code: mario-kart-64; check odds against the video)
 - [ ] 7. world-map: explore our own map with the same hidden rules
 - [ ] 8. player-two: small co-op scene with an AI teammate, recorded answers, labelled as recorded (code: ai-player-two)
 - [ ] 9. local-ai: pick an input, watch a small model choose, recorded answers, labelled (code: so01-system-one-models)

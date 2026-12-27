@@ -1,8 +1,8 @@
-import { BOSSES } from '../algo/megaman6.ts';
-import { perfectOrder, weaknessFights } from '../algo/bossOrder.ts';
-import type { Mount } from './types.ts';
+import { BOSSES } from '../../algo/megaman6.ts';
+import { perfectOrder, weaknessFights } from '../../algo/bossOrder.ts';
+import type { Mount } from '../types.ts';
 
-export const mountBossOrder: Mount = (root, onPlayed) => {
+export const mount: Mount = (root, onPlayed) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-boss="${name}"]`)!;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-pick]')];
   const bars = [...root.querySelectorAll<HTMLElement>('[data-bar]')];

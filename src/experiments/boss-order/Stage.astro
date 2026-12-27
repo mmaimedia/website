@@ -1,7 +1,7 @@
 ---
-import type { Topic } from '../data/topics';
-import { BOSSES } from '../algo/megaman6';
-import { tally } from '../algo/bossOrder';
+import type { Topic } from '../../data/topics';
+import { BOSSES } from '../../algo/megaman6';
+import { tally } from '../../algo/bossOrder';
 interface Props { topic: Topic }
 const { topic } = Astro.props;
 const counts = tally(BOSSES);
