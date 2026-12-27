@@ -1,113 +1,95 @@
-import { GENESIS, MARIO, NES, SONIC, start, step } from '../../algo/frameBudget.ts';
+import { GENESIS, load, multiplyRace, NES } from '../../algo/frameBudget.ts';
 import { ending } from '../end.ts';
 import type { Mount } from '../types.ts';
 import { paint } from './draw.ts';
-import { best, limit, outcome, over, RUN_FRAMES, RUNS, summary, used, verdict } from './rules.ts';
+import { fits, fps, GOAL, most, outcome, percent, START, summary, verdict, type Choice } from './rules.ts';
 
-const HEADLINES = { win: 'You found the NES screen’s limit.', draw: 'Sonic’s speed fits, but there was more.', lose: 'The screen could go much faster.' };
+const HEADLINES = { win: 'Fast, yes. But not Sonic.', draw: 'Full speed, but not a full hill.', lose: 'The NES could not keep up.' };
 
 export const mount: Mount = (root) => {
   const $ = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-speed="${name}"]`)!;
   const ctx = $<HTMLCanvasElement>('screen').getContext('2d')!;
   const slider = $<HTMLInputElement>('slider');
-  const go = $<HTMLButtonElement>('run');
+  const table = $<HTMLButtonElement>('table');
+  const go = $<HTMLButtonElement>('go');
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const stop = new AbortController();
   const on = { signal: stop.signal };
-  let speeds: number[] = [];
+  const choice: Choice = { runners: START, table: false };
   let frame = 0;
-  /** Set while a run is playing: ends it at once. */
-  let finish: (() => void) | undefined;
-  let screens: { nes: ReturnType<typeof start>; genesis: ReturnType<typeof start> } | undefined;
-
-  const chosen = () => Number(slider.value);
-  function choose(v: number) {
-    slider.value = String(v);
-    $('speed').textContent = String(chosen());
-  }
+  let ended = false;
+  /** Sixtieths of a second since the last picture, and the frames each machine has finished. */
+  let last: number | undefined;
+  let [nes, genesis] = [0, 0];
 
   function show() {
-    const last = speeds.at(-1);
-    $('runs').textContent = String(speeds.length);
-    $('best').textContent = String(best(speeds));
-    $('result').textContent = last ? verdict(last) : 'Pick a speed, then run.';
-    for (const [key, m] of [['nes', NES], ['genesis', GENESIS]] as const) {
-      const share = last ? used(m, last) : 0;
-      $(`${key}-bar`).style.width = `${Math.min(100, share)}%`;
-      $(`${key}-bar`).classList.toggle('over', share > 100);
-      $(`${key}-used`).textContent = last ? `${share}%` : 'not run yet';
+    slider.value = String(choice.runners);
+    $('runners').textContent = String(choice.runners);
+    table.setAttribute('aria-pressed', String(choice.table));
+    $('table-state').textContent = choice.table ? 'on' : 'off';
+    const loads = { nes: load(NES, choice.runners, choice.table), genesis: load(GENESIS, choice.runners) };
+    for (const key of ['nes', 'genesis'] as const) {
+      for (const part of ['game', 'runners', 'slopes'] as const) $(`${key}-${part}`).style.width = `${(loads[key][part] / loads[key].total) * loads[key].share * 100}%`;
+      $(`${key}-used`).textContent = `${percent(loads[key].share)}%`;
+      $(`${key}-used`).classList.toggle('over', loads[key].share > 1);
     }
+    const text = verdict(choice);
+    if ($('result').textContent !== text) $('result').textContent = text;
+    paint(ctx, choice, nes, genesis);
   }
 
-  function done() {
-    finish = undefined;
-    go.disabled = false;
-    show();
-    if (!over(speeds)) return;
-    const result = outcome(speeds);
+  function finish() {
+    if (ended) return;
+    ended = true;
+    const result = outcome(choice);
+    const used = load(NES, choice.runners, choice.table);
     end({
       outcome: result,
       headline: HEADLINES[result],
-      you: [`${best(speeds)} px`, 'a frame, the fastest your NES screen kept up with.'],
-      video: [`${SONIC} px`, `a frame for Sonic, and ${MARIO} for Mario.`],
-      note: `In our one-column-a-frame model the NES screen keeps up to ${limit(NES)} and the Genesis to ${limit(GENESIS)}, so screen painting alone does not rule out Sonic’s speed.`,
-      share: summary(speeds),
+      you: [`${choice.runners} ${choice.runners === 1 ? 'runner' : 'runners'}`, `at ${fps(used.wait)} frames a second on the NES, ${choice.table ? 'on ramps with no loop.' : 'on real curves.'}`],
+      video: [`${Math.round(multiplyRace())} to 1`, 'Roughly: multiplications the Genesis finishes while the NES does one.'],
+      note: fits(choice)
+        ? `By our estimate the NES carries ${most(false)} runners on real curves and ${most(true)} on ramps. The Genesis had the curves, the loop and most of its frame left.`
+        : `It needed ${percent(used.share)}% of a frame. ${choice.table ? 'Try fewer runners.' : 'Try fewer runners, or the NES shortcut.'}`,
+      share: summary(choice),
     });
   }
 
-  function launch() {
-    if (finish || over(speeds)) return;
-    const speed = chosen();
-    speeds.push(speed);
-    go.disabled = true;
-    $('result').textContent = `Running at ${speed} px a frame…`;
-    let now = { nes: start(NES), genesis: start(GENESIS) };
-    let frames = 0;
-    const advance = (to: number) => {
-      for (; frames < to; frames++) now = { nes: step(now.nes, NES, speed), genesis: step(now.genesis, GENESIS, speed) };
-      screens = now;
-      paint(ctx, screens, to < RUN_FRAMES);
-    };
-    finish = () => {
-      cancelAnimationFrame(frame);
-      advance(RUN_FRAMES);
-      done();
-    };
-    if (still.matches) return finish();
-    let began: number | undefined;
-    const tick = (t: number) => {
-      began ??= t;
-      const to = Math.floor(((t - began) / 1000) * 60);
-      if (to >= RUN_FRAMES) return finish!();
-      advance(to);
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-  }
-
   function again() {
-    speeds = [];
-    screens = undefined;
-    choose(MARIO);
+    ended = false;
+    Object.assign(choice, { runners: START, table: false });
     show();
-    paint(ctx, screens);
     slider.focus({ preventScroll: true });
   }
 
-  slider.addEventListener('input', () => choose(chosen()), on);
+  function tick(t: number) {
+    const passed = last === undefined ? 0 : Math.min(6, ((t - last) / 1000) * 60);
+    last = t;
+    genesis += passed / load(GENESIS, choice.runners).wait;
+    nes += passed / load(NES, choice.runners, choice.table).wait;
+    paint(ctx, choice, Math.floor(nes), Math.floor(genesis));
+    frame = requestAnimationFrame(tick);
+  }
+  function resume() {
+    cancelAnimationFrame(frame);
+    last = undefined;
+    if (!still.matches) frame = requestAnimationFrame(tick);
+  }
+
+  slider.addEventListener('input', () => ((choice.runners = Number(slider.value)), show()), on);
   slider.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.repeat) return;
     e.preventDefault();
-    launch();
+    finish();
   }, on);
-  go.addEventListener('click', launch, on);
-  for (const b of root.querySelectorAll<HTMLButtonElement>('[data-preset]')) b.addEventListener('click', () => choose(b.dataset.preset === 'sonic' ? SONIC : MARIO), on);
+  table.addEventListener('click', () => ((choice.table = !choice.table), show()), on);
+  go.addEventListener('click', finish, on);
+  still.addEventListener('change', resume, on);
   const end = ending(root, again, stop.signal);
   go.disabled = false;
-  choose(MARIO);
   show();
-  paint(ctx, screens);
+  resume();
   // The canvas labels use the pixel font, which may still be loading.
-  document.fonts.load('8px "Press Start 2P"').then(() => !finish && paint(ctx, screens));
-  return { pause: () => finish?.(), resume() {}, destroy: () => (cancelAnimationFrame(frame), stop.abort()) };
+  document.fonts.load('8px "Press Start 2P"').then(() => !stop.signal.aborted && show());
+  return { pause: () => cancelAnimationFrame(frame), resume, destroy: () => (cancelAnimationFrame(frame), stop.abort()) };
 };

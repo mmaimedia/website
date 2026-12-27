@@ -1,34 +1,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { blank, cyclesPerFrame, GENESIS, MARIO, NES, SONIC } from '../src/algo/frameBudget.ts';
-import { best, keepsUp, limit, outcome, over, run, RUNS, summary, used, verdict } from '../src/experiments/could-the-nes-run-sonic-the-hedgehog/rules.ts';
+import { GENESIS, load, MARIO, multiplyRace, NES, SONIC, split, ticksPerFrame } from '../src/algo/frameBudget.ts';
+import { fits, GOAL, MAX, most, outcome, START, summary, verdict } from '../src/experiments/could-the-nes-run-sonic-the-hedgehog/rules.ts';
+import { CURVED, RAMPS, walk } from '../src/experiments/could-the-nes-run-sonic-the-hedgehog/track.ts';
 
-test("the video's numbers: Mario 3.5 pixels a frame, Sonic 6", () => {
-  const ok = MARIO === 3.5 && SONIC === 6;
-  console.log(`${ok ? 'PASS' : 'FAIL'} Mario ${MARIO} px a frame, Sonic ${SONIC}`);
-  assert.ok(ok);
-  assert.equal(cyclesPerFrame(NES), 29781);
-  assert.equal(cyclesPerFrame(GENESIS), 128006);
+test("the video's numbers", () => {
+  const near = (value: number, video: number) => Math.abs(value - video) / video < 0.01;
+  const checks: [string, boolean][] = [
+    [`Mario ${MARIO} and Sonic ${SONIC} pixels a frame (video: 3.5 and 6)`, MARIO === 3.5 && SONIC === 6],
+    [`NES ${ticksPerFrame(NES)} ticks a frame (video: about 30,000)`, near(ticksPerFrame(NES), 30000)],
+    [`Genesis ${ticksPerFrame(GENESIS)} ticks a frame (video: about 128,000)`, near(ticksPerFrame(GENESIS), 128000)],
+    [`Genesis multiply ${GENESIS.multiply} ticks (video: 70 at most)`, GENESIS.multiply === 70],
+    [`${multiplyRace().toFixed(1)} Genesis multiplications to one on the NES (video: about nine)`, Math.round(multiplyRace()) === 9],
+  ];
+  for (const [words, ok] of checks) console.log(`${ok ? 'PASS' : 'FAIL'} ${words}`);
+  for (const [words, ok] of checks) assert.ok(ok, words);
 });
 
-test('a screen keeps up to one column a frame and no further', () => {
-  assert.equal(limit(NES), 8);
-  assert.equal(limit(GENESIS), 16);
-  assert.ok(keepsUp(NES, MARIO) && keepsUp(NES, SONIC));
-  assert.ok(blank(run(NES, 8.5), NES) > 0);
-  assert.equal(blank(run(GENESIS, 8.5), GENESIS), 0);
-  assert.equal(blank(run(NES, 20, 10_000), NES), NES.width);
-  assert.equal(used(NES, SONIC), 75);
-  assert.match(verdict(10), /Genesis kept up/);
-  assert.match(verdict(17), /both ran into blank/);
+test('two multiplications a runner: speed x cosine across, speed x sine up', () => {
+  const flat = split(SONIC, 0);
+  assert.deepEqual([flat.across, flat.up], [6, 0]);
+  const steep = split(SONIC, 32);
+  assert.ok(Math.abs(steep.across - steep.up) < 1e-9 && Math.abs(Math.hypot(steep.across, steep.up) - SONIC) < 1e-9);
+  assert.equal(load(GENESIS, 1).slopes, 2 * 70);
+  assert.equal(load(NES, 1).slopes, 2 * 2 * 140);
 });
 
-test(`the game can be finished within ${RUNS} runs`, () => {
-  assert.ok(!over([]) && !over([6, 12]));
-  assert.ok(over([8]));
-  assert.equal(outcome([12, 6, 9, 8]), 'win');
-  assert.equal(outcome([6, 20, 20, 20]), 'draw');
-  assert.equal(outcome([3.5, 12, 12, 12]), 'lose');
-  assert.equal(best([12]), 0);
-  assert.match(summary([6]), /kept up at 6 pixels a frame in 1 run\./);
+test('the goal needs the shortcut, and even that has a limit', () => {
+  assert.ok(fits({ runners: START, table: false }));
+  assert.ok(most(false) < GOAL && most(true) >= GOAL && most(true) < MAX, `${most(false)} on curves, ${most(true)} on ramps`);
+  assert.ok(load(GENESIS, MAX).share < 0.5);
+  assert.equal(load(NES, GOAL).wait, 2);
+  assert.equal(outcome({ runners: GOAL, table: true }), 'win');
+  assert.equal(outcome({ runners: most(false), table: false }), 'draw');
+  assert.equal(outcome({ runners: GOAL, table: false }), 'lose');
+  assert.equal(outcome({ runners: MAX, table: true }), 'lose');
+  assert.match(verdict({ runners: GOAL, table: false }), /slows down/);
+  assert.match(summary({ runners: GOAL, table: true }), /20 runners on the NES on ramps with no loop: 97%.*in 24%/);
+});
+
+test('the ramps use five slopes; the curves and loop use many', () => {
+  const kinds = (points: [number, number][]) => new Set(walk(points).map((s) => s.angle)).size;
+  assert.equal(kinds(RAMPS), 5);
+  assert.ok(kinds(CURVED) > 100);
 });

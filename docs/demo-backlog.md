@@ -4,7 +4,7 @@ One item per fresh agent, in order. Each ends with `npm test` and `npm run build
 How to add one: README, "Add a demo" (one new folder, nothing else to register).
 
 - [x] 0. Two lanes on the homepage: PLAY (arcade cabinets, playable only) and WATCH (every full video as a thumbnail in an old tube TV). Make adding a demo cheap.
-- [x] 1. could-the-nes-run-sonic-the-hedgehog: frame-budget slider, how fast before the screen cannot keep up
+- [x] 1. could-the-nes-run-sonic-the-hedgehog: runners on hills fill each machine's frame (clock speed, sine and cosine), with the NES table shortcut
 - [x] 2. mind-games: fireball or jump against an opponent that learns you (code: street-fighter-2 algo)
 - [x] 3. retaliation: share or grab the loot against tit-for-tat and others (code: vg09-tit-for-tat)
 - [x] 4. enemy-patterns: guess the next enemy move, then see the rule (code: rng)
