@@ -1,5 +1,5 @@
 /**
- * Headless, silent screenshots of the built site, desktop and phone, plus the page's errors and any sideways overflow.
+ * Headless, silent screenshots of the built site, desktop, phone and phone on its side, plus the page's errors and any sideways overflow.
  *   npm run build && npm run shot -- /play/smoke/ /tmp/shots ["js to run first"]
  * Uses the Chromium that Playwright or CHROME points to. The JS may await; its result is printed.
  */
@@ -10,7 +10,7 @@ import { homedir, tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 
 const [page = '/', out = join(tmpdir(), 'mmai-shots'), js] = process.argv.slice(2);
-const SIZES = { desktop: [1440, 900], phone: [360, 780] };
+const SIZES = { desktop: [1440, 900], phone: [360, 780], landscape: [844, 390] };
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.json': 'application/json' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -74,7 +74,7 @@ try {
     await tab('Runtime.enable');
     await tab('Log.enable');
     await tab('Page.enable');
-    const phone = name === 'phone';
+    const phone = name !== 'desktop';
     await tab('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: phone ? 2 : 1, mobile: phone });
     if (phone) await tab('Emulation.setTouchEmulationEnabled', { enabled: true });
     await tab('Page.navigate', { url: base + page });

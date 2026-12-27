@@ -19,8 +19,10 @@ Rules for every demo:
 - End screen (shared): Try again, Subscribe, Watch the breakdown, Copy my result & comment on YouTube.
   Each page has one link to its video, one subscribe block and one next-cabinet link, not counting the end screen buttons.
 - The video link is the card in `DemoFrame.astro` (small thumbnail, title, "Watch the video"): top of the right-hand
-  column on desktop, seen without scrolling; on narrow screens a compact row directly under the game, never above it or
-  sticky. The block below lists only the video's Shorts, and is left out when there are none.
+  column on desktop, seen without scrolling. On phones (760px wide or less, or a touch screen 500px tall or less) the
+  same element is a one-line banner fixed to the top of the screen; the page starts below it and `scroll-padding-top`
+  keeps controls, end screen buttons and focused elements out from under it. The block below lists only the video's
+  Shorts, and is left out when there are none.
 - Works with keyboard, mouse and touch at 360px width; no external assets; visible focus; a text version of the canvas
   result; respects prefers-reduced-motion.
 

@@ -19,12 +19,14 @@ for (const slug of folders)
     assert.match(readFileSync(new URL(`${slug}/attract.ts`, root), 'utf8'), /export const scene\b/);
   });
 
-test('a demo page links its video once: the card after the game, only Shorts below', () => {
+test('a demo page links its video once: a card, a top banner on phones, only Shorts below', () => {
   const src = (path: string) => readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8');
   const frame = src('components/DemoFrame.astro');
   assert.equal(frame.match(/<a class="demo-video" href=\{watchUrl\(topic\.video\.id\)\}/g)?.length, 1);
-  const card = frame.indexOf('<a class="demo-video"');
-  assert.ok(frame.indexOf('class="demo-play"') < card && card < frame.indexOf('class="demo-info"'), 'under the game on narrow screens');
-  assert.doesNotMatch(frame, /sticky/);
+  assert.ok(frame.indexOf('<a class="demo-video"') < frame.indexOf('class="demo-play"'), 'first in tab order, as it is at the top on phones');
+  assert.match(frame, /@media \(max-width: 760px\), \(max-height: 500px\) and \(pointer: coarse\) \{/);
+  assert.match(frame, /\.demo-video \{ position: fixed; inset: 0 0 auto;/);
+  assert.match(frame, /body:has\(\.demo-video\) \{ padding-top: var\(--banner\); \}/);
+  assert.match(frame, /scroll-padding-top: calc\(var\(--banner\)/, 'focus and the end screen stay clear of the banner');
   assert.match(src('pages/play/[slug].astro'), /shortsOnly=\{!!topic\.experiment\}/);
 });
