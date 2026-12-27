@@ -14,6 +14,8 @@ Pattern, taken from the live Smoke and Boss Order demos and the video repo's bro
 - mmai.media colours only, from `src/experiments/palette.ts` (a test fails on any other colour literal).
 
 Rules for every demo:
+- What the player does must matter: mashing, maxing everything or sloppy play must not win at once.
+- No real win or lose? Cap the play at about 25 seconds from the first input, then show the end screen (`shown`).
 - It reproduces the video's number with the same model and assumptions, and a test prints it (PASS/FAIL). If it cannot,
   the page says so. Never quietly change the model.
 - The page says in plain words what you control, what is fixed, and the video's number: `how` (a short sentence or two)
