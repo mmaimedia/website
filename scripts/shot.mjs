@@ -1,6 +1,7 @@
 /**
  * Headless, silent screenshots of the built site, desktop, phone and phone on its side, plus the page's errors and any sideways overflow.
  *   npm run build && npm run shot -- /play/smoke/ /tmp/shots ["js to run first"]
+ * THEME=light shoots light mode. FRAMES=300,900 also shoots that many ms after the JS, for things that move.
  * Uses the Chromium that Playwright or CHROME points to. The JS may await; its result is printed.
  */
 import { spawn } from 'node:child_process';
@@ -51,7 +52,7 @@ const problems = new Set();
 ws.onmessage = ({ data }) => {
   const m = JSON.parse(data);
   if (m.id) return waiting.get(m.id)(m);
-  if (m.method === 'Runtime.exceptionThrown') problems.add(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  if (m.method === 'Runtime.exceptionThrown') { const d = m.params.exceptionDetails; problems.add(`${d.exception?.description ?? d.text} (${d.url ?? 'unknown page'})`); }
   if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') problems.add(`${m.params.entry.text} ${m.params.entry.url ?? ''}`);
 };
 const send = (method, params = {}, sessionId) => new Promise((resolve, reject) => {
@@ -77,9 +78,17 @@ try {
     const phone = name !== 'desktop';
     await tab('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: phone ? 2 : 1, mobile: phone });
     if (phone) await tab('Emulation.setTouchEmulationEnabled', { enabled: true });
+    if (process.env.THEME) await tab('Page.addScriptToEvaluateOnNewDocument', { source: `localStorage.setItem('theme', '${process.env.THEME}')` });
     await tab('Page.navigate', { url: base + page });
     await sleep(2500);
     if (js) console.log(`${name} js:`, await run(`(async () => { ${js} })()`));
+    const began = Date.now();
+    for (const at of process.env.FRAMES?.split(',').map(Number) ?? []) {
+      await sleep(Math.max(0, began + at - Date.now()));
+      // a frame asked for just as the page changes may never come
+      const { data } = await Promise.race([tab('Page.captureScreenshot', { format: 'jpeg' }), sleep(2000).then(() => ({}))]);
+      if (data) writeFileSync(join(out, `${name}-at-${String(at).padStart(5, '0')}.jpg`), Buffer.from(data, 'base64'));
+    }
     const over = await run('document.documentElement.scrollWidth - innerWidth');
     if (over > 0) problems.add(`${name}: page is ${over}px wider than the screen`);
     const full = await run('document.documentElement.scrollHeight');

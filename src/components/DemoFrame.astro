@@ -10,7 +10,7 @@
  */
 import { Image } from 'astro:assets';
 import type { Topic } from '../data/topics';
-import { CSS_VARS } from '../experiments/palette';
+import { CSS_VARS, LIGHT_VARS } from '../experiments/palette';
 import { SUBSCRIBE_URL } from '../lib/links';
 import { wideThumb } from '../lib/thumbs';
 import { watchUrl } from '../lib/topics';
@@ -23,7 +23,8 @@ const { topic, how } = Astro.props;
 const thumb = await wideThumb(topic.video.id);
 ---
 
-<div class="demo" style={CSS_VARS}>
+<style is:inline set:html={`.demo { ${CSS_VARS} } html:not(.dark) .demo { ${LIGHT_VARS} }`}></style>
+<div class="demo">
   <div class="wrap">
     <header>
       <p class="demo-brand">Play with the math</p>
@@ -91,6 +92,8 @@ const thumb = await wideThumb(topic.video.id);
   .demo-video b { display: block; font-size: 15px; line-height: 1.3; }
   .demo-video i { font-style: normal; }
   .demo-video span span { display: block; margin-top: 4px; color: var(--p-teal-400); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  /* the cabinet's screen on the homepage turns into this one */
+  .demo-screen { view-transition-name: game; }
   .demo-screen canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 2px solid var(--p-teal-500); border-radius: 6px; }
   .demo :where(.score) { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; font-variant-numeric: tabular-nums; }
   .demo :where(.result) { margin-top: 8px; font-size: 19px; font-weight: 800; line-height: 1.3; min-height: 2.6em; }
@@ -163,4 +166,13 @@ const thumb = await wideThumb(topic.video.id);
     .demo-end .row { flex-direction: column; }
     .demo-end .row > * { flex: none; }
   }
+</style>
+
+<style is:global>
+  /* walkUp.ts zooms into a cabinet's screen; here that screen shrinks into the game's place */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+  ::view-transition-group(game) { animation-duration: 0.5s; }
+  ::view-transition-old(game), ::view-transition-new(game) { height: 100%; object-fit: cover; }
 </style>
