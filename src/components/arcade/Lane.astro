@@ -21,12 +21,14 @@ const Heading = `h${level}` as 'h1';
     <p><slot name="lead" /></p>
     <div class="nav">
       <button type="button" class="still" data-still aria-pressed="false" hidden>Pause</button>
-      <button type="button" data-go="-1" aria-label={`Previous ${items}`}>◀</button>
-      <button type="button" data-go="1" aria-label={`More ${items}`}>▶</button>
     </div>
   </div>
-  <div class="scroller" data-scroller>
-    <ol><slot /></ol>
+  <div class="stage">
+    <button type="button" class="side prev" data-go="-1" aria-label={`Previous ${items}`}>◀</button>
+    <div class="scroller" data-scroller>
+      <ol><slot /></ol>
+    </div>
+    <button type="button" class="side next" data-go="1" aria-label={`More ${items}`}>▶</button>
   </div>
 </section>
 
@@ -37,12 +39,18 @@ const Heading = `h${level}` as 'h1';
   .top p { flex: 1 1 260px; color: #eadfca; }
   .neon { font: clamp(26px, 5vw, 44px)/1.1 'Press Start 2P', monospace; color: #fff4e2; text-shadow: 0 0 2px var(--glow); }
   .nav { display: flex; gap: 8px; }
-  .nav button { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }
+  .nav button, .side { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }
   .nav .still { width: auto; padding-inline: 14px; font-size: 14px; font-weight: 600; }
   .nav .still[hidden] { display: none; }
   .nav .still[aria-pressed='true'] { background: #0b756c; color: #fff; }
-  .nav button:hover { background: #0d9488; color: #fff; }
-  .nav button:focus-visible { outline: 3px solid #fdf6e3; }
+  .nav button:hover, .side:hover { background: #0d9488; color: #fff; }
+  .nav button:focus-visible, .side:focus-visible { outline: 3px solid #fdf6e3; }
+  /* one arrow at each edge of the ring; the row without script scrolls by itself */
+  .stage { position: relative; }
+  .side { display: none; position: absolute; z-index: 200; top: 45%; }
+  .side.prev { left: max(8px, 2vw); }
+  .side.next { right: max(8px, 2vw); }
+  .ring .side { display: block; }
   .scroller { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: max(16px, 4vw, calc((100vw - 1240px) / 2 + 4vw)); scrollbar-color: #d45500 #0f1117; }
   ol {
     list-style: none; margin: 0; display: flex; align-items: flex-end; gap: clamp(18px, 2.4vw, 34px); width: max-content; min-width: 100%;
