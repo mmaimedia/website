@@ -42,6 +42,8 @@ const abs = (path: string) => new URL(path, Astro.site).href;
     <script is:inline>
       // Before first paint, so the page never flashes the wrong theme. Storage may be blocked.
       try { if (localStorage.getItem('theme') === 'light') document.documentElement.classList.remove('dark'); } catch {}
+      // The browser may skip the fade from a cabinet into its game, for example when the window is resized. The page still opens, so that is not an error.
+      addEventListener('unhandledrejection', (e) => { if (/^Transition was (skipped|aborted)/.test(e.reason?.message)) e.preventDefault(); });
     </script>
   </head>
   <body>

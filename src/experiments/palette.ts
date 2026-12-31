@@ -47,7 +47,30 @@ export const P = {
   skin: '#c6895a',
 } as const;
 
-/** `P` as CSS variables. */
-export const CSS_VARS = Object.entries(P)
-  .map(([name, value]) => `--p-${name.replace(/[A-Z]|\d+/g, (part) => `-${part.toLowerCase()}`)}: ${value}`)
-  .join('; ');
+/**
+ * Light mode for the page round a game: the names keep their jobs (`cream` is the text, `night` the page), the values change.
+ * Canvas pictures use `P` and stay dark in both modes, like a real screen.
+ */
+export const LIGHT: Partial<Record<keyof typeof P, string>> = {
+  ink: '#fffdf7',
+  night: '#fdf6e3',
+  panel: '#fffaf0',
+  raised: '#ecdab3',
+  line: '#8d8371',
+  mist: '#5c5647',
+  cream: '#1d1f28',
+  orangeHover: '#b04600',
+  orangeLight: '#b04600',
+  teal800: '#bfe8dd',
+  teal500: '#0b756c',
+  teal400: '#0b756c',
+};
+
+const cssVars = (colours: Record<string, string>) =>
+  Object.entries(colours)
+    .map(([name, value]) => `--p-${name.replace(/[A-Z]|\d+/g, (part) => `-${part.toLowerCase()}`)}: ${value}`)
+    .join('; ');
+
+/** `P` as CSS variables, and the ones light mode replaces. */
+export const CSS_VARS = cssVars(P);
+export const LIGHT_VARS = cssVars(LIGHT);

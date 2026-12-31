@@ -24,7 +24,8 @@ Node 22.18 or newer. `npm ci`, `npm run dev`, `npm test`, `npm run build`.
 
 - `npm run build:local` builds from the live site's own video list, for when YouTube's feed is down. Never deploy it.
 - `npm run shot -- /play/<slug>/ <folder> ["js to run first"]` after a build: headless, silent screenshots at desktop and
-  phone size. Fails on page errors or sideways scrolling.
+  phone size. Fails on page errors or sideways scrolling. `THEME=light` shoots light mode; `FRAMES=300,900` also shoots at
+  those times (ms) after the JS.
 
 ## The homepage
 
@@ -33,6 +34,14 @@ Node 22.18 or newer. `npm ci`, `npm run dev`, `npm test`, `npm run build`.
 
 Each lane is a ring that turns by itself. It waits under the mouse, on keyboard focus and after a swipe or click;
 Pause stops it, and reduced motion turns it off. Without script it is a row that scrolls.
+
+Picking the front cabinet plays a short scene (`walkUp.ts`): the character walks up, turns his back, plays, and the camera
+goes into the screen and out into the demo. A click or key skips it, Escape cancels it, reduced motion opens the demo at once.
+
+Light mode: each component has its own `html:not(.dark)` colors; demo pages take theirs from `LIGHT` in
+`src/experiments/palette.ts`. Game pictures stay dark in both modes.
+
+Links that leave the site open in a new tab. `src/middleware.ts` adds that to every page, so write them as normal links.
 
 ## New videos
 

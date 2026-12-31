@@ -3,7 +3,7 @@
 ---
 
 <button
-  class="theme-toggle relative inline-flex h-9 w-17 items-center rounded-md border border-light-300 dark:border-dark-300 bg-light-200 dark:bg-dark-300 text-light-800 dark:text-dark-900 transition-colors hover:bg-light-300 dark:hover:bg-dark-400 focus:outline-none focus:ring-2 focus:ring-teal focus:ring-offset-2 dark:focus:ring-offset-dark-950"
+  class="theme-toggle relative inline-flex h-9 w-17 items-center rounded-md border border-light-500 dark:border-dark-300 bg-light-200 dark:bg-dark-300 text-light-800 dark:text-dark-900 transition-colors hover:bg-light-300 dark:hover:bg-dark-400 focus:outline-none focus:ring-2 focus:ring-teal focus:ring-offset-2 dark:focus:ring-offset-dark-950"
   role="switch"
   aria-label="Toggle dark mode"
   aria-checked="true"
@@ -22,6 +22,7 @@
 
   function updateToggle() {
     const isDark = html.classList.contains('dark');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0f1117' : '#fffaf0');
     toggles.forEach((toggle) => toggle.setAttribute('aria-checked', String(isDark)));
     knobs.forEach((knob) => {
       knob.style.transform = isDark ? 'translateX(32px)' : 'translateX(0)';

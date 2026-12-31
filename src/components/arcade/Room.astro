@@ -3,7 +3,7 @@ import { ITCH_URL } from '../../lib/links';
 import type { Topic } from '../../data/topics';
 import Cabinet from './Cabinet.astro';
 import Lane from './Lane.astro';
-import { PLAYER, pixelPath } from './art';
+import { PLAYER, POSES, pixelPath } from './art';
 
 interface Props {
   /** Playable topics, newest video first. */
@@ -13,7 +13,7 @@ const { topics } = Astro.props;
 /** The company's character stands after this many cabinets in the row; in the ring he stands beside the front one. */
 const playerAfter = Math.min(2, topics.length);
 /** Skin goes under the eyes too, so the wall can never show through them. */
-const FACE = PLAYER.rows.map((row) => row.replaceAll('k', 'c'));
+const underEyes = (rows: string[]) => rows.map((row) => row.replaceAll('k', 'c'));
 ---
 
 <Lane id="play" name="PLAY" level={1} items="cabinets" href={ITCH_URL} to="our itch.io page">
@@ -24,7 +24,11 @@ const FACE = PLAYER.rows.map((row) => row.replaceAll('k', 'c'));
       {i === playerAfter - 1 && (
         <li class="player" aria-hidden="true">
           <svg viewBox="0 0 11 17" shape-rendering="crispEdges">
-            {Object.entries(PLAYER.colors).map(([c, fill]) => <path fill={fill} d={pixelPath(c === 'c' ? FACE : PLAYER.rows, c)} />)}
+            {Object.entries(POSES).map(([pose, rows]) => (
+              <g data-pose={pose} class:list={{ on: pose === 'front' }}>
+                {Object.entries(PLAYER.colors).map(([c, fill]) => <path fill={fill} d={pixelPath(c === 'c' ? underEyes(rows) : rows, c, -2)} />)}
+              </g>
+            ))}
           </svg>
         </li>
       )}
@@ -35,16 +39,32 @@ const FACE = PLAYER.rows.map((row) => row.replaceAll('k', 'c'));
 <style>
   li { --cab: clamp(196px, 23vw, 272px); }
   li.player { width: calc(var(--cab) * 0.5); align-self: flex-end; margin-bottom: 92px; scroll-snap-align: none; }
-  .player svg { display: block; width: 100%; }
+  .player svg { display: block; width: 100%; overflow: visible; }
+  .player g:not(.on) { display: none; }
   :global(.play.paused .cta) { animation: none; }
   /* first in the row on phones, so he is on screen right away */
   @media (max-width: 600px) { li.player { width: 108px; order: -1; scroll-snap-align: start; } }
-  :global(.ring) li.player { grid-area: 1 / 1; z-index: 100; width: calc(var(--cab) * 0.5); transform: translateX(calc(var(--cab) * -0.73)); margin-bottom: 88px; pointer-events: none; }
-  @media (max-width: 600px) { :global(.ring) li.player { width: calc(var(--cab) * 0.42); transform: translateX(calc(var(--cab) * -0.58)); } }
+  /* --wide: his width in cabinets; --at: how far from the middle of the front cabinet he waits */
+  :global(.ring) li.player { --wide: 0.5; --at: -0.73; grid-area: 1 / 1; z-index: 100; width: calc(var(--cab) * var(--wide)); transform: translateX(calc(var(--cab) * var(--at))); transform-origin: 50% 100%; margin-bottom: 88px; pointer-events: none; }
+  @media (max-width: 600px) { :global(.ring) li.player { --wide: 0.42; --at: -0.58; } }
+  /* someone is starting a game (walkUp.ts) */
+  :global(.playing .cta), :global(.playing .new) { visibility: hidden; }
+  :global(.playing .cab .machine) { transform: none; }
+  :global(.playing [data-slot='0'] .plaque) { opacity: 0; transition: opacity 0.2s; } /* he stands here */
+  :global(.playing .zoomed .screen) { view-transition-name: game; }
+</style>
+
+<style is:global>
+  /* the zoom into a cabinet's screen carries on into the game's page (DemoFrame.astro has the other half) */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+  }
+  html:has(.playing) { overflow-x: clip; }
 </style>
 
 <script>
   import { startAttract } from '../../experiments/attract.ts';
+  import { walkUp } from './walkUp.ts';
 
   const room = document.getElementById('play')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,4 +74,5 @@ const FACE = PLAYER.rows.map((row) => row.replaceAll('k', 'c'));
     room.classList.toggle('paused', paused);
     screens.forEach((s) => s?.setPaused(paused));
   });
+  walkUp(room);
 </script>
