@@ -77,3 +77,17 @@ The ring arrows now sit at the sides, and Pause is in the upper right corner of 
 itch.io page and the WATCH name opens the YouTube channel.
 
 ![PLAY and WATCH with their links](devlog/08-side-doors.png)
+
+## 09-step-up-and-play
+
+Covers everything after `06da734`, up to `93fdfa3`.
+
+Picking a cabinet now starts a short scene. The company's character walks out in front of it, turns his back to us, takes the
+controls and plays, then the view goes into the screen and the demo opens. A click or key skips it.
+
+Light mode now changes the whole site. Before, the arcade, the demo pages, the header and the footer stayed dark.
+Game screens stay dark in both modes.
+
+Links to YouTube, itch.io and other sites open in a new tab, so the arcade stays open.
+
+![The character playing a cabinet, in light mode](devlog/09-step-up-and-play.png)
