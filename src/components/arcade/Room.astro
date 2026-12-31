@@ -1,4 +1,5 @@
 ---
+import { ITCH_URL } from '../../lib/links';
 import type { Topic } from '../../data/topics';
 import Cabinet from './Cabinet.astro';
 import Lane from './Lane.astro';
@@ -15,7 +16,7 @@ const playerAfter = Math.min(2, topics.length);
 const FACE = PLAYER.rows.map((row) => row.replaceAll('k', 'c'));
 ---
 
-<Lane id="play" name="PLAY" level={1} items="cabinets">
+<Lane id="play" name="PLAY" level={1} items="cabinets" href={ITCH_URL} to="our itch.io page">
   <slot slot="lead" />
   {topics.map((t, i) => (
     <>

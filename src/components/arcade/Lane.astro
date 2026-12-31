@@ -10,39 +10,56 @@ interface Props {
   level: 1 | 2;
   /** What the lane holds, for the buttons: "cabinets". */
   items: string;
+  /** Makes the name a link that leaves the site. */
+  href?: string;
+  /** Where that link goes, for screen readers: "our YouTube channel". */
+  to?: string;
 }
-const { id, name, level, items } = Astro.props;
+const { id, name, level, items, href, to } = Astro.props;
 const Heading = `h${level}` as 'h1';
 ---
 
 <section class={`lane ${id}`} id={id} aria-labelledby={`${id}-name`} data-lane>
   <div class="top">
-    <Heading class="neon" id={`${id}-name`}>{name}</Heading>
+    <Heading class="neon" id={`${id}-name`}>
+      {href ? <a href={href} aria-label={`${name}: ${to}`}>{name}<span aria-hidden="true">↗</span></a> : name}
+    </Heading>
     <p><slot name="lead" /></p>
     <div class="nav">
       <button type="button" class="still" data-still aria-pressed="false" hidden>Pause</button>
-      <button type="button" data-go="-1" aria-label={`Previous ${items}`}>◀</button>
-      <button type="button" data-go="1" aria-label={`More ${items}`}>▶</button>
     </div>
   </div>
-  <div class="scroller" data-scroller>
-    <ol><slot /></ol>
+  <div class="stage">
+    <button type="button" class="side prev" data-go="-1" aria-label={`Previous ${items}`}>◀</button>
+    <div class="scroller" data-scroller>
+      <ol><slot /></ol>
+    </div>
+    <button type="button" class="side next" data-go="1" aria-label={`More ${items}`}>▶</button>
   </div>
 </section>
 
 <style>
   .lane { --glow: #ff9a4d, 0 0 10px #ff7a1a, 0 0 28px #d45500; position: relative; background: #12131b; color: #fdf6e3; overflow: hidden; overflow: clip; }
   .lane.watch { --glow: #5eead4, 0 0 10px #14b8a3, 0 0 28px #0d9488; background: #1a120d; }
-  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 26px max(16px, 4vw, calc((100% - 1240px) / 2 + 4vw)) 18px; }
+  .top { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 26px max(16px, 4vw, calc((100% - 1240px) / 2 + 4vw)) 18px; padding-right: max(110px, 2vw + 100px, calc((100% - 1240px) / 2 + 4vw)); }
   .top p { flex: 1 1 260px; color: #eadfca; }
   .neon { font: clamp(26px, 5vw, 44px)/1.1 'Press Start 2P', monospace; color: #fff4e2; text-shadow: 0 0 2px var(--glow); }
-  .nav { display: flex; gap: 8px; }
-  .nav button { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }
+  .neon a:hover, .neon a:focus-visible { text-decoration: underline; text-underline-offset: 8px; }
+  .neon span { display: inline-block; font-size: 0.5em; vertical-align: top; margin-left: 0.3em; color: #5eead4; }
+  /* in the corner, lined up with the right arrow */
+  .nav { position: absolute; top: 22px; right: max(8px, 2vw); }
+  .nav button, .side { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }
   .nav .still { width: auto; padding-inline: 14px; font-size: 14px; font-weight: 600; }
   .nav .still[hidden] { display: none; }
   .nav .still[aria-pressed='true'] { background: #0b756c; color: #fff; }
-  .nav button:hover { background: #0d9488; color: #fff; }
-  .nav button:focus-visible { outline: 3px solid #fdf6e3; }
+  .nav button:hover, .side:hover { background: #0d9488; color: #fff; }
+  .nav button:focus-visible, .side:focus-visible { outline: 3px solid #fdf6e3; }
+  /* one arrow at each edge of the ring; the row without script scrolls by itself */
+  .stage { position: relative; }
+  .side { display: none; position: absolute; z-index: 200; top: 45%; }
+  .side.prev { left: max(8px, 2vw); }
+  .side.next { right: max(8px, 2vw); }
+  .ring .side { display: block; }
   .scroller { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: max(16px, 4vw, calc((100vw - 1240px) / 2 + 4vw)); scrollbar-color: #d45500 #0f1117; }
   ol {
     list-style: none; margin: 0; display: flex; align-items: flex-end; gap: clamp(18px, 2.4vw, 34px); width: max-content; min-width: 100%;
@@ -80,7 +97,7 @@ const Heading = `h${level}` as 'h1';
   .ring ol > :global(li.gone) { pointer-events: none; }
   .ring :global([data-item]) { -webkit-user-drag: none; user-select: none; }
   @media (prefers-reduced-motion: reduce) { .ring ol > :global(li[data-slot]) { transition: none; } }
-  @media (max-width: 600px) { .top { padding-block: 20px 14px; } }
+  @media (max-width: 600px) { .top { padding-block: 20px 14px; padding-right: 16px; } .nav { top: 16px; } }
 </style>
 
 <script>
