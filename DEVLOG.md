@@ -58,3 +58,13 @@ seconds. They share one look and one end screen, and their words are short and p
 newest video first, like WATCH.
 
 ![The PLAY row of the arcade](devlog/06-play-the-math.png)
+
+## 07-round-and-round
+
+Covers everything after `bfa2e79`, up to `150fa5a`.
+
+No more scrolling sideways on the homepage. The cabinets and the TVs each stand in a ring that turns by itself, with the
+front one big and the rest smaller behind it. It waits under the mouse, and has Pause and arrow buttons. The company's
+character is bigger, and the wall can no longer show through their eyes.
+
+![The turning ring of cabinets](devlog/07-round-and-round.png)
