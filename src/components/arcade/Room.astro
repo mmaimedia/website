@@ -9,20 +9,21 @@ interface Props {
   topics: Topic[];
 }
 const { topics } = Astro.props;
-/** The company's character stands after this many cabinets, so he is in view as the page opens. */
+/** The company's character stands after this many cabinets in the row; in the ring he stands beside the front one. */
 const playerAfter = Math.min(2, topics.length);
+/** Skin goes under the eyes too, so the wall can never show through them. */
+const FACE = PLAYER.rows.map((row) => row.replaceAll('k', 'c'));
 ---
 
 <Lane id="play" name="PLAY" level={1} items="cabinets">
   <slot slot="lead" />
-  <button slot="buttons" type="button" class="still" data-still aria-pressed="false">Pause screens</button>
   {topics.map((t, i) => (
     <>
       <li><Cabinet topic={t} isNew={i === 0} /></li>
       {i === playerAfter - 1 && (
         <li class="player" aria-hidden="true">
           <svg viewBox="0 0 11 17" shape-rendering="crispEdges">
-            {Object.entries(PLAYER.colors).map(([c, fill]) => <path fill={fill} d={pixelPath(PLAYER.rows, c)} />)}
+            {Object.entries(PLAYER.colors).map(([c, fill]) => <path fill={fill} d={pixelPath(c === 'c' ? FACE : PLAYER.rows, c)} />)}
           </svg>
         </li>
       )}
@@ -32,11 +33,13 @@ const playerAfter = Math.min(2, topics.length);
 
 <style>
   li { --cab: clamp(196px, 23vw, 272px); }
-  li.player { width: calc(var(--cab) * 0.36); align-self: flex-end; margin-bottom: 92px; scroll-snap-align: none; }
+  li.player { width: calc(var(--cab) * 0.5); align-self: flex-end; margin-bottom: 92px; scroll-snap-align: none; }
   .player svg { display: block; width: 100%; }
   :global(.play.paused .cta) { animation: none; }
   /* first in the row on phones, so he is on screen right away */
-  @media (max-width: 600px) { li.player { width: 78px; order: -1; scroll-snap-align: start; } }
+  @media (max-width: 600px) { li.player { width: 108px; order: -1; scroll-snap-align: start; } }
+  :global(.ring) li.player { grid-area: 1 / 1; z-index: 100; width: calc(var(--cab) * 0.5); transform: translateX(calc(var(--cab) * -0.73)); margin-bottom: 88px; pointer-events: none; }
+  @media (max-width: 600px) { :global(.ring) li.player { width: calc(var(--cab) * 0.42); transform: translateX(calc(var(--cab) * -0.58)); } }
 </style>
 
 <script>
@@ -45,11 +48,9 @@ const playerAfter = Math.min(2, topics.length);
   const room = document.getElementById('play')!;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const screens = [...room.querySelectorAll<HTMLCanvasElement>('canvas[data-attract]')].map((c) => startAttract(c, calm));
-  const still = room.querySelector<HTMLButtonElement>('[data-still]')!;
-  still.hidden = calm; // nothing moves with reduced motion on
-  still.addEventListener('click', () => {
-    const paused = room.classList.toggle('paused');
-    still.setAttribute('aria-pressed', String(paused));
+  room.addEventListener('lane:pause', (e) => {
+    const paused = (e as CustomEvent<boolean>).detail;
+    room.classList.toggle('paused', paused);
     screens.forEach((s) => s?.setPaused(paused));
   });
 </script>

@@ -31,6 +31,9 @@ Node 22.18 or newer. `npm ci`, `npm run dev`, `npm test`, `npm run build`.
 - **PLAY**: the arcade. Only videos with a demo, newest video first; the first is marked NEW.
 - **WATCH**: every full video on an old TV, newest first. Each TV opens YouTube.
 
+Each lane is a ring that turns by itself. It waits under the mouse, on keyboard focus and after a swipe or click;
+Pause stops it, and reduced motion turns it off. Without script it is a row that scrolls.
+
 ## New videos
 
 A new full video gets a TV and a page by itself at the next daily rebuild. A line `Arcade: SMOKE` in its description chooses

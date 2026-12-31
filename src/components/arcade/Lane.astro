@@ -1,11 +1,14 @@
 ---
-/** One horizontal lane of the homepage: a neon name, scroll buttons, and a row of links (each marked data-item) on a floor. */
+/**
+ * One lane of the homepage: a neon name, buttons, and links (each marked data-item) on a floor.
+ * With script the links stand in a ring that turns by itself; without it they are a row that scrolls.
+ */
 interface Props {
   id: string;
   name: string;
   /** Page heading level: the first lane holds the h1. */
   level: 1 | 2;
-  /** What the lane holds, for the scroll buttons: "cabinets". */
+  /** What the lane holds, for the buttons: "cabinets". */
   items: string;
 }
 const { id, name, level, items } = Astro.props;
@@ -17,7 +20,7 @@ const Heading = `h${level}` as 'h1';
     <Heading class="neon" id={`${id}-name`}>{name}</Heading>
     <p><slot name="lead" /></p>
     <div class="nav">
-      <slot name="buttons" />
+      <button type="button" class="still" data-still aria-pressed="false" hidden>Pause</button>
       <button type="button" data-go="-1" aria-label={`Previous ${items}`}>◀</button>
       <button type="button" data-go="1" aria-label={`More ${items}`}>▶</button>
     </div>
@@ -28,18 +31,18 @@ const Heading = `h${level}` as 'h1';
 </section>
 
 <style>
-  .lane { --glow: #ff9a4d, 0 0 10px #ff7a1a, 0 0 28px #d45500; position: relative; background: #12131b; color: #fdf6e3; overflow: hidden; }
+  .lane { --glow: #ff9a4d, 0 0 10px #ff7a1a, 0 0 28px #d45500; position: relative; background: #12131b; color: #fdf6e3; overflow: hidden; overflow: clip; }
   .lane.watch { --glow: #5eead4, 0 0 10px #14b8a3, 0 0 28px #0d9488; background: #1a120d; }
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 26px max(16px, 4vw, calc((100% - 1240px) / 2 + 4vw)) 18px; }
   .top p { flex: 1 1 260px; color: #eadfca; }
   .neon { font: clamp(26px, 5vw, 44px)/1.1 'Press Start 2P', monospace; color: #fff4e2; text-shadow: 0 0 2px var(--glow); }
   .nav { display: flex; gap: 8px; }
-  .nav :global(button) { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }
-  .nav :global(.still) { width: auto; padding-inline: 14px; font-size: 14px; font-weight: 600; }
-  .nav :global(.still[aria-pressed='true']) { background: #0b756c; color: #fff; }
-  .nav :global(button:hover) { background: #0d9488; color: #fff; }
-  .nav :global(button:disabled) { opacity: 0.35; cursor: default; }
-  .nav :global(button:focus-visible) { outline: 3px solid #fdf6e3; }
+  .nav button { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }
+  .nav .still { width: auto; padding-inline: 14px; font-size: 14px; font-weight: 600; }
+  .nav .still[hidden] { display: none; }
+  .nav .still[aria-pressed='true'] { background: #0b756c; color: #fff; }
+  .nav button:hover { background: #0d9488; color: #fff; }
+  .nav button:focus-visible { outline: 3px solid #fdf6e3; }
   .scroller { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: max(16px, 4vw, calc((100vw - 1240px) / 2 + 4vw)); scrollbar-color: #d45500 #0f1117; }
   ol {
     list-style: none; margin: 0; display: flex; align-items: flex-end; gap: clamp(18px, 2.4vw, 34px); width: max-content; min-width: 100%;
@@ -65,36 +68,129 @@ const Heading = `h${level}` as 'h1';
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' shape-rendering='crispEdges'%3E%3Crect width='72' height='72' fill='%23123334'/%3E%3Cpath d='M0 0h36v72H0z' fill='%23153b3c'/%3E%3Cpath d='M16 12h4v4h4v4h4v4h-4v4h-4v4h-4v-4h-4v-4H8v-4h4v-4h4zM52 48h4v4h4v4h4v4h-4v4h-4v4h-4v-4h-4v-4h-4v-4h4v-4h4z' fill='%231d4c4c'/%3E%3Cpath d='M16 20h4v4h-4zM52 56h4v4h-4z' fill='%23a5693f'/%3E%3C/svg%3E");
   }
   ol > :global(li) { flex: none; scroll-snap-align: start; }
+  /* the ring: every item in the same spot, then pushed round by its distance from the front */
+  .ring .scroller { overflow: clip; }
+  .ring ol { display: grid; width: 100%; justify-items: center; align-items: end; padding-inline: 0; touch-action: pan-y; }
+  .ring ol > :global(li[data-slot]) {
+    grid-area: 1 / 1; z-index: var(--z); opacity: var(--o); transform-origin: 50% 100%;
+    transform: translate(calc(var(--x) * 100%), var(--y)) scale(var(--s)); filter: brightness(var(--b));
+    transition: transform 0.7s ease-in-out, opacity 0.7s, filter 0.7s;
+  }
+  .ring ol > :global(li.jump) { transition: none; }
+  .ring ol > :global(li.gone) { pointer-events: none; }
+  .ring :global([data-item]) { -webkit-user-drag: none; user-select: none; }
+  @media (prefers-reduced-motion: reduce) { .ring ol > :global(li[data-slot]) { transition: none; } }
   @media (max-width: 600px) { .top { padding-block: 20px 14px; } }
 </style>
 
 <script>
+  /** How an item looks by its distance from the front: sideways (in item widths), size, lift, light. */
+  const SPOTS = [
+    { x: 0, s: 1, y: 0, b: 1 },
+    { x: 0.86, s: 0.76, y: -18, b: 0.7 },
+    { x: 1.5, s: 0.59, y: -32, b: 0.5 },
+    { x: 2.0, s: 0.47, y: -42, b: 0.36 },
+  ];
+  const TURN_MS = 3500;
+  /** How long the ring waits after someone has moved it. */
+  const REST_MS = 8000;
+
   document.querySelectorAll<HTMLElement>('[data-lane]').forEach((lane) => {
-    const scroller = lane.querySelector<HTMLElement>('[data-scroller]')!;
+    const list = lane.querySelector<HTMLOListElement>('ol')!;
     const items = [...lane.querySelectorAll<HTMLAnchorElement>('[data-item]')];
-    const buttons = [...lane.querySelectorAll<HTMLButtonElement>('[data-go]')];
-    const behavior: ScrollBehavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    const slots = items.map((a) => a.closest('li')!);
+    const still = lane.querySelector<HTMLButtonElement>('[data-still]')!;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const n = items.length;
+    if (!n) return;
 
-    const update = () => {
-      const max = scroller.scrollWidth - scroller.clientWidth - 2;
-      buttons[0].disabled = scroller.scrollLeft <= 2;
-      buttons[1].disabled = scroller.scrollLeft >= max;
+    let front = 0;
+    let before: number[] = [];
+    let paused = false;
+    let hover = false;
+    let seen = false;
+    let restUntil = 0;
+
+    const turnTo = (at: number) => {
+      front = ((at % n) + n) % n;
+      slots.forEach((li, i) => {
+        let d = (i - front + n) % n;
+        if (d > n / 2) d -= n;
+        const far = Math.abs(d);
+        const spot = SPOTS[Math.min(far, SPOTS.length - 1)];
+        // going round the back: move at once, not across the front of the ring
+        li.classList.toggle('jump', before.length > 0 && Math.abs(d - before[i]) > n / 2);
+        li.classList.toggle('gone', far >= SPOTS.length);
+        li.dataset.slot = String(d);
+        li.style.setProperty('--x', String(Math.sign(d) * spot.x));
+        li.style.setProperty('--s', String(spot.s));
+        li.style.setProperty('--y', `${spot.y}px`);
+        li.style.setProperty('--b', String(spot.b));
+        li.style.setProperty('--o', far < SPOTS.length ? '1' : '0');
+        li.style.setProperty('--z', String(n - far));
+        before[i] = d;
+      });
     };
-    buttons.forEach((b) =>
-      b.addEventListener('click', () =>
-        scroller.scrollBy({ left: Number(b.dataset.go) * Math.max(items[0].offsetWidth, scroller.clientWidth * 0.7), behavior }),
-      ),
-    );
-    scroller.addEventListener('scroll', update, { passive: true });
-    new ResizeObserver(update).observe(scroller);
+    const rest = () => (restUntil = Date.now() + REST_MS);
+    const move = (step: number) => { rest(); turnTo(front + step); };
 
+    turnTo(0);
+    lane.classList.add('ring');
+
+    setInterval(() => {
+      const held = paused || hover || !seen || document.hidden || calm.matches || Date.now() < restUntil;
+      if (!held && !list.querySelector(':focus-visible')) turnTo(front + 1);
+    }, TURN_MS);
+    new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.4 }).observe(list);
+
+    still.hidden = calm.matches; // nothing moves by itself with reduced motion on
+    still.addEventListener('click', () => {
+      paused = !paused;
+      still.setAttribute('aria-pressed', String(paused));
+      lane.dispatchEvent(new CustomEvent('lane:pause', { detail: paused }));
+    });
+    lane.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => move(Number(b.dataset.go))));
+
+    // a mouse over a machine holds the ring still
+    list.addEventListener('pointerover', (e) => (hover = e.pointerType === 'mouse' && !!(e.target as Element).closest('li')));
+    list.addEventListener('pointerleave', () => (hover = false));
+
+    // swipe or drag to turn
+    let from: number | null = null;
+    let swiped = false;
+    list.addEventListener('pointerdown', (e) => { from = e.clientX; swiped = false; rest(); });
+    list.addEventListener('pointercancel', () => (from = null));
+    window.addEventListener('pointerup', (e) => {
+      const dx = from === null ? 0 : e.clientX - from;
+      from = null;
+      if (Math.abs(dx) < 40) return;
+      swiped = true;
+      move(dx < 0 ? 1 : -1);
+    });
+    list.addEventListener('dragstart', (e) => e.preventDefault());
+
+    // the front one opens; a click on any other brings it to the front first
+    items.forEach((a, i) =>
+      a.addEventListener('click', (e) => {
+        if (swiped && e.detail) return e.preventDefault();
+        if (!e.detail || i === front || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        move(((i - front + n + Math.floor(n / 2)) % n) - Math.floor(n / 2));
+      }),
+    );
+
+    // keyboard: whatever has focus is at the front
+    list.addEventListener('focusin', (e) => {
+      const at = items.indexOf(e.target as HTMLAnchorElement);
+      if (at >= 0 && items[at].matches(':focus-visible')) turnTo(at);
+    });
     lane.addEventListener('keydown', (e) => {
       const at = items.indexOf(document.activeElement as HTMLAnchorElement);
       const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-      if (at < 0 || !step || !items[at + step]) return;
+      if (at < 0 || !step) return;
       e.preventDefault();
-      items[at + step].focus({ preventScroll: true });
-      items[at + step].scrollIntoView({ inline: 'center', block: 'nearest', behavior });
+      turnTo(at + step);
+      items[front].focus({ preventScroll: true });
     });
   });
 </script>
