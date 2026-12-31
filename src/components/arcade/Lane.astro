@@ -10,14 +10,20 @@ interface Props {
   level: 1 | 2;
   /** What the lane holds, for the buttons: "cabinets". */
   items: string;
+  /** Makes the name a link that leaves the site. */
+  href?: string;
+  /** Where that link goes, for screen readers: "our YouTube channel". */
+  to?: string;
 }
-const { id, name, level, items } = Astro.props;
+const { id, name, level, items, href, to } = Astro.props;
 const Heading = `h${level}` as 'h1';
 ---
 
 <section class={`lane ${id}`} id={id} aria-labelledby={`${id}-name`} data-lane>
   <div class="top">
-    <Heading class="neon" id={`${id}-name`}>{name}</Heading>
+    <Heading class="neon" id={`${id}-name`}>
+      {href ? <a href={href} aria-label={`${name}: ${to}`}>{name}<span aria-hidden="true">↗</span></a> : name}
+    </Heading>
     <p><slot name="lead" /></p>
     <div class="nav">
       <button type="button" class="still" data-still aria-pressed="false" hidden>Pause</button>
@@ -38,6 +44,8 @@ const Heading = `h${level}` as 'h1';
   .top { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; padding: 26px max(16px, 4vw, calc((100% - 1240px) / 2 + 4vw)) 18px; padding-right: max(110px, 2vw + 100px, calc((100% - 1240px) / 2 + 4vw)); }
   .top p { flex: 1 1 260px; color: #eadfca; }
   .neon { font: clamp(26px, 5vw, 44px)/1.1 'Press Start 2P', monospace; color: #fff4e2; text-shadow: 0 0 2px var(--glow); }
+  .neon a:hover, .neon a:focus-visible { text-decoration: underline; text-underline-offset: 8px; }
+  .neon span { display: inline-block; font-size: 0.5em; vertical-align: top; margin-left: 0.3em; color: #5eead4; }
   /* in the corner, lined up with the right arrow */
   .nav { position: absolute; top: 22px; right: max(8px, 2vw); }
   .nav button, .side { width: 48px; height: 48px; background: #0f1117; color: #5eead4; border: 2px solid #0d9488; font-size: 16px; }

@@ -2,6 +2,7 @@
 import type { Topic } from '../../data/topics';
 import Lane from './Lane.astro';
 import Tv from './Tv.astro';
+import { CHANNEL_URL } from '../../lib/links';
 
 interface Props {
   /** Every full video, newest first. */
@@ -10,7 +11,7 @@ interface Props {
 const { topics } = Astro.props;
 ---
 
-<Lane id="watch" name="WATCH" level={2} items="videos">
+<Lane id="watch" name="WATCH" level={2} items="videos" href={CHANNEL_URL} to="our YouTube channel">
   <slot slot="lead" />
   {topics.map((t, i) => <li><Tv topic={t} channel={topics.length - i} /></li>)}
 </Lane>
