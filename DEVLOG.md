@@ -68,3 +68,12 @@ front one big and the rest smaller behind it. It waits under the mouse, and has 
 character is bigger, and the wall can no longer show through their eyes.
 
 ![The turning ring of cabinets](devlog/07-round-and-round.png)
+
+## 08-side-doors
+
+Covers everything after `150fa5a`, up to `06da734`.
+
+The ring arrows now sit at the sides, and Pause is in the upper right corner of each row. The PLAY name opens the
+itch.io page and the WATCH name opens the YouTube channel.
+
+![PLAY and WATCH with their links](devlog/08-side-doors.png)
