@@ -44,7 +44,7 @@ export const P = {
   ytRed: '#cc0000',
   ytRedEdge: '#ee3333',
   // art: the skin of the company's guy (src/lib/guyArt.ts)
-  skin: '#947057',
+  skin: '#c6895a',
 } as const;
 
 /**
