@@ -91,3 +91,13 @@ Game screens stay dark in both modes.
 Links to YouTube, itch.io and other sites open in a new tab, so the arcade stays open.
 
 ![The character playing a cabinet, in light mode](devlog/09-step-up-and-play.png)
+
+## 10-new-look
+
+Covers everything after `22bf3c4`, up to `83335fe`.
+
+The company's character has a new design everywhere on the site: in the arcade, in the walk up to a cabinet, in the demos
+and on the picture shown when the site is shared. He has swept black hair with light streaks, a green shirt with orange
+stripes and cream shoes. The logo and site icon are unchanged.
+
+![The new character beside the cabinets](devlog/10-new-look.png)
