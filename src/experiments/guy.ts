@@ -1,4 +1,4 @@
-// The company's guy, the player character in our demos. The homepage and the end screen show him 62 pixels tall
+// The company's guy, the player character in our demos. The homepage and the end screen show him 65 pixels tall
 // (src/lib/guyArt.ts); the demos' low-resolution pictures get smaller drawings of him, one canvas pixel per character.
 import { GUY_ACTIONS, GUY_COLORS, GUY_MID, patch } from '../lib/guyArt.ts';
 
@@ -6,135 +6,175 @@ export type Pose = keyof typeof GUY_ACTIONS;
 type Sheet = Record<Pose, string[]>;
 
 // 17 tall: the light edge on his hair keeps it visible on our near-black rooms
-const HEAD = [
-  '...aaaa.aaa....',
-  '..abbbbabccca..',
-  '.abbbbbcccbbaaa',
-  '.abbcbccbbbbccb',
-  '.abccccbbcccbb.',
-  '.abdddddddbb...',
-  '.bdbdddbdd.....',
-  '..ddddddd......',
-  '...dfffd.......',
+const SMALL_STAND = [
+  '......aa.a.....',
+  '....aabbaca....',
+  '...abbbbbcba...',
+  '..abbbbccbcba..',
+  '..abbbccbccba..',
+  '..abbddddbba...',
+  '..abdbddbdb....',
+  '...ddddddd.....',
+  '...ddfffdd.....',
+  '..ggggggg......',
+  '.gghhhhhgg.....',
+  '.ggggggggg.....',
+  '.ggjjjjjgg.....',
+  '.dgggggggd.....',
+  '..lll.lll......',
+  '..lll.lll......',
+  '...mm.mm.......',
 ];
-const BODY = ['.ggggggggg.', 'gghhhhhhhgg', 'ggggggggggg', 'ggjjjjjjjgg', 'dgggggggggd'];
-const LEGS = ['.llll.llll.', '.mmmm.mmmm.', '.mmmm.mmmm.'];
 const SMALL: Sheet = {
-  stand: [...HEAD, ...BODY, ...LEGS],
-  walk: [...HEAD, ...BODY, '.lllllllll.', 'mmmm...mmmm', 'mmmm...mmmm'],
-  jump: [...HEAD, ...BODY, 'lllllllllll', 'mmmm...mmmm'],
-  punch: [...HEAD, '.ggggggggg.', 'gghhhhhhhggggdd', 'gggggggggggggdd', 'ggjjjjjjjg.', 'dggggggggg.', ...LEGS],
-  parry: [...HEAD.slice(0, 7), '..ddddddd..dd', '...dfffd...dd', '.ggggggggg.gg', 'gghhhhhhhgggg', 'ggggggggggg', 'ggjjjjjjjg.', 'dggggggggg.', ...LEGS],
+  stand: SMALL_STAND,
+  walk: patch(SMALL_STAND, {
+    14: ['..lllllll......', '.lll...lll.....', '.mm.....mm.....'],
+  }),
+  jump: patch(
+    SMALL_STAND,
+    {
+      14: ['.lllllllll.....', '.mm.....mm.....'],
+    },
+    16,
+  ),
+  punch: patch(SMALL_STAND, {
+    10: ['.gghhhhhggggdd.', '.gggggggggggdd.', '.ggjjjjjg......', '.dggggggg......'],
+  }),
+  parry: patch(SMALL_STAND, {
+    7: ['...dddddd.dd...', '...ddfffd.dd...', '..ggggggg.gg...', '.gghhhhhgggg...', '.ggggggggg.....', '.ggjjjjjg......', '.dggggggg......'],
+  }),
 };
 
 // 34 tall
-const MID_STAND = [
-  '.........aaaaa.aaa..........',
-  '.......aabbbbbabbba.........',
-  '.....aabbbbbbbbbbbbaaa......',
-  '....abbbbbbbbbbbbccccba.....',
-  '...abbbbbbcbbbccccbbbbaaaa..',
-  '..abbbbbbcbbbccccbbbbbbbbca.',
-  '..abbbbbccbccccbbbbbbcccca..',
-  '..abbbbccbcccbbbbccccccba...',
-  '..abbbcccccbbbbcccbbbbaa....',
-  '..abbbccdddddddddcbbbba.....',
-  '..abbdddddddddddddddba......',
-  '..abbddebddddddebddda.......',
-  '..abdddbbddddddbbddda.......',
-  '...adddddddddddddddda.......',
-  '....adddddffffddddda........',
-  '.....aaddddddddddaa.........',
-  '..aaaaaaddddddddaaaaaa......',
-  '.agggggggggggggggggggga.....',
-  'agggggggggggggggggggggga....',
-  'agggggghhhhhhhhhhgggggga....',
-  'agggggggggggggggggggggga....',
-  'aggggiiiiiiiiiiiiiigggga....',
-  'agggggggggggggggggggggga....',
-  'aggggjjjjjjjjjjjjjjgggga....',
-  'agggggggggggggggggggggga....',
-  'agggggkkkkkkkkkkkkggggga....',
-  'addggggggggggggggggggdda....',
-  'addggggggggggggggggggdda....',
-  '.aallllllllaallllllllaa.....',
-  '..allllllllaalllllllla......',
-  '..ammmmmmma..ammmmmmma......',
-  '..ammmmmmma..ammmmmmma......',
-  '..annnnnnna..annnnnnna......',
-  '...aaaaaaa....aaaaaaa.......',
+const MIDDLE_STAND = [
+  '............aa.aaa..........',
+  '.........a.abbabbba.a.......',
+  '........abaabbbbbbcba.......',
+  '......aabbbbbbbbbcba........',
+  '.....abbbbbbbbbcccbbaa......',
+  '.....abbbbbbbbccbccbbba.....',
+  '.....abbbbbbbccbccbccba.....',
+  '.....abbbbbcccbccbbcbba.....',
+  '.....abbbdddddccdccbbba.....',
+  '.....abbddddddddddddba......',
+  '......bddbbdddddbbddb.......',
+  '......dddbbdddddbbddd.......',
+  '......ddddddddddddddd.......',
+  '.......ddddddddddddd........',
+  '........dddffffffdd.........',
+  '.........ddddddddd..........',
+  '.....gggggggggggggg.........',
+  '....gggggggggggggggg........',
+  '....ggghhhhhhhhhhggg........',
+  '....gggggggggggggggg........',
+  '....ggiiiiiiiiiiiigg........',
+  '....gggggggggggggggg........',
+  '....ggjjjjjjjjjjjjgg........',
+  '....gggggggggggggggg........',
+  '....gggkkkkkkkkkkggg........',
+  '....ddggggggggggggdd........',
+  '....ddggggggggggggdd........',
+  '......gggggggggggg..........',
+  '.......llll..llll...........',
+  '.......llll..llll...........',
+  '.......llll..llll...........',
+  '.......llll..llll...........',
+  '.......mmm....mmm...........',
+  '.......mmm....mmm...........',
 ];
 const MIDDLE: Sheet = {
-  stand: MID_STAND,
-  walk: patch(MID_STAND, {
+  stand: MIDDLE_STAND,
+  walk: patch(MIDDLE_STAND, {
     28: [
-      '.aallllllllllllllllllaa.....',
-      '.allllllllaaaalllllllla.....',
-      'ammmmmmmaa....aammmmmmma....',
-      'ammmmmmma......ammmmmmma....',
-      'annnnnnna......annnnnnna....',
-      '.aaaaaaa........aaaaaaa.....',
+      '.....llllllllllllll.........',
+      '....llllll....llllll........',
+      '...lllll........lllll.......',
+      '...lllll........lllll.......',
+      '...mmm............mmm.......',
+      '...mmm............mmm.......',
     ],
   }),
-  jump: patch(MID_STAND, {
-    28: [
-      '.alllllllllllllllllllla.....',
-      'ammmmmmmaaaaaaaammmmmmma....',
-      'ammmmmmma......ammmmmmma....',
-      'annnnnnna......annnnnnna....',
-      '.aaaaaaa........aaaaaaa.....',
-    ],
-  }, 33),
-  punch: patch(MID_STAND, {
-    16: [
-      '..aaaaaaddddddddaaaaa.......',
-      '.agggggggggggggggggggaaaaaaaaaaa',
-      'aggggggggggggggggggggggggggggddda',
-      'agggggghhhhhhhhhhggggggggggggfdda',
-      'aggggggggggggggggggggggggggggddda',
-      'aggggiiiiiiiiiiiiiiggooooooooddda',
-      'aggggggggggggggggggggaaaaaaaaaaa',
-      'aggggjjjjjjjjjjjjjjgga......',
-      'agggggggggggggggggggga......',
-      'agggggkkkkkkkkkkkkggga......',
-      'addgggggggggggggggggga......',
-      'addgggggggggggggggggga......',
-      '.aallllllllaalllllllla......',
+  jump: patch(
+    MIDDLE_STAND,
+    {
+      28: ['.....llllllllllllll.........', '...llllllllllllllllll.......', '..mmmm............mmmm......', '..mmmm............mmmm......'],
+    },
+    32,
+  ),
+  punch: patch(MIDDLE_STAND, {
+    0: [
+      '............aa.aaa............',
+      '.........a.abbabbba.a.........',
+      '........abaabbbbbbcba.........',
+      '......aabbbbbbbbbcba..........',
+      '.....abbbbbbbbbcccbbaa........',
+      '.....abbbbbbbbccbccbbba.......',
+      '.....abbbbbbbccbccbccba.......',
+      '.....abbbbbcccbccbbcbba.......',
+      '.....abbbdddddccdccbbba.......',
+      '.....abbddddddddddddba........',
+      '......bddbbdddddbbddb.........',
+      '......dddbbdddddbbddd.........',
+      '......ddddddddddddddd.........',
+      '.......ddddddddddddd..........',
+      '........dddffffffdd...........',
+      '.........ddddddddd............',
+      '.....gggggggggggggg...........',
+      '....gggggggggggggggg.......ddd',
+      '....ggghhhhhhhhhhgggggggggdddd',
+      '....ggggggggggggggggggggggdddd',
+      '....ggiiiiiiiiiiiiggggggggdddd',
+      '....ggggggggggggggoooooooodddd',
+      '....ggjjjjjjjjjjjj............',
+      '....gggggggggggggg............',
+      '....gggkkkkkkkkkkg............',
+      '....ddgggggggggggg............',
+      '....ddgggggggggggg............',
+      '......gggggggggggg............',
+      '.......llll..llll.............',
+      '.......llll..llll.............',
+      '.......llll..llll.............',
+      '.......llll..llll.............',
+      '.......mmm....mmm.............',
+      '.......mmm....mmm.............',
     ],
   }),
-  parry: patch(MID_STAND, {
-    9: [
-      '..abbbccdddddddddcbbbba.aaaaa',
-      '..abbdddddddddddddddba.addddda',
-      '..abbddebddddddebddda..affddda',
-      '..abdddbbddddddbbddda..addddda',
-      '...adddddddddddddddda..addddda',
-      '....adddddffffddddda....aggga',
-      '.....aaddddddddddaa.....aggga',
-      '..aaaaaaddddddddaaaaa...aggga',
-      '.agggggggggggggggggggaaaaggga',
-      'aggggggggggggggggggggggggggga',
-      'agggggghhhhhhhhhhggggggggggga',
-      'aggggggggggggggggggggggggggga',
-      'aggggiiiiiiiiiiiiiiggoooooaa',
-      'aggggggggggggggggggggaaaaa..',
-      'aggggjjjjjjjjjjjjjjgga......',
-      'agggggggggggggggggggga......',
-      'agggggkkkkkkkkkkkkggga......',
-      'addgggggggggggggggggga......',
-      'addgggggggggggggggggga......',
-      '.aallllllllaalllllllla......',
+  parry: patch(MIDDLE_STAND, {
+    10: [
+      '......bddbbdddddbbddb.dddd..',
+      '......dddbbdddddbbddd.dddd..',
+      '......ddddddddddddddd.dddd..',
+      '.......ddddddddddddd..dddd..',
+      '........dddffffffdd...dddd..',
+      '.........ddddddddd....gggg..',
+      '.....gggggggggggggg...gggg..',
+      '....gggggggggggggggggggggg..',
+      '....ggghhhhhhhhhhggggggggg..',
+      '....gggggggggggggggggggggg..',
+      '....ggiiiiiiiiiiiiooooooo...',
+      '....gggggggggggggg..........',
+      '....ggjjjjjjjjjjjj..........',
+      '....gggggggggggggg..........',
+      '....gggkkkkkkkkkkg..........',
+      '....ddgggggggggggg..........',
+      '....ddgggggggggggg..........',
     ],
   }),
 };
 
-// 51 tall: the full drawing without these rows and columns, chosen so that eyes, stripes and outline stay even
-const LESS_ROWS = new Set([2, 8, 12, 18, 25, 33, 45, 49, 53, 54, 58]);
-const LESS_COLUMNS = new Set([13, 18, 27, 31, 36, 45, 50, 56]);
+// 52 tall: the full drawing without these rows and columns, chosen so that eyes and stripes stay even, and the light edge on his hair
+const LESS_ROWS = new Set([3, 9, 13, 16, 24, 28, 32, 46, 48, 51, 54, 57, 62]);
+const LESS_COLUMNS = new Set([20, 23, 27, 31, 32, 36, 40, 43]);
 const shrink = (rows: string[]) => rows.filter((_, y) => !LESS_ROWS.has(y)).map((row) => [...row].filter((_, x) => !LESS_COLUMNS.has(x)).join(''));
-const LARGE = Object.fromEntries(Object.entries(GUY_ACTIONS).map(([pose, rows]) => [pose, shrink(rows)])) as Sheet;
+const HAIR = /[bc]/;
+const edged = (rows: string[]) => {
+  const all = ['.'.repeat(rows[0].length), ...rows];
+  const hair = (x: number, y: number) => y < 18 && HAIR.test(all[y]?.[x] ?? '');
+  return all.map((row, y) => [...row].map((c, x) => (c === '.' && (hair(x, y + 1) || hair(x, y - 1) || hair(x + 1, y) || hair(x - 1, y)) ? 'a' : c)).join(''));
+};
+const LARGE = Object.fromEntries(Object.entries(GUY_ACTIONS).map(([pose, rows]) => [pose, edged(shrink(rows))])) as Sheet;
 
-/** His four sizes, each with the column of his middle: 17, 34, 51 and 62 pixels tall. */
+/** His four sizes, each with the column of his middle: 17, 34, 52 and 65 pixels tall. */
 export const SIZES: Record<1 | 2 | 3 | 4, { mid: number; poses: Sheet }> = {
   1: { mid: 5.5, poses: SMALL },
   2: { mid: 12, poses: MIDDLE },

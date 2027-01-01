@@ -22,7 +22,7 @@ const playerAfter = Math.min(2, topics.length);
       <li><Cabinet topic={t} isNew={i === 0} /></li>
       {i === playerAfter - 1 && (
         <li class="player" aria-hidden="true">
-          <svg viewBox="11 0 42 62" shape-rendering="crispEdges">
+          <svg viewBox="11 0 42 64" shape-rendering="crispEdges">
             {Object.entries(POSES).map(([pose, rows]) => (
               <g data-pose={pose} class:list={{ on: pose === 'front' }}>
                 {Object.entries(GUY_COLORS).map(([c, fill]) => rows.some((row) => row.includes(c)) && <path fill={fill} d={pixelPath(rows, c)} />)}

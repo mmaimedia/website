@@ -101,3 +101,24 @@ and on the picture shown when the site is shared. He has swept black hair with l
 stripes and cream shoes. The logo and site icon are unchanged.
 
 ![The new character beside the cabinets](devlog/10-new-look.png)
+
+## 11-true-to-the-drawing
+
+Covers everything after `83335fe`, up to `20b1d61`.
+
+The company's character now matches his latest drawing. He is a little slimmer, his skin is lighter, his trousers are a warm
+brown, and the grey line around him is gone. His walk, his turn to the cabinet, his hands on the controls and his small
+versions in the demos were redrawn to fit. On the near-black demo screens his smaller versions keep a light edge on the hair
+so it still shows. The picture shown when the site is shared is now the arcade as it looks today.
+
+![The redrawn character beside the cabinets](devlog/11-true-to-the-drawing.png)
+
+## 12-grey-in-front
+
+Covers everything after `20b1d61`.
+
+The company's character has a new drawing, and the site now uses it everywhere: a wavy, slightly messy quiff with grey at
+the front, and eyes with a small brown catch of light. His standing, walking and other poses in the arcade and the demos
+were redrawn to match, as was the picture shown when the site is shared.
+
+![The new quiff beside the cabinets](devlog/12-grey-in-front.png)
