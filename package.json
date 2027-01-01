@@ -13,6 +13,7 @@
     "preview": "astro preview",
     "test": "node --test \"tests/*.test.ts\"",
     "shot": "node scripts/shot.mjs",
+    "itch": "node scripts/itch.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

@@ -23,6 +23,7 @@ YouTube uploads show up on the Videos page.
 Node 22.18 or newer. `npm ci`, `npm run dev`, `npm test`, `npm run build`.
 
 - `npm run build:local` builds from the live site's own video list, for when YouTube's feed is down. Never deploy it.
+- `npm run itch` packs the demos into `build/itch/mmai-arcade.zip` for itch.io, checks it headless and silent, and writes the page's cover, screenshots and text to `build/itch/page/`. It uploads nothing. Text and settings: `scripts/itch-page.md`.
 - `npm run shot -- /play/<slug>/ <folder> ["js to run first"]` after a build: headless, silent screenshots at desktop and
   phone size. Fails on page errors or sideways scrolling. `THEME=light` shoots light mode; `FRAMES=300,900` also shoots at
   those times (ms) after the JS.
