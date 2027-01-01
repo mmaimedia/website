@@ -3,7 +3,8 @@ import { ITCH_URL } from '../../lib/links';
 import type { Topic } from '../../data/topics';
 import Cabinet from './Cabinet.astro';
 import Lane from './Lane.astro';
-import { PLAYER, POSES, pixelPath } from './art';
+import { GUY_COLORS } from '../../lib/guyArt';
+import { POSES, pixelPath } from './art';
 
 interface Props {
   /** Playable topics, newest video first. */
@@ -12,8 +13,6 @@ interface Props {
 const { topics } = Astro.props;
 /** The company's character stands after this many cabinets in the row; in the ring he stands beside the front one. */
 const playerAfter = Math.min(2, topics.length);
-/** Skin goes under the eyes too, so the wall can never show through them. */
-const underEyes = (rows: string[]) => rows.map((row) => row.replaceAll('k', 'c'));
 ---
 
 <Lane id="play" name="PLAY" level={1} items="cabinets" href={ITCH_URL} to="our itch.io page">
@@ -23,10 +22,10 @@ const underEyes = (rows: string[]) => rows.map((row) => row.replaceAll('k', 'c')
       <li><Cabinet topic={t} isNew={i === 0} /></li>
       {i === playerAfter - 1 && (
         <li class="player" aria-hidden="true">
-          <svg viewBox="0 0 11 17" shape-rendering="crispEdges">
+          <svg viewBox="11 0 42 62" shape-rendering="crispEdges">
             {Object.entries(POSES).map(([pose, rows]) => (
               <g data-pose={pose} class:list={{ on: pose === 'front' }}>
-                {Object.entries(PLAYER.colors).map(([c, fill]) => <path fill={fill} d={pixelPath(c === 'c' ? underEyes(rows) : rows, c, -2)} />)}
+                {Object.entries(GUY_COLORS).map(([c, fill]) => rows.some((row) => row.includes(c)) && <path fill={fill} d={pixelPath(rows, c)} />)}
               </g>
             ))}
           </svg>

@@ -66,14 +66,15 @@ export function ending(root: HTMLElement, again: () => void, signal: AbortSignal
     $('note').hidden = !end.note;
 
     const ctx = $<HTMLCanvasElement>('guy').getContext('2d')!;
-    ctx.clearRect(0, 0, 96, 96);
+    ctx.clearRect(0, 0, 288, 288);
     ctx.save();
+    ctx.scale(4, 4); // 72 x 72 of his pixels
     if (end.outcome === 'lose') {
       // flat on his back
-      ctx.translate(94, 70);
+      ctx.translate(70, 49);
       ctx.rotate(-Math.PI / 2);
-      drawGuy(ctx, 0, 0, 5, 'stand');
-    } else drawGuy(ctx, 44, 94, 5, end.outcome === 'win' ? 'parry' : 'stand');
+      drawGuy(ctx, 0, 0, 4, 'stand');
+    } else drawGuy(ctx, 31, 71, 4, end.outcome === 'win' ? 'parry' : 'stand');
     ctx.restore();
 
     game.hidden = true;

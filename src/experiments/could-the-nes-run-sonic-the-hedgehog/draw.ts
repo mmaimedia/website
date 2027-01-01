@@ -16,7 +16,7 @@ const sprites = new Map<Pose, HTMLCanvasElement>();
 function sprite(pose: Pose) {
   let c = sprites.get(pose);
   if (!c) {
-    c = Object.assign(document.createElement('canvas'), { width: 12, height: 17 });
+    c = Object.assign(document.createElement('canvas'), { width: 15, height: 17 });
     drawGuy(c.getContext('2d')!, 5.5, 17, 1, pose);
     sprites.set(pose, c);
   }

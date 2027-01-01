@@ -4,8 +4,8 @@ import { test } from 'node:test';
 import { CSS_VARS, P } from '../src/experiments/palette.ts';
 
 const src = new URL('../src/', import.meta.url);
-/** palette.ts defines the colours; guy.ts is the company guy's own pixel art. */
-const EXEMPT = ['palette.ts', 'guy.ts'];
+/** palette.ts defines the colours; the company guy's own are in src/lib/guyArt.ts. */
+const EXEMPT = ['palette.ts'];
 const LITERAL =
   /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b|\b(?:rgba?|hsla?)\(|(?:color|background|border[-\w]*|outline|fill|stroke|fillStyle|strokeStyle)\s*[:=][^;\n]*?(?<![-.\w])(?:white|black|red|green|blue|yellow|orange|purple|pink|gr[ae]y)(?![-\w])/gi;
 

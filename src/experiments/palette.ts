@@ -43,8 +43,8 @@ export const P = {
   // YouTube's own red, for the Subscribe button only
   ytRed: '#cc0000',
   ytRedEdge: '#ee3333',
-  // art: the skin of the company's guy (guy.ts)
-  skin: '#c6895a',
+  // art: the skin of the company's guy (src/lib/guyArt.ts)
+  skin: '#947057',
 } as const;
 
 /**

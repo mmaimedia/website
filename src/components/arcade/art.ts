@@ -1,5 +1,6 @@
 /** Pixel art as text: one character per pixel, '.' is empty. Original MMAI Media artwork. */
 import type { IconId } from '../../data/topics.ts';
+import { GUY_FRONT, patch } from '../../lib/guyArt.ts';
 
 export const ICONS: Record<IconId, string[]> = {
   stick: ['....###....', '...#####...', '...#####...', '....###....', '.....#.....', '.....#.....', '.....#.....', '..#######..', '.#########.', '.#########.', '...........'],
@@ -17,51 +18,290 @@ export const ICONS: Record<IconId, string[]> = {
   chip: ['..#.#.#.#..', '..#.#.#.#..', '###########', '..#.....#..', '###.###.###', '..#.###.#..', '###.###.###', '..#.....#..', '###########', '..#.#.#.#..', '..#.#.#.#..'],
 };
 
-/** The company's own character, from the video thumbnails. */
-export const PLAYER = {
-  rows: ['....aaba...', '...aabaaa..', '..aabaabbbb', '.aababbaaa.', '.accccccca.', '..ckccckc..', '..ccccccc..', '...cdddc...', '....ccc....', '.eeeeeeeee.', 'eefffffffee', 'eeeeeeeeeee', 'eefffffffee', 'ceeeeeeeeec', '.hhhhhhhhh.', '.hhhh.hhhh.', '.iiii.iiii.'],
-  colors: { a: '#3a3648', b: '#9a97a2', c: '#c6895a', d: '#7a3a2d', e: '#1f5a3a', f: '#ef8f1c', h: '#6b4425', i: '#f4f1ea', k: '#000000' } as Record<string, string>,
-};
-
-/** The same character seen from other sides, 15 wide so raised arms fit: two more pixels on each side than PLAYER. */
-const wide = (rows: string[]) => rows.map((row) => `..${row}..`);
-const FRONT = PLAYER.rows.slice(0, 15);
-const BACK_HEAD = ['...abaa....', '..aaabaa...', 'bbbbaabaa..', '.aaabbabaa.'];
-const BACK = [...BACK_HEAD, '.aaaabaaaa.', '..aaabaaa..', '..caaaaac..', '...aaaaa...', '....ccc....', ...PLAYER.rows.slice(9)];
-const SIDE = ['...aabaa...', '..aabaaaa..', '..abaabbbbb', '..aababbaa.', '..aaaccccc.', '..aaacckcc.', '...aaccccc.', '...acccddc.', '....cccc...', '...eeeeee..', '...ffeefff.', '...eeeeeee.', '...ffeefff.', '...eecceee.', '...hhhhhh..'];
-/** Back to us, hands up on the controls. Each hand is up (on the panel) or a pixel higher (pushing). */
-const hands = (left: boolean, right: boolean) => {
-  const [l3, l4] = left ? ['.cc', '.ee'] : ['...', '.cc'];
-  const [r3, r4] = right ? ['cc.', 'ee.'] : ['...', 'cc.'];
-  return [
-    ...wide(BACK_HEAD.slice(0, 3)), `${l3}aaabbabaa${r3}`, `${l4}aaaabaaaa${r4}`, '.ee.aaabaaa.ee.', '.ee.caaaaac.ee.', '.eee.aaaaa.eee.', '..eee.ccc.eee..',
-    '..eeeeeeeeeee..', '...efffffffe...', '...eeeeeeeee...', '...efffffffe...', '...eeeeeeeee...', '...hhhhhhhhh...', '...hhhh.hhhh...', '...iiii.iiii...',
-  ];
-};
+/** The company's own character (src/lib/guyArt.ts) from every side, for the homepage. */
+const BACK = patch(GUY_FRONT, {
+  0: [
+    '.................aaaaaa.....aaaaa...............................',
+    '................abbbbbbaaaaabbbbbaaa............................',
+    '................abbbbbbbbbbaabbbbbbbaa..........................',
+    '..........aaaaaaaabbbbbbbbbbbbbbbbbbbbaa........................',
+    '.........abcccccbbbbbbbbbbbbbbbbbbbbbbbbaaa.....................',
+    '..........acccccccccbbbbbbbbbbbbbbbbbbbbbbba....................',
+    '..........abbbccccccbbbbbbbbbbbbbbbbbbbbbbbba...................',
+    '....aaaaaaabbbbbbbbcccccccbbbbbbbbcbbbbbbbbbba..................',
+    '...abbbbbbbbbbbbbbbbccccccccbbbbbbbcbbbbbbbbbba.................',
+    '...abbccbbbbbbbbbbbbccccccccccbbbbbccbbbbbbbbbba................',
+    '....abccccccbbbbbbbbbbbbccccccccbbbbccbbbbbbbbbba...............',
+    '.....accccccccccccbbbbbbbbcccccccbbbbccbbbbbbbbba...............',
+    '......abbbcccccccccccbbbbbbbbbcccccbbbccbbbbbbbbba..............',
+    '.......abbbbbbbbbbbbcccccbbbbbbccccccbcccbbbbbbbba..............',
+    '........aaabbbbbbbbbbccccccbbbbbbccccccccbbbbbbbba..............',
+    '...........aabbbbbbbbbbbbbbccbbbbbbccbbbbbbbbbbbba..............',
+    '.............abbbbbbbbbbbbbbccbbbbbbccbbbccbbbbbba..............',
+    '..............abbbbbbbbbbbbbbccbbbbbccbbbccbbbbbba..............',
+    '...............aaaabbbbbbbbbbccbbbbbbccbbbccbbbbba..............',
+    '.................abbbbbbbbbbbbccbbbbbccbbbccbbbbba..............',
+    '................addbbbbbbbbbbbcbbbbbbcbbbbbcbbbbba..............',
+    '................addbbbbbbbbbbbbcbbbbbbcbbbbcbddbba..............',
+    '................addbbbbbbbbbbbbcbbbbbbcbbbbbbddba...............',
+    '................addbbbbbbbbbbbbbbbbbbbcbbbbbbdda................',
+    '................addbbbbbbbbbbbbbbbbbbbbbbbbbbdda................',
+    '.................abbbbbbbbbbbbbbbbbbbbbbbbbbbba.................',
+    '..................abbbbbbbbbbbbbbbbbbbbbbbbbaa..................',
+    '...................abbbbbbbbbbbbbbbbbbbbbbba....................',
+    '....................adbbbbdbbbbbbbbbdbbbbda.....................',
+    '.....................addbddddbbbbbdddddbda......................',
+    '..............aaaaaaaaaadddddddbddddddddaaaaaaaaa...............',
+    '.............agggggggggggooooooooooooooggggggggggaa.............',
+    '............agggggggggggggggggggggggggggggggggggggga............',
+    '...........agggggggggggggggggggggggggggggggggggggggga...........',
+    '...........agggggggggggggggggggggggggggggggggggggggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+    '...........agggoggggggggggggggggggggggggggggggggoggga...........',
+  ],
+});
+/** Back to us, hands up on the controls. playLeft and playRight: that hand pushes, two pixels lower. */
+const GRAB = patch(BACK, {
+  14: [
+    '.......aaaabbbbbbbbbbccccccbbbbbbccccccccbbbbbbbba..aaaaa.......',
+    '......adddddabbbbbbbbbbbbbbccbbbbbbccbbbbbbbbbbbba.addddda......',
+    '......adddddaabbbbbbbbbbbbbbccbbbbbbccbbbccbbbbbba.addddda......',
+    '......addddda.abbbbbbbbbbbbbbccbbbbbccbbbccbbbbbba.addddda......',
+    '......addddda..aaaabbbbbbbbbbccbbbbbbccbbbccbbbbba.addddda......',
+    '......aggggga....abbbbbbbbbbbbccbbbbbccbbbccbbbbba.aggggga......',
+    '......aggggga...addbbbbbbbbbbbcbbbbbbcbbbbbcbbbbba.aggggga......',
+    '......aggggga...addbbbbbbbbbbbbcbbbbbbcbbbbcbddbba.aggggga......',
+    '......aggggga...addbbbbbbbbbbbbcbbbbbbcbbbbbbddba..aggggga......',
+    '......aggggga...addbbbbbbbbbbbbbbbbbbbcbbbbbbdda...aggggga......',
+    '......aggggga...addbbbbbbbbbbbbbbbbbbbbbbbbbbdda...aggggga......',
+    '......aggggga....abbbbbbbbbbbbbbbbbbbbbbbbbbbba....aggggga......',
+    '......aggggga.....abbbbbbbbbbbbbbbbbbbbbbbbbaa.....aggggga......',
+    '......aggggga......abbbbbbbbbbbbbbbbbbbbbbba.......aggggga......',
+    '......aggggga.......adbbbbdbbbbbbbbbdbbbbda........aggggga......',
+    '......aggggga........addbddddbbbbbdddddbda.........aggggga......',
+    '......agggggaaaaaaaaaaaadddddddbddddddddaaaaaaaaaaaaggggga......',
+    '......agggggaggggggggggggooooooooooooooggggggggggggaggggga......',
+    '......agggggggggggggggggggggggggggggggggggggggggggggggggga......',
+    '......agggggoggggggggggggggggggggggggggggggggggggggoggggga......',
+    '......agggggoggggggggggggggggggggggggggggggggggggggoggggga......',
+    '.......agggggggggggggggggggggggggggggggggggggggggggggggga.......',
+    '.......agggggggggggggggggggggggggggggggggggggggggggggggga.......',
+    '........agggggggggggggggggggggggggggggggggggggggggggggga........',
+    '.........aggggooggggggggggggggggggggggggggggggggoogggga.........',
+    '..........aaggooggggggggggggggggggggggggggggggggooggaa..........',
+    '............aaggggggggggggggggggggggggggggggggggggaa............',
+    '..............aaggggggggggggggggggggggggggggggggaa..............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............agggggggggggggggggggggggggggggggga...............',
+    '...............alllllllllllllllaallllllllllllllla...............',
+  ],
+});
 export const POSES = {
-  front: wide(PLAYER.rows),
-  frontStepA: wide([...FRONT, '.hhhh.iiii.', '.iiii......']),
-  frontStepB: wide([...FRONT, '.iiii.hhhh.', '......iiii.']),
-  sideStepA: wide([...SIDE, '..hhh.hhh..', '.iii...iii.']),
-  sideStepB: wide([...SIDE, '....hhhh...', '....iiiii..']),
-  back: wide(BACK),
-  grab: hands(false, false),
-  playLeft: hands(true, false),
-  playRight: hands(false, true),
+  front: GUY_FRONT,
+  frontStepA: patch(GUY_FRONT, {
+    44: [
+      '...........addddgggggggkkkkkkkkkkkkkkkkkkggggggggggga...........',
+      '...........addddgggggggggggggggggggggggggggggggggggga...........',
+      '...........addddgggggggggggggggggggggggggggggggggggga...........',
+      '...........addddggggggggggggggggggggggggggggggggdddda...........',
+      '............aaaaggggggggggggggggggggggggggggggggdddda...........',
+      '...............aggggggggggggggggggggggggggggggggdddda...........',
+      '...............aggggggggggggggggggggggggggggggggdddda...........',
+      '...............alllllllllllllllaalllllllllllllllaaaa............',
+      '...............alllllllllllllllaallllllllllllllla...............',
+      '...............allllllllllllllla.aammmmmmmmmmmma................',
+      '...............allllllllllllllla..ammmmmmmmmmmma................',
+      '...............allllllllllllllla..ammmmmmmmmmmma................',
+      '................ammmmmmmmmmmmaa...ammmmmmmmmmmma................',
+      '................ammmmmmmmmmmma....annnnnnnnnnnna................',
+      '................ammmmmmmmmmmma.....aaaaaaaaaaaa.................',
+      '................ammmmmmmmmmmma..................................',
+      '................annnnnnnnnnnna..................................',
+      '.................aaaaaaaaaaaa...................................',
+    ],
+  }),
+  frontStepB: patch(GUY_FRONT, {
+    44: [
+      '...........agggggggggggkkkkkkkkkkkkkkkkkkgggggggdddda...........',
+      '...........aggggggggggggggggggggggggggggggggggggdddda...........',
+      '...........aggggggggggggggggggggggggggggggggggggdddda...........',
+      '...........addddggggggggggggggggggggggggggggggggdddda...........',
+      '...........addddggggggggggggggggggggggggggggggggaaaa............',
+      '...........addddgggggggggggggggggggggggggggggggga...............',
+      '...........addddgggggggggggggggggggggggggggggggga...............',
+      '............aaaalllllllllllllllaallllllllllllllla...............',
+      '...............alllllllllllllllaallllllllllllllla...............',
+      '................ammmmmmmmmmmmaa.allllllllllllllla...............',
+      '................ammmmmmmmmmmma..allllllllllllllla...............',
+      '................ammmmmmmmmmmma..allllllllllllllla...............',
+      '................ammmmmmmmmmmma...aammmmmmmmmmmma................',
+      '................annnnnnnnnnnna....ammmmmmmmmmmma................',
+      '.................aaaaaaaaaaaa.....ammmmmmmmmmmma................',
+      '..................................ammmmmmmmmmmma................',
+      '..................................annnnnnnnnnnna................',
+      '...................................aaaaaaaaaaaa.................',
+    ],
+  }),
+  sideStepA: patch(GUY_FRONT, {
+    16: [
+      '..............abbbbbbbbbbbbbbbccbbdddddcbbbbbbbbbba.............',
+      '..............abbbbbbbbbbbbbbccbbdddddddddbbbbbbaa..............',
+      '..............abbbbbbbbbbbbbbcbbdddddddddddbbaaa................',
+      '..............abbbbbbbbbbbbbbbbdddddddddddddda..................',
+      '..............abbbbbbbbbbbddbbbddddddbbdddddda..................',
+      '..............abbbbbbbbbbddddbbdddddbebbddddda..................',
+      '...............abbbbbbbbbdfddbbdddddbbbbdddddda.................',
+      '...............abbbbbbbbbddfdbdddddddbbdddddddda................',
+      '................abbbbbbbbddddbddddddddddddddddda................',
+      '................abbbbbbbbbdddddddddddddddddddda.................',
+      '.................abbbbbbbbddddddddddddddddddda..................',
+      '..................abbbbbbddddddddddddddffffffa..................',
+      '...................aabbbdddddddddddddddffffffa..................',
+      '.....................aaddddddddddddddddddddda...................',
+      '......................aaadddddddddddddaaaaaa....................',
+      '.....................aggggggggggggggggggggaa....................',
+      '....................aggggggggggggggggggggggga...................',
+      '...................aggggggggggggggogggggggggga..................',
+      '...................aggggggggggggggogggghhhhhha..................',
+      '...................aggggggggggggggoggghhhhhhha..................',
+      '...................aggggggggggggggogggggggggga..................',
+      '...................agggggggggggggoggggiiiiiiia..................',
+      '...................agggggggggggggoggggiiiiiiia..................',
+      '...................aggggggggggggogggggggggggga..................',
+      '...................aggggggggggggogggggjjjjjjjaaa................',
+      '...................agggggggggggoggggggjjjjjjjggga...............',
+      '...................aggggggggggogggggggggggggggggaa..............',
+      '...................aggggggggggogggggggkkkkkkkgdddda.............',
+      '..................aggggggggggogggggggggkkkkkkgdddda.............',
+      '.................aaaggggggggogggggggggggggggggdddda.............',
+      '................adddddoggggggggggggggggggggggadddda.............',
+      '................adddddoggggggggggggggggggggggaaaaa..............',
+      '................adddddogggggggggggggggggggggga..................',
+      '.................addddggggggggggggggggggggggga..................',
+      '..................aaggggggggggggggggggggggggga..................',
+      '...................allllllllllllllllllllllllla..................',
+      '..................allllllllllllallllllllllllla..................',
+      '.................alllllllllllaa.allllllllllllla.................',
+      '..............aaallllllllllla....alllllllllllla.................',
+      '.............ammmlllllllllaa......alllllllllllaaa...............',
+      '.............ammmmmmmmmaaa.........ammmmmmmmmmmmma..............',
+      '.............ammmmmmmmma...........ammmmmmmmmmmmmma.............',
+      '.............anmmmmmmmma...........ammmmmmmmmmmmmma.............',
+      '..............annmmmmmmma..........ammmmmmmmmmmmmma.............',
+      '...............aannnnnnna..........annnnnnnnnnnnnna.............',
+      '.................aaaaaaa............aaaaaaaaaaaaaa..............',
+    ],
+  }),
+  sideStepB: patch(GUY_FRONT, {
+    16: [
+      '..............abbbbbbbbbbbbbbbccbbdddddcbbbbbbbbbba.............',
+      '..............abbbbbbbbbbbbbbccbbdddddddddbbbbbbaa..............',
+      '..............abbbbbbbbbbbbbbcbbdddddddddddbbaaa................',
+      '..............abbbbbbbbbbbbbbbbdddddddddddddda..................',
+      '..............abbbbbbbbbbbddbbbddddddbbdddddda..................',
+      '..............abbbbbbbbbbddddbbdddddbebbddddda..................',
+      '...............abbbbbbbbbdfddbbdddddbbbbdddddda.................',
+      '...............abbbbbbbbbddfdbdddddddbbdddddddda................',
+      '................abbbbbbbbddddbddddddddddddddddda................',
+      '................abbbbbbbbbdddddddddddddddddddda.................',
+      '.................abbbbbbbbddddddddddddddddddda..................',
+      '..................abbbbbbddddddddddddddffffffa..................',
+      '...................aabbbdddddddddddddddffffffa..................',
+      '.....................aaddddddddddddddddddddda...................',
+      '......................aaadddddddddddddaaaaaa....................',
+      '.....................aggggggggggggggggggggaa....................',
+      '....................aggggggggggggggggggggggga...................',
+      '...................aggggggggggggggggggggggggga..................',
+      '...................aggggggggggggggggogghhhhhha..................',
+      '...................agggggggoggggggggoghhhhhhha..................',
+      '...................agggggggoggggggggogggggggga..................',
+      '...................agggggggoggggggggogiiiiiiia..................',
+      '...................agggggggoggggggggogiiiiiiia..................',
+      '...................agggggggoggggggggogggggggga..................',
+      '...................agggggggoggggggggogjjjjjjja..................',
+      '...................agggggggoggggggggogjjjjjjja..................',
+      '...................agggggggoggggggggogggggggga..................',
+      '...................agggggggoggggggggogkkkkkkka..................',
+      '...................agggggggoggggggggoggkkkkkka..................',
+      '...................agggggggoggggggggogggggggga..................',
+      '...................agggggggoggggggggogggggggga..................',
+      '...................agggggggogddddddgogggggggga..................',
+      '...................agggggggggddddddgggggggggga..................',
+      '...................agggggggggddddddgggggggggga..................',
+      '...................agggggggggddddddgggggggggga..................',
+      '....................allllllllllllllllllllllla...................',
+      '...................aallllllllllllllllllllllla...................',
+      '..................ammllllllllllllllllllllllla...................',
+      '.................ammmmlllalllllllllllllllaaa....................',
+      '.................ammmmmmaallllllllllllllla......................',
+      '.................anmmmmmaammmmmmmmmmmmmmmma.....................',
+      '..................annnna.ammmmmmmmmmmmmmmmma....................',
+      '...................aaaa..ammmmmmmmmmmmmmmmma....................',
+      '.........................ammmmmmmmmmmmmmmmma....................',
+      '.........................annnnnnnnnnnnnnnnna....................',
+      '..........................aaaaaaaaaaaaaaaaa.....................',
+    ],
+  }),
+  back: BACK,
+  grab: GRAB,
+  playLeft: patch(GRAB, {
+    14: [
+      '........aaabbbbbbbbbbccccccbbbbbbccccccccbbbbbbbba..aaaaa.......',
+      '...........aabbbbbbbbbbbbbbccbbbbbbccbbbbbbbbbbbba.addddda......',
+      '.......aaaaa.abbbbbbbbbbbbbbccbbbbbbccbbbccbbbbbba.addddda......',
+      '......addddda.abbbbbbbbbbbbbbccbbbbbccbbbccbbbbbba.addddda......',
+      '......addddda..aaaabbbbbbbbbbccbbbbbbccbbbccbbbbba.addddda......',
+      '......addddda....abbbbbbbbbbbbccbbbbbccbbbccbbbbba.aggggga......',
+      '......addddda...addbbbbbbbbbbbcbbbbbbcbbbbbcbbbbba.aggggga......',
+    ],
+  }),
+  playRight: patch(GRAB, {
+    14: [
+      '.......aaaabbbbbbbbbbccccccbbbbbbccccccccbbbbbbbba..............',
+      '......adddddabbbbbbbbbbbbbbccbbbbbbccbbbbbbbbbbbba..............',
+      '......adddddaabbbbbbbbbbbbbbccbbbbbbccbbbccbbbbbba..aaaaa.......',
+      '......addddda.abbbbbbbbbbbbbbccbbbbbccbbbccbbbbbba.addddda......',
+      '......addddda..aaaabbbbbbbbbbccbbbbbbccbbbccbbbbba.addddda......',
+      '......aggggga....abbbbbbbbbbbbccbbbbbccbbbccbbbbba.addddda......',
+      '......aggggga...addbbbbbbbbbbbcbbbbbbcbbbbbcbbbbba.addddda......',
+    ],
+  }),
 };
 export type PlayerPose = keyof typeof POSES;
 
-/** Merge runs of the same pixel into SVG path data, so an 11 x 11 icon is one small path. */
-export function pixelPath(rows: string[], char: string, x0 = 0, y0 = 0): string {
+/** SVG path data for every pixel of one kind; runs, and equal runs below each other, become one block to keep the page small. */
+export function pixelPath(rows: string[], char: string): string {
   let d = '';
-  rows.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      if (row[x] !== char) continue;
-      let n = 1;
-      while (row[x + n] === char) n++;
-      d += `M${x0 + x} ${y0 + y}h${n}v1h-${n}z`;
-      x += n - 1;
+  let open = new Map<string, number>(); // runs that reach the row above: "x,width" -> first row
+  for (let y = 0; y <= rows.length; y++) {
+    const here = new Map<string, number>();
+    for (const { index, 0: run } of (rows[y] ?? '').matchAll(new RegExp(`[${char}]+`, 'g'))) {
+      const key = `${index},${run.length}`;
+      here.set(key, open.get(key) ?? y);
     }
-  });
+    for (const [key, top] of open) {
+      if (here.has(key)) continue;
+      const [x, n] = key.split(',');
+      d += `M${x} ${top}h${n}v${y - top}h-${n}z`;
+    }
+    open = here;
+  }
   return d;
 }

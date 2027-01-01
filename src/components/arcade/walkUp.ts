@@ -49,8 +49,8 @@ export function walkUp(room: HTMLElement) {
   async function play(cab: HTMLAnchorElement, signal: AbortSignal) {
     const screen = cab.querySelector<HTMLElement>('.screen')!;
     const at = 'calc(var(--cab) * var(--at))';
-    // nearer to us, so bigger: 0.73 of a cabinet wide puts his hands on the controls
-    const near = 'scale(calc(0.73 / var(--wide)))';
+    // nearer to us, so bigger: 0.79 of a cabinet wide puts his hands on the controls
+    const near = 'scale(calc(0.79 / var(--wide)))';
     const out = `translate(${at}, 34px) ${near}`;
     const front = `translate(0, 34px) ${near}`;
 
