@@ -122,3 +122,10 @@ the front, and eyes with a small brown catch of light. His standing, walking and
 were redrawn to match, as was the picture shown when the site is shared.
 
 ![The new quiff beside the cabinets](devlog/12-grey-in-front.png)
+
+## 13-one-box-for-itch
+
+Covers everything after the last entry, up to `9cdc019`.
+
+The demos can now be packed into a single upload for itch.io, called MMAI Arcade, with `npm run itch`. The site itself looks
+and works the same.
